@@ -105,11 +105,11 @@ function hear([k,...w]){
   else if(k==='buddy')story?.b.push({n:w[0],name:w[1],usual:w[2],at:+w[3],first:+w[4]});
   else if(k==='showing'){if(story&&!story.now)story.now=w[0];else if(!meeting&&!waiting&&!todo.size){const i=idx(w[0]);if(i>=0&&i!==cur&&isUp(i))meet(i)}}
   else if(k==='ready'){const s=story;story=null;if(meeting&&s)meeting(s)}
-  else if((k==='ok'||k==='no')&&waiting){const j=waiting;waiting=null;clearTimeout(j.clock);if(k==='ok'){if(j.up)there=j.up;push()}else{todo.clear();toast("That didn't save. "+(w[0]||''));hello().then(take,gone)}}}
+  else if((k==='ok'||k==='no')&&waiting){const j=waiting;waiting=null;clearTimeout(j.clock);if(k==='ok'){if(j.up)there=j.up;push()}else{todo.clear();toast("That didn't save. "+(w[0]||''));hello().then(take,async()=>{await cable.close();gone()})}}}
 // asks who is there. A buddy that is still starting up misses the first few
 function hello(){return new Promise((yes,no)=>{story=null;let n=0;const end=f=>{clearInterval(c);meeting=quit=null;f()};
   const again=()=>{if(document.hidden)return;if(n++>12)return end(()=>no(Error('quiet')));cable.send('\nhello\n').catch(()=>{})};const c=setInterval(again,700);meeting=s=>end(()=>yes(s));quit=()=>end(()=>no(Error('unplugged')));again()})}
-function take(s){const at=(k)=>s.b.filter(b=>b[k]>=0).sort((a,b)=>a[k]-b[k]).map(b=>b.n);
+function take(s){clearTimeout(typing);todo.clear();const at=(k)=>s.b.filter(b=>b[k]>=0).sort((a,b)=>a[k]-b[k]).map(b=>b.n);
   strangers=at('at').filter(n=>idx(n)<0);awake=at('at').map(idx).filter(i=>i>=0);begin=at('first').map(idx).filter(i=>i>=0);there=[...awake];
   known=new Set;names={};for(const b of s.b){const i=idx(b.n);if(i<0)continue;known.add(i);usual[i]=b.usual;if(b.name!==b.usual)names[i]=b.name}
   cur=idx(s.now);if(!isUp(cur))cur=awake[0]??0;undo=null;$('reset').textContent='Start over';all();told()}
@@ -117,7 +117,7 @@ function take(s){const at=(k)=>s.b.filter(b=>b[k]>=0).sort((a,b)=>a[k]-b[k]).map
 const todo=new Set;let waiting=null,there=[];
 const tell=(...k)=>{k.forEach(x=>todo.add(x));push()};
 const told=()=>{const busy=waiting||todo.size;$('saved').textContent=busy?'Saving…':'Saved on your buddy';$('done').disabled=!!busy};
-function push(){if(!waiting&&todo.size&&plugged){
+function push(){if(!waiting&&!meeting&&todo.size&&plugged){
     const k=todo.has('names')?'names':todo.has('show')&&there.includes(cur)?'show':todo.has('awake')?'awake':'show';todo.delete(k);
     waiting={up:k==='awake'&&[...awake]};watch(waiting);
     if(k==='show')post('show',B[cur].n);else if(k==='awake')post('awake',...awake.map(i=>B[i].n),...strangers);else post('names',...Object.entries(names).flatMap(([i,n])=>[B[i].n,n]))}
