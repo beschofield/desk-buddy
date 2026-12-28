@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Desk buddy lineup</title>
-<meta name="claude:search" content="Thirty-seven animated cartoon characters, plants and animals both ordinary and strange, for a tiny touchscreen desk toy. The Picker tab opens first: a mockup screen that slides down to jump to a character or choose who is awake. All moods shows six moods for each, with Cut and Keep. On the Play tab, tap one for a hello, hold to rain on it, and type affirmations for it to say. The Swipe tab previews one screen. Leaf-green page with small black device screens. A virtual pet character sheet.">
+<meta name="claude:search" content="Thirty-seven animated cartoon characters, plants and animals both ordinary and strange, for a tiny touchscreen desk toy. The Picker tab opens first: a pretend device screen that slides down to jump to a character or choose who is awake. All moods shows six moods for each, with Cut and Keep. On the Play tab, tap one for a hello, hold to rain on it, and type affirmations for it to say. The Swipe tab previews one screen. Leaf-green page with small black device screens. A virtual pet character sheet.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
 <style>
@@ -89,11 +89,11 @@ figure{margin:0}figcaption{display:none}
 <p id="hownote">Here it changes every 12 seconds so you can see it. On the real one it could be every hour, or a new buddy each morning.</p></fieldset>
 </div>
 <div id="pane-picker" role="tabpanel" aria-labelledby="t-picker" hidden>
-<p>A mockup of how someone could choose their own buddies, right on the device. Swipe down on the screen to open it, and swipe up to put it away.</p>
-<div id="pk"><div><button id="pkbig" class="scr" aria-label="Mockup of the device screen. The buttons below open each view."><canvas></canvas></button>
+<p>This is how you choose your buddies, right on the device. Swipe down on the screen to open it, and swipe up to put it away.</p>
+<div id="pk"><div><button id="pkbig" class="scr" aria-label="The device screen. The buttons below open each view."><canvas></canvas></button>
 <div id="pkgo" role="group" aria-label="Show a view"><button class="m" data-k="home">Normal screen</button><button class="m" data-k="jump">Jump to someone</button><button class="m" data-k="edit">Choose who's in</button></div></div>
 <div><h2>How it works</h2><ul><li><b>Jump to someone:</b> tap a buddy to go straight there.</li><li><b>Choose who's in:</b> tap Edit, then tap to wake a buddy up or send it to sleep. Sleeping ones are skipped when you swipe.</li><li>Swipe sideways for more.</li></ul>
-<h2>About real size</h2><button id="pkreal" aria-label="The same mockup at about real size"><canvas></canvas></button><p>This one works too. Try tapping a buddy with your finger to see if they're big enough.</p></div></div>
+<h2>About real size</h2><button id="pkreal" aria-label="The same screen at about real size"><canvas></canvas></button><p>This one works too. Try tapping a buddy with your finger to see if they're big enough.</p></div></div>
 </div>
 </main>
 <script>
@@ -433,7 +433,7 @@ scr.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 $('how').onchange=e=>{auto=e.target.value==='auto';quiet=0};
 name();
-// the picker mockup: a sheet that slides down over the current buddy
+// the picker, laid out like firmware/picker.cpp: a sheet that slides down over the current buddy
 const PK=(()=>{
   const cvs=[$('pkbig').firstElementChild,$('pkreal').firstElementChild],o=cvs[0].getContext('2d'),small=cvs[1].getContext('2d');for(const v of cvs){v.width=W*2;v.height=H*2}
   // Browsers can't measure a screen, so known ones are listed: pixels per inch
@@ -442,33 +442,33 @@ const PK=(()=>{
   let picks=START;try{const v=JSON.parse(localStorage.getItem('buddy-picker'));if(v&&v.length)picks=v.filter(n=>F.some(b=>b.n===n))}catch{}
   const inn=new Set(picks),list=()=>F.map((b,i)=>i).filter(i=>inn.has(F[i].n));
   const who=i=>{const s=mk(document.createElement('canvas'),F[i],i);s.cv.width=s.cv.height=1;s.x=W/2;return s};
-  let me=who(list()[0]),you=null,mode='home',page=0,sheet=0,want=0,ox=0,goalX=null,side=0,note='',noteFor=0,d0=null,clock=0,hop={};
-  const items=()=>mode==='edit'?[...F.keys(),'done']:[...list(),'edit'],pages=()=>Math.ceil(items().length/8);
+  let me=who(list()[0]),you=null,mode='home',page=0,sheet=0,want=0,ox=0,goalX=null,side=0,note='',noteTop=false,noteFor=0,d0=null,clock=0,hop={};
+  const items=()=>mode==='edit'?[...F.keys(),'done']:[...list(),'edit'],pages=()=>Math.ceil(items().length/6);
   const text=(w,x,y,size,al='left',f='#fff')=>{g.font=`600 ${size}px Fredoka,sans-serif`;g.textAlign=al;g.textBaseline='middle';g.fillStyle=f;g.fillText(w,x,y)};
   const box=(x,y,w,h,q,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,q);g.fill()};
-  function tile(k,x,y){const w=74,h=69;
+  function tile(k,x,y){const w=100,h=77;
     if(typeof k==='string'){box(x,y,w,h,14,k==='done'?'#8fdc7a':'#ffd95a');text(k==='done'?'Done':'Edit',x+w/2,y+h/2+1,24,'center','#17351f');return}
-    const b=F[k],on=mode==='jump'||inn.has(b.n),here=mode==='jump'&&k===me.i;box(x,y,w,h,14,on?'#2f5b40':'#1b211d');
+    const b=F[k],on=mode==='jump'||inn.has(b.n),here=mode==='jump'&&k===me.i;if(here){box(x,y,w,h,14,'#fff');box(x+3,y+3,w-6,h-6,11,'#2f5b40')}else box(x,y,w,h,14,on?'#2f5b40':'#1b211d');
     g.save();g.beginPath();g.roundRect(x,y,w,h,14);g.clip();mood=on?'content':'sleepy';p=pose(mood);p.lx=0;t=k*.7+1+(on?0:clock*.6);seed=k*1.3;
-    const z=(b.wide?.47:.5)*(1+.22*Math.max(0,1-(clock-(hop[k]??-9))*3)),m=b.move==='hop'||mood==='sleepy'?0:4;at(x+w/2,y+h-7-m-b.foot*z,0,()=>b.d(),z);g.globalAlpha=1;
+    const z=.64*(1+.22*Math.max(0,1-(clock-(hop[k]??-9))*3));at(x+w/2,y+h-7-b.foot*z,0,()=>b.d(),z);g.globalAlpha=1;
     if(!on){g.fillStyle='#0d1410a0';g.fillRect(x,y,w,h)}g.restore();
-    if(mode==='edit'&&on){ell(x+w-12,y+12,9,9,'#8fdc7a');line(`M${x+w-16} ${y+12}l3 3.500l6 -7`,'#17351f',2.6)}
-    if(here){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.roundRect(x+1.5,y+1.5,w-3,h-3,13);g.stroke()}}
+    if(mode==='edit'&&on){ell(x+w-12,y+12,9,9,'#8fdc7a');line(`M${x+w-16} ${y+12}l3 3.500l6 -7`,'#17351f',2.6)}}
   function draw(){
     const s=me;s.g=buf[0];paint(s);o.setTransform(1,0,0,1,0,0);o.drawImage(buf[0].canvas,Math.round((sheet?0:ox)*2),0);
     if(!sheet&&you&&ox){you.g=buf[1];paint(you);o.drawImage(buf[1].canvas,Math.round((ox+side*W)*2),0)}
     if(sheet>0){g=o;o.setTransform(2,0,0,2,0,(sheet-1)*H*2);g.globalAlpha=1;g.fillStyle='#0d1410';g.fillRect(0,0,W,H);const a=items(),n=pages();
-      for(let q=Math.max(0,page-1);q<=Math.min(n-1,page+1);q++)for(let j=0;j<8;j++){const k=a[q*8+j];if(k!==undefined)tile(k,(q-page)*W+ox+4+(j%4)*79.300,4+Math.floor(j/4)*73)}
-      g.fillStyle='#0d1410';g.fillRect(0,148,W,24);text(note||(mode==='edit'?`${inn.size} awake`:'Who do you want?'),9,160,18);for(let q=0;q<n;q++)ell(W-12-(n-1-q)*14,160,q===page?5:3.5,q===page?5:3.5,q===page?'#ffffff':'#7d8a80')}
+      for(let q=Math.max(0,page-1);q<=Math.min(n-1,page+1);q++)for(let j=0;j<6;j++){const k=a[q*6+j];if(k!==undefined)tile(k,(q-page)*W+ox+4+(j%3)*106,3+Math.floor(j/3)*80)}
+      for(let q=0;q<n;q++){const z=q===page?4:3;ell(W/2+(q-(n-1)/2)*14,166,z,z,q===page?'#ffffff':'#7d8a80')}
+      if(note){g.font='600 20px Fredoka,sans-serif';const w=g.measureText(note).width+28,y=noteTop?24:142;box((W-w)/2,y-16,w,32,16,'#fff');text(note,W/2,y,20,'center','#17351f')}}
     small.drawImage(cvs[0],0,0);
     document.querySelectorAll('#pkgo .m').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===(want?mode:'home')))}
   const say=w=>{note=w;noteFor=1.6};
-  function open(m){mode=m;page=m==='jump'?Math.floor(Math.max(0,list().indexOf(me.i))/8):0;want=1;ox=0;goalX=null;note=''}
+  function open(m){mode=m;page=m==='jump'?Math.floor(Math.max(0,list().indexOf(me.i))/6):0;want=1;ox=0;goalX=null;note=''}
   function shut(){want=0;ox=0;goalX=null;if(!inn.has(F[me.i].n))me=who(list()[0])}
   function hi(i){me=who(i);set(me,'happy');me.word=F[i].n+'!';me.left=1.8}
-  function tap(x,y){if(!want){poke(me);return}if(y>150)return;const k=items()[page*8+Math.floor(y/75)*4+Math.min(3,Math.floor(x/80))];if(k===undefined)return;
+  function tap(x,y){if(!want){poke(me);return}const row=y*2<H?0:1,k=items()[page*6+row*3+Math.max(0,Math.min(2,Math.floor(x*3/W)))];if(k===undefined)return;
     if(k==='edit'){open('edit');return}if(k==='done'){shut();return}if(mode==='jump'){hi(k);shut();return}
-    const n=F[k].n;if(inn.has(n)){if(inn.size===1){say('Someone has to stay!');return}inn.delete(n);say(n+' is asleep')}else{inn.add(n);say(n+' is awake!')}hop[k]=clock;try{localStorage.setItem('buddy-picker',JSON.stringify([...inn]))}catch{}}
+    const n=F[k].n;noteTop=row===1;if(inn.has(n)){if(inn.size===1){say('Someone has to stay!');return}inn.delete(n);say(n+' is asleep')}else{inn.add(n);say(n+' is awake!')}hop[k]=clock;try{localStorage.setItem('buddy-picker',JSON.stringify([...inn]))}catch{}}
   const next=v=>{const l=list();you=who(l[(l.indexOf(me.i)+v+l.length)%l.length]);side=v};
   function settle(){if(goalX&&sheet){page-=Math.sign(goalX)}else if(goalX&&you)hi(you.i);ox=0;goalX=null;you=null}
   function tickP(d){clock+=d;if(noteFor>0&&(noteFor-=d)<=0)note='';if(sheet<1)step(me,d);if(you)step(you,d);
