@@ -18,6 +18,8 @@ button:active{transform:translateY(1px)}
 #board{width:var(--w);max-width:100%;aspect-ratio:44.5/24.55;background:#0b0c0d;border-radius:12.9%/23.4%;display:grid;place-items:center;box-shadow:0 10px 24px #0004}
 #lcd{width:74%;aspect-ratio:320/172;background:#000;border-radius:3.5%/6.5%;touch-action:none;cursor:pointer;display:block;user-select:none;-webkit-user-select:none}
 #crash{color:var(--hot);font-weight:600;text-align:center;margin-top:14px;min-height:24px}
+#computer{width:100%;margin:0 0 30px;background:var(--panel);border-radius:18px;overflow:hidden}#computer p{padding:12px 18px}#computer iframe{display:block;width:100%;height:min(86vh,860px);border:0}
+#computer[hidden]{display:none}
 .bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 30px}
 #panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
 section{background:var(--panel);border-radius:18px;padding:18px}
@@ -29,7 +31,8 @@ label{display:block}label+label{margin-top:10px}.check{display:flex;gap:10px;ali
 <header><h1>Desk buddy simulator</h1><p id="fps"></p></header>
 <div id="stage"><div id="board"><canvas id="lcd" width="320" height="172" role="img" aria-label="The buddy's touchscreen. Use a mouse, trackpad or finger."></canvas></div></div>
 <p id="crash" role="alert"></p>
-<div class="bar"><button id="shake">Shake it</button><button id="skip">Skip 4 hours</button><button id="restart">Unplug and replug</button><button id="erase">Erase its memory</button></div>
+<div class="bar"><button id="plug" aria-expanded="false" aria-controls="computer">Plug into a computer</button><button id="shake">Shake it</button><button id="skip">Skip 4 hours</button><button id="restart">Unplug and replug</button><button id="erase">Erase its memory</button></div>
+<div id="computer" hidden><p>A pretend computer, showing the page for choosing buddies. What you change there happens on the buddy above.</p><div id="desk"></div></div>
 <div id="panels">
 <section><h2>Firmware</h2><select id="builds" aria-label="Firmware to run"></select>
 <span class="file"><label for="load">Load a firmware.wasm</label><input id="load" type="file" accept=".wasm" multiple></span></section>
@@ -66,8 +69,17 @@ const board={
   motion(p){const v=view(Float32Array,p,3),k=real()<shaking?3:0;v[0]=k*Math.sin(real()/22);v[1]=k*Math.cos(real()/31);v[2]=1},
   load(k,n,p,size){const v=store.get(FLASH+utf.decode(view(Uint8Array,k,n)));if(v===null)return 0;const b=bytes(v).subarray(0,size);view(Uint8Array,p,b.length).set(b);return b.length},
   save(k,n,p,size){store.set(FLASH+utf.decode(view(Uint8Array,k,n)),btoa(String.fromCharCode(...view(Uint8Array,p,size))));return 1},
+  usb_read(p,size){const b=typed.splice(0,size);view(Uint8Array,p,b.length).set(b);return b.length},
+  usb_write(p,n){if(port)tell('data',utf.decode(view(Uint8Array,p,n)))},
   log(p,n){say(utf.decode(view(Uint8Array,p,n)))}};
 const wasi=new Proxy({},{get:(_,name)=>()=>{throw Error('Firmware stopped ('+String(name)+')')}});
+
+// The USB cable. The page at the other end is in a frame, and asks to open the cable before using it.
+let far=null,port=false,typed=[];
+const tell=(usb,text)=>far?.contentWindow?.postMessage({usb,text},'*');
+addEventListener('message',e=>{if(!far||e.source!==far.contentWindow)return;const k=e.data?.usb;
+  if(k==='open'){port=true;typed=[];tell('opened')}else if(k==='close')port=false;else if(k==='data'&&port)typed.push(...new TextEncoder().encode(e.data.text))});
+const pull=()=>{typed=[];if(port){port=false;tell('gone')}};
 
 function crash(e){chip=null;console.error(e);say('CRASH: '+e.message);$('crash').textContent='The firmware crashed: '+e.message+'. Press "Unplug and replug" to start again.'}
 const builds=[];let picked=0;
@@ -81,7 +93,7 @@ function list(){$('builds').replaceChildren(...builds.map((b,i)=>new Option(b.na
 
 let tickAt=0,shown=0,since=0;
 function frame(now){requestAnimationFrame(frame);
-  if(now-tickAt>250){const gap=now-tickAt;if(tickAt){born+=gap;}}tickAt=now; // hidden tab: pause rather than jump
+  if(now-tickAt>250){const gap=now-tickAt;if(tickAt)born+=gap-16}tickAt=now; // hidden tab: slow down rather than jump
   if(chip)try{for(let n=0;n<4&&ahead<=real();n++){const was=ahead;chip.loop();if(ahead===was)break}}catch(e){crash(e)}
   if(dirty){ctx.putImageData(shot,0,0);dirty=false;shown++}
   if(now-since>1000){$('fps').textContent=chip?`${Math.round(shown*1000/(now-since))} frames a second`:'Stopped';shown=0;since=now}}
@@ -95,10 +107,12 @@ addEventListener('blur',()=>{if(id!==null)lift()});lcd.oncontextmenu=e=>e.preven
 
 $('skip').onclick=()=>{born-=4*3600e3+1000;say('Skipped 4 hours')};
 $('shake').onclick=()=>{shaking=real()+500};
-$('restart').onclick=()=>{say('Unplugged');boot()};
-$('erase').onclick=()=>{let ks=Object.keys(mem);try{ks=ks.concat(Object.keys(localStorage))}catch{}ks.filter(k=>k.startsWith(FLASH)).forEach(k=>store.del(k));say('Memory erased');boot()};
-$('builds').onchange=e=>{picked=+e.target.value;say('Running '+builds[picked].name);boot()};
-$('load').onchange=async e=>{const files=[...e.target.files];e.target.value='';for(const f of files)try{builds.push(await add(await f.arrayBuffer(),f.name));picked=builds.length-1}catch(x){say(`Couldn't load ${f.name}: ${x.message}`)}list();boot()};
+$('restart').onclick=()=>{say('Unplugged');pull();boot()};
+$('plug').onclick=()=>{pull();const on=!far;if(on){far=document.createElement('iframe');far.title='Choose your buddies';far.srcdoc=utf.decode(bytes('/*SITE*/'));$('desk').append(far)}else{far.remove();far=null}
+  $('computer').hidden=!on;$('plug').textContent=on?'Back to the wall plug':'Plug into a computer';$('plug').setAttribute('aria-expanded',on);say(on?'Plugged into a computer':'Plugged into the wall');boot()};
+$('erase').onclick=()=>{pull();let ks=Object.keys(mem);try{ks=ks.concat(Object.keys(localStorage))}catch{}ks.filter(k=>k.startsWith(FLASH)).forEach(k=>store.del(k));say('Memory erased');boot()};
+$('builds').onchange=e=>{picked=+e.target.value;pull();say('Running '+builds[picked].name);boot()};
+$('load').onchange=async e=>{const files=[...e.target.files];e.target.value='';for(const f of files)try{builds.push(await add(await f.arrayBuffer(),f.name));picked=builds.length-1}catch(x){say(`Couldn't load ${f.name}: ${x.message}`)}list();pull();boot()};
 // Life size. Browsers don't know how big a screen's pixels are, so known screens are listed here
 // (width x height as the browser reports them: pixels per inch). Others get the usual 96.
 const SCREENS={'1512x982':127.5,'1728x1117':127,'1470x956':128,'1710x1107':128};
@@ -106,7 +120,7 @@ $('board').style.setProperty('--w',44.5/25.4*(SCREENS[screen.width+'x'+screen.he
 
 (async()=>{const packed=bytes('/*FIRMWARE*/').buffer;builds.push(await add(packed,'Built in'));list();await boot();requestAnimationFrame(frame);
   // while build.py --watch is running, pick up each new build
-  if(['127.0.0.1','localhost'].includes(location.hostname)){let had=null;setInterval(async()=>{try{const r=await fetch('firmware.wasm',{method:'HEAD'}),v=r.headers.get('last-modified')+r.headers.get('content-length');if(had&&v!==had){const b=await(await fetch('firmware.wasm')).arrayBuffer();builds[0]=await add(b,'Built in');picked=0;list();say('New build');boot()}had=v}catch{}},700)}
+  if(['127.0.0.1','localhost'].includes(location.hostname)){let had=null;setInterval(async()=>{try{const r=await fetch('firmware.wasm',{method:'HEAD'}),v=r.headers.get('last-modified')+r.headers.get('content-length');if(had&&v!==had){const b=await(await fetch('firmware.wasm')).arrayBuffer();builds[0]=await add(b,'Built in');picked=0;list();say('New build');pull();boot()}had=v}catch{}},700)}
 })().catch(crash);
 }
 </script></body></html>

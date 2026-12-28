@@ -8,7 +8,7 @@ Double-click `simulator.html` in Chrome or Edge. Everything is inside that one f
 
 - **Click** to tap, **hold** to press, **drag** to swipe. A touchscreen works too.
 - **Shake it** jolts the motion sensor.
-- **Drag down** to pick a buddy or choose who is awake, and **drag up** to put that away.
+- **Plug into a computer** opens the page for choosing who is awake (`site/`), connected to this buddy.
 - **Skip 4 hours** moves the clock ahead, to see a buddy get thirsty.
 - **Unplug and replug** restarts the firmware and keeps what it saved.
 - **Erase its memory** clears what it saved.
@@ -35,6 +35,7 @@ On a Mac, type `python3`. GitHub also builds it on every push that touches the f
 | Working out taps, holds and swipes | Raw touch: is a finger down, and where |
 | Deciding what counts as a shake | Motion readings |
 | Deciding what to save | Flash storage, kept in the browser |
+| Talking to the choosing page | The USB cable |
 
 The faked screen takes as long to update as the real one should: about 11 ms for a full picture, using the 80 MHz clock from Waveshare's example code. The firmware gets 384 KB of memory in total, an estimate of what is left on the real chip.
 

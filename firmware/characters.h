@@ -23,7 +23,13 @@ struct Character {
 };
 constexpr int CHARACTERS = 35;
 extern const Character characters[CHARACTERS];
-const char* nameOf(int which);  // the one from names/names.txt, if it has one
+
+// Names, in names.cpp
+const char* nameOf(int which);     // what to show
+const char* usualName(int which);  // what it would be without the page's choice
+bool nameFits(const char* name);
+void loadNames();
+bool chooseNames(const char* const* names);  // one for each buddy, null for its usual name. False if it couldn't be saved
 
 // Draws around the current origin. Time only drives the movement, in seconds.
 void drawCharacter(int which, Mood mood, const Pose& pose, float time);

@@ -6,8 +6,9 @@ A tiny touchscreen desk toy. An animated character bounces around the screen, re
 | --- | --- |
 | `index.html` | The character designs, as a browser preview |
 | `firmware/` | The code for the board. All 35 buddies, without words so far |
-| `firmware/lineup.h` | Who is awake to begin with. You can also choose on the device: swipe down, then tap Edit |
+| `firmware/lineup.h` | Who is awake to begin with |
 | `board/` | Runs that firmware on the real board. Not tried on one yet. See [its instructions](board/README.md) |
+| `site/` | A page for choosing who is awake, with the buddy plugged into a computer. See [its instructions](site/README.md) |
 | `names/` | What the buddies are called. [Rename them here](names/README.md), no code needed |
 | `rounds/` | Every design from earlier rounds that wasn't picked. [See them all](rounds/README.md) |
 | `simulator/` | Runs that firmware in a browser. See [its instructions](simulator/README.md) |
@@ -19,13 +20,14 @@ Open `index.html` in a browser. It is one file with nothing to install. It loads
 - **Play** shows every character on its own little screen: the 35 favorites first, then everyone who wasn't picked, round by round. Press Hide favorites to skip to those.
 - **All moods** shows each character's six moods side by side. Press Cut or Keep to try out a smaller lineup. Your choices stay in your browser.
 - **Swipe** is one screen you can swipe through, like the real thing.
-- **Picker** shows how to choose buddies on the device. It has the same layout as the real one in `firmware/picker.cpp`.
+- **Picker** is an earlier idea for choosing buddies on the device itself. The firmware doesn't have it any more: `site/` replaced it.
 
 ## How it behaves
 
 | You do this | The buddy does this |
 | --- | --- |
 | Nothing | Bounces around, and sometimes says an affirmation |
+| Swipe sideways | Makes way for the next one who is awake |
 | Tap | Gives a happy, surprised hello |
 | Tap five times fast | Gets dizzy |
 | Press and hold | Gets rained on, which fixes thirst |
@@ -53,8 +55,7 @@ Each one is an entry in the `B` list in `index.html`, drawn with flat shapes on 
 
 ## Still to do
 
-- Decide how to switch between characters
 - Add the hellos and affirmations to the firmware
 - Try the firmware on the real board, using the checklist in `board/README.md`
-- Try the picker on the real screen: are the tiles big enough for a finger, and does it move smoothly?
+- Try the choosing page with the real board, then give it an address on the web
 - Design the case

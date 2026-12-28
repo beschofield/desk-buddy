@@ -27,6 +27,11 @@ Motion board_motion();
 int board_load(const char* key, void* data, int size);
 bool board_save(const char* key, const void* data, int size);
 
+// The USB cable, when its other end is in a computer. Read never waits, and returns how many bytes
+// it had. Write does nothing if no one is listening.
+int board_usb_read(char* data, int size);
+void board_usb_write(const char* text);
+
 void board_log(const char* text);
 
 // The firmware provides these two. Loop is called over and over.

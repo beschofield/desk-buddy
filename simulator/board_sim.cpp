@@ -13,6 +13,8 @@ PAGE("touch") int page_touch(int* xy);
 PAGE("motion") void page_motion(float* xyz);
 PAGE("load") int page_load(const char* key, int key_length, void* data, int size);
 PAGE("save") int page_save(const char* key, int key_length, const void* data, int size);
+PAGE("usb_read") int page_usb_read(char* data, int size);
+PAGE("usb_write") void page_usb_write(const char* text, int length);
 PAGE("log") void page_log(const char* text, int length);
 
 uint32_t board_millis() { return page_millis(); }
@@ -24,6 +26,8 @@ Touch board_touch() { int xy[2] = {0, 0}; bool down = page_touch(xy); return {do
 Motion board_motion() { float v[3] = {0, 0, 0}; page_motion(v); return {v[0], v[1], v[2]}; }
 int board_load(const char* k, void* d, int n) { return page_load(k, strlen(k), d, n); }
 bool board_save(const char* k, const void* d, int n) { return page_save(k, strlen(k), d, n); }
+int board_usb_read(char* d, int n) { return page_usb_read(d, n); }
+void board_usb_write(const char* s) { page_usb_write(s, strlen(s)); }
 void board_log(const char* s) { page_log(s, strlen(s)); }
 
 #ifndef FIRMWARE_LABEL

@@ -9,7 +9,7 @@ namespace roster {
 namespace {
 int awake[CHARACTERS], size;
 
-// Changes whenever lineup.h does, so that editing the file wins over an older choice made on the device.
+// Changes whenever lineup.h does, so that editing the file wins over an older choice made on the page.
 uint32_t fingerprint() {
   uint32_t h = 2166136261u;
   for (const char* name : LINEUP) { for (const char* c = name; *c; c++) h = (h ^ (uint8_t)*c) * 16777619u; h = (h ^ '\n') * 16777619u; }
@@ -27,12 +27,12 @@ void add(const char* name) {
 struct Saved { uint32_t lineup; char names[CHARACTERS * 16]; };  // names end with a new line
 Saved saved;
 
-void save() {
+bool save() {
   saved = {};
   saved.lineup = fingerprint();
   int n = 0;
   for (int i = 0; i < size; i++) n += snprintf(saved.names + n, sizeof saved.names - n, "%s\n", characters[awake[i]].name);
-  board_save("awake", &saved, sizeof saved.lineup + n + 1);
+  return board_save("awake", &saved, sizeof saved.lineup + n + 1);
 }
 }  // namespace
 
@@ -56,19 +56,15 @@ void load() {
   if (!size) for (int i = 0; i < CHARACTERS; i++) awake[size++] = i;
 }
 
-bool toggle(int which) {
-  int place = placeOf(which);
-  if (place >= 0) {
-    if (size == 1) return false;
-    size--;
-    for (int i = place; i < size; i++) awake[i] = awake[i + 1];
-  } else {
-    int to = 0;
-    while (to < size && awake[to] < which) to++;
-    for (int i = size++; i > to; i--) awake[i] = awake[i - 1];
-    awake[to] = which;
-  }
-  save();
-  return true;
+int usualPlace(int which) {
+  int place = 0;
+  for (const char* name : LINEUP) { if (!strcmp(name, characters[which].name)) return place; place++; }
+  return -1;
+}
+
+bool choose(const int* who, int count) {
+  size = count;
+  for (int i = 0; i < count; i++) awake[i] = who[i];
+  return save();
 }
 }  // namespace roster
