@@ -4,7 +4,7 @@ These are the designs that weren't picked, saved from every round. If one of the
 
 **To choose one,** send its name and round, like "Capybara, round 2". These are only drawings so far, so each one has to be added to the firmware before it can live on the device.
 
-**To see one move,** download the round's page below and open it in a browser. On GitHub, click the page, then the download button at the top right of the file. Tap a character to say hello, or hold to rain on it. Each page shows that whole round, including the ones that were picked.
+**To see them all move,** open the main `index.html` and scroll down the Play tab. You can also download a round's original page below and open it in a browser. On GitHub, click the page, then the download button at the top right of the file. Tap a character to say hello, or hold to rain on it. Each page shows that whole round, including the ones that were picked.
 
 The 29 that were picked are in the [picture guide](../names/README.md). They are all in the firmware already, including the 14 that are resting, and can be woken up from the picker.
 

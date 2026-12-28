@@ -16,7 +16,7 @@ A tiny touchscreen desk toy. An animated character bounces around the screen, re
 
 Open `index.html` in a browser. It is one file with nothing to install. It loads the Fredoka font from Google Fonts, and falls back to a system font offline.
 
-- **Play** shows every character on its own little screen.
+- **Play** shows every character on its own little screen: the 29 favorites first, then everyone who wasn't picked, round by round. Press Hide favorites to skip to those.
 - **All moods** shows each character's six moods side by side. Press Cut or Keep to try out a smaller lineup. Your choices stay in your browser.
 - **Swipe** is one screen you can swipe through, like the real thing.
 - **Picker** shows how to choose buddies on the device. It has the same layout as the real one in `firmware/picker.cpp`.
@@ -41,9 +41,7 @@ The affirmations and hellos in the file are samples. Edits made on the page are 
 - **Animals:** Frog, Chick, Penguin, Axolotl, Puffer, Octopus, Jelly, Noodle, Moth, Roly-poly, Slowpoke, Urchin, Seal, Manatee, Stingray
 - **Mashups and oddballs:** Teacup crab, Puddle, Pom-pom, Tubs, Walkies, Floatie
 
-`index.html` also has eight that weren't picked: Scoop, Approval, Sea cow, Blimp, Flapjack, Magic carpet, Hippo and Hippotted. They aren't in the firmware.
-
-Every character that was passed over, from the first sketch on, is saved in [earlier rounds](rounds/README.md).
+Everyone who wasn't picked, from the first sketch on, is on the Play tab of `index.html` and in [earlier rounds](rounds/README.md). They aren't in the firmware.
 
 Each one is an entry in the `B` list in `index.html`, drawn with flat shapes on a 320 × 172 canvas.
 
