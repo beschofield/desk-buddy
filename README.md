@@ -1,0 +1,46 @@
+# Desk buddy
+
+A tiny touchscreen desk toy. An animated character bounces around the screen, reacts when you touch it, and every so often stops to say something kind.
+
+This repository holds the character designs as a browser preview. There is no code for the board yet.
+
+## Try it
+
+Open `index.html` in a browser. It is one file with nothing to install. It loads the Fredoka font from Google Fonts, and falls back to a system font offline.
+
+- **Play** shows every character on its own little screen.
+- **All moods** shows each character's six moods side by side.
+
+## How it behaves
+
+| You do this | The buddy does this |
+| --- | --- |
+| Nothing | Bounces around, and sometimes says an affirmation |
+| Tap | Gives a happy, surprised hello |
+| Tap five times fast | Gets dizzy |
+| Press and hold | Gets rained on, which fixes thirst |
+| Ignore it for a while | Falls asleep |
+
+The six moods are content, happy, surprised, dizzy, sleepy and thirsty.
+
+The affirmations and hellos in the file are samples. Edits made on the page are saved only in that browser. To change the defaults, edit `SAMPLE` in `index.html`.
+
+## Characters
+
+- **Plants:** Pea trio, Seedling, Dandelion, Cactus, Stinky, Mandrake, Tumbleweed, Kelp
+- **Animals:** Frog, Chick, Penguin, Axolotl, Puffer, Octopus, Jelly, Noodle, Moth, Roly-poly, Slowpoke, Urchin, Seal, Manatee, Stingray
+- **Mashups and oddballs:** Teacup crab, Puddle, Pom-pom, Tubs, Walkies, Floatie
+
+Each one is an entry in the `B` list in `index.html`, drawn with flat shapes on a 320 × 172 canvas.
+
+## Planned hardware
+
+- Waveshare ESP32-C6-Touch-LCD-1.47, used sideways (320 × 172)
+- Powered over USB, no speaker
+- A small 3D-printed case
+
+## Still to do
+
+- Decide how to switch between characters
+- Write the code for the board
+- Design the case
