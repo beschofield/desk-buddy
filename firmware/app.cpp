@@ -162,7 +162,7 @@ void say(const Buddy& s, const char* words) {
   const char* rows[8];
   int count = 0;
   float size = 28;
-  for (; size >= 13; size--) {  // break into rows at the spaces
+  for (; size >= 9; size--) {  // break into rows at the spaces
     snprintf(text, sizeof text, "%s", words);
     bool fits = true;
     count = 0;
@@ -221,7 +221,7 @@ void meet() {  // says hello by name, and is remembered
   const char* name = looks(now).name;
   board_save("buddy", name, strlen(name));
   char text[48];
-  snprintf(text, sizeof text, "Now showing: %s", name);
+  snprintf(text, sizeof text, "Now showing: %s", nameOf(now.which));
   board_log(text);
 }
 void land() { now = next; stay(); meet(); }
@@ -303,7 +303,7 @@ void app_loop() {
     drawPieces(offset);
     if (now.named) {
       char name[32];
-      snprintf(name, sizeof name, "%s!", looks(now).name);
+      snprintf(name, sizeof name, "%s!", nameOf(now.which));
       gfx::save(); gfx::translate(offset, 0); say(now, name); gfx::restore();
     }
     if (side) draw(next, offset + side * SCREEN_W);

@@ -46,9 +46,11 @@ def build():
         sys.exit("Emscripten isn't installed, or isn't on your PATH. Get it from https://emscripten.org")
     OUT.mkdir(exist_ok=True)
     (OUT / "label.h").write_text(f'#define FIRMWARE_LABEL "{label()}"\n')
+    if subprocess.run([sys.executable, str(ROOT / "names" / "names.py"), str(OUT / "given_names.h")]).returncode:
+        return False
     wasm = OUT / "firmware.wasm"
     done = subprocess.run([
-        compiler, *map(str, sources()), "-include", str(OUT / "label.h"), "-o", str(wasm),
+        compiler, *map(str, sources()), "-include", str(OUT / "label.h"), "-I", str(OUT), "-o", str(wasm),
         "-std=c++20", "-O2", "-Wall", "-Wextra", "-fno-exceptions", "-fno-rtti",
         "-sSTANDALONE_WASM", "--no-entry", "-sSTACK_SIZE=16384",
         f"-sINITIAL_MEMORY={MEMORY_KB * 1024}", "-sALLOW_MEMORY_GROWTH=0"])
@@ -62,7 +64,7 @@ def build():
 
 
 def stamp():
-    files = [*(ROOT / "firmware").iterdir(), HERE / "board_sim.cpp", HERE / "page.html"]
+    files = [*(ROOT / "firmware").iterdir(), *(ROOT / "names").iterdir(), HERE / "board_sim.cpp", HERE / "page.html"]
     return tuple(f.stat().st_mtime_ns for f in files if f.is_file())
 
 

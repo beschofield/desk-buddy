@@ -12,7 +12,7 @@ enum Move { HOP, BOUNCE, FLOAT };
 enum Bit { LEAF, PETAL, DOT, SEED, HEART };  // what falls off with a hello
 
 struct Character {
-  const char* name;
+  const char* name;  // never changes: lineup.h and the saved choices use it. To show a name, use nameOf
   Move move;
   float foot;  // from the middle to the ground
   bool wide;
@@ -23,6 +23,7 @@ struct Character {
 };
 constexpr int CHARACTERS = 29;
 extern const Character characters[CHARACTERS];
+const char* nameOf(int which);  // the one from names/names.txt, if it has one
 
 // Draws around the current origin. Time only drives the movement, in seconds.
 void drawCharacter(int which, Mood mood, const Pose& pose, float time);

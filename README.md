@@ -8,6 +8,7 @@ A tiny touchscreen desk toy. An animated character bounces around the screen, re
 | `firmware/` | The code for the board. All 29 buddies, without words so far |
 | `firmware/lineup.h` | Who is awake to begin with. You can also choose on the device: swipe down, then tap Edit |
 | `board/` | Runs that firmware on the real board. Not tried on one yet. See [its instructions](board/README.md) |
+| `names/` | What the buddies are called. [Rename them here](names/README.md), no code needed |
 | `simulator/` | Runs that firmware in a browser. See [its instructions](simulator/README.md) |
 
 ## Try it

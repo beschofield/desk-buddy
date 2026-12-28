@@ -51,7 +51,7 @@ void tap(int x, int y) {
   if (which == EDIT) return show(true);
   if (which == DONE) return leave();
   if (!editing) { picked = which; return leave(); }
-  const char* name = characters[which].name;
+  const char* name = nameOf(which);
   if (!roster::toggle(which)) snprintf(note, sizeof note, "Someone has to stay!");
   else snprintf(note, sizeof note, roster::placeOf(which) < 0 ? "%s is asleep" : "%s is awake!", name);
   noteLeft = 1.6f; noteOnTop = row == 1;

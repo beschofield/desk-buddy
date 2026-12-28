@@ -1,0 +1,38 @@
+# Name the buddies!
+#
+# Type a name after the = sign. Leave it empty to keep the name on the left.
+# Up to 16 letters. Short names look best on the tiny screen.
+# To see who is who, look at the pictures in this folder.
+
+Pea trio =
+Seedling =
+Dandelion =
+Kelp =
+Frog =
+Chick =
+Puffer =
+Octopus =
+Jelly =
+Teacup crab =
+Slowpoke =
+Tubs =
+Walkies =
+Manatee =
+Floatie =
+
+# These ones are resting, but they can have names too.
+
+Cactus =
+Stinky =
+Mandrake =
+Tumbleweed =
+Penguin =
+Axolotl =
+Noodle =
+Moth =
+Roly-poly =
+Puddle =
+Urchin =
+Pom-pom =
+Seal =
+Stingray =
