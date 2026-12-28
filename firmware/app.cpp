@@ -1,10 +1,10 @@
 // The desk buddy: moods, movement and touch. How each buddy looks is in characters.cpp.
-// Tap for a hello, tap 5 times quickly or shake for dizzy, hold for rain, swipe to switch,
-// swipe down to pick.
+// Tap for a hello, tap 5 times quickly or shake for dizzy, hold for rain, swipe sideways
+// to switch. Who is awake is chosen on a computer (site/), which talks to cable.cpp.
 #include "board.h"
+#include "cable.h"
 #include "characters.h"
 #include "gfx.h"
-#include "picker.h"
 #include "roster.h"
 #include <cmath>
 #include <cstdio>
@@ -223,6 +223,7 @@ void meet() {  // says hello by name, and is remembered
   char text[48];
   snprintf(text, sizeof text, "Now showing: %s", nameOf(now.which));
   board_log(text);
+  cable::showing(now.which);
 }
 void land() { now = next; stay(); meet(); }
 
@@ -242,8 +243,7 @@ void readTouch(uint32_t ms) {
   } else if (f.down) {
     int dx = f.x - startX, dy = f.y - startY;
     if (!sliding && !raining && !ignoring) {
-      if (dy > 10 && dy > abs(dx)) { touching = false; picker::open(now.which, {true, startX, startY}, ms); return; }
-      if (abs(dy) > 10 && abs(dy) > abs(dx)) ignoring = true;  // swiping up does nothing
+      if (abs(dy) > 10 && abs(dy) > abs(dx)) ignoring = true;  // swiping up or down does nothing
       else if (abs(dx) > 10) sliding = true;
       else if (ms - touchedAt > 380) { raining = true; now.left = 0; if (!now.thirsty) now.mood = HAPPY; board_log("Rain on"); }
     }
@@ -264,11 +264,32 @@ void readMotion() {
   float g = sqrtf(m.x * m.x + m.y * m.y + m.z * m.z);
   if (g > 2 && now.mood != DIZZY && !raining) { setMood(now, DIZZY, DIZZY_FOR); board_log("Shaken"); }
 }
+
+void bring(int which) {  // straight on screen, whatever was going on
+  stay();
+  raining = sliding = false; ignoring = true;  // a finger already down has to lift first
+  arrive(now, which);
+  meet();
+}
+
+void readCable() {
+  int which;
+  switch (cable::listen(now.which, which)) {
+    case cable::HELLO: if (!raining) setMood(now, HAPPY, HAPPY_FOR); board_log("Talking to a computer"); break;
+    case cable::LINEUP:
+      if (roster::placeOf(now.which) < 0) bring(roster::at(0));
+      else if (side && roster::placeOf(next.which) < 0) { stay(); sliding = false; ignoring = true; }
+      break;
+    case cable::SHOW: bring(which); break;
+    case cable::NOTHING: break;
+  }
+}
 }  // namespace
 
 void app_setup() {
   char saved[24] = {};
   roster::load();
+  loadNames();
   int which = roster::at(0);
   if (board_load("buddy", saved, sizeof saved - 1) > 0 && roster::placeOf(roster::find(saved)) >= 0) { which = roster::find(saved); board_log("Remembered the last buddy"); }
   arrive(now, which);
@@ -280,13 +301,9 @@ void app_loop() {
   uint32_t ms = board_millis();
   float d = fminf(.04f, (ms - last) / 1000.f);
   last = ms;
-  if (picker::wanted()) picker::touch(board_touch(), ms); else readTouch(ms);
-  if (picker::showing()) {
-    picker::step(d);
-    int which = picker::chosen();
-    if (which >= 0 && which != now.which) { arrive(now, which); meet(); }
-    else if (!picker::wanted() && roster::placeOf(now.which) < 0) { arrive(now, roster::at(0)); meet(); }
-  } else readMotion();
+  readCable();
+  readTouch(ms);
+  readMotion();
   water(ms, d);
   if (settling) {
     offset += (goal - offset) * (1 - expf(-d * 14));
@@ -297,18 +314,15 @@ void app_loop() {
   movePieces(d);
 
   gfx::target(frame, SCREEN_W, SCREEN_H);
-  if (!picker::covering()) {
-    gfx::clear(0);
-    draw(now, offset);
-    drawPieces(offset);
-    if (now.named) {
-      char name[32];
-      snprintf(name, sizeof name, "%s!", nameOf(now.which));
-      gfx::save(); gfx::translate(offset, 0); say(now, name); gfx::restore();
-    }
-    if (side) draw(next, offset + side * SCREEN_W);
-    drawRain(now, d);
+  gfx::clear(0);
+  draw(now, offset);
+  drawPieces(offset);
+  if (now.named) {
+    char name[32];
+    snprintf(name, sizeof name, "%s!", nameOf(now.which));
+    gfx::save(); gfx::translate(offset, 0); say(now, name); gfx::restore();
   }
-  if (picker::showing()) picker::draw();
+  if (side) draw(next, offset + side * SCREEN_W);
+  drawRain(now, d);
   board_draw(0, 0, SCREEN_W, SCREEN_H, frame);
 }
