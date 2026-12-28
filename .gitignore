@@ -1,3 +1,7 @@
 .DS_Store
 simulator/out/
 __pycache__/
+board/build/
+board/sdkconfig
+board/sdkconfig.old
+board/managed_components/

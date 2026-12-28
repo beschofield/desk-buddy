@@ -7,9 +7,8 @@ A tiny touchscreen desk toy. An animated character bounces around the screen, re
 | `index.html` | The character designs, as a browser preview |
 | `firmware/` | The code for the board. All 29 buddies, without words so far |
 | `firmware/lineup.h` | Who is awake to begin with. You can also choose on the device: swipe down, then tap Edit |
+| `board/` | Runs that firmware on the real board. Not tried on one yet. See [its instructions](board/README.md) |
 | `simulator/` | Runs that firmware in a browser. See [its instructions](simulator/README.md) |
-
-The firmware can't be put on the board yet: the part that talks to the real chips isn't written.
 
 ## Try it
 
@@ -51,6 +50,6 @@ Each one is an entry in the `B` list in `index.html`, drawn with flat shapes on 
 
 - Decide how to switch between characters
 - Add the hellos and affirmations to the firmware
-- Write the part of the firmware that talks to the real chips
+- Try the firmware on the real board, using the checklist in `board/README.md`
 - Try the picker on the real screen: are the tiles big enough for a finger, and does it move smoothly?
 - Design the case
