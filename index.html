@@ -43,10 +43,19 @@ canvas{display:block;width:100%;aspect-ratio:320/172;border-radius:13px;backgrou
 .six h3{font-size:18px;line-height:1.15;padding-left:8px}
 .six canvas{aspect-ratio:1;border-radius:12px}
 figure{margin:0}figcaption{display:none}
+#dev{max-width:640px;margin:26px auto 0}
+#screen{padding:clamp(14px,3.4vw,24px);border-radius:38px;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#screen:active{cursor:grabbing}#screen canvas{border-radius:20px;pointer-events:none}
+#nav{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
+#nav button{width:52px;height:52px;border-radius:26px;border:2px solid var(--ink);background:none;font-size:30px;line-height:1;padding:0 0 4px}
+#who{text-align:center;font-size:26px;font-weight:600;line-height:1.2}#who span{display:block;font-size:15px;font-weight:400}
+#how{max-width:640px;margin:30px auto 0;padding:0;border:0}#how legend{font-weight:600;font-size:20px;padding:0;margin-bottom:4px}
+#how label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-weight:400}#how input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--hot)}
+#hownote{font-size:14px}
 @media(max-width:600px){#bar{position:static}#top{gap:0 4px}#tabs{gap:0}#tabs button{padding:0 12px;font-size:16px}#head{display:none}.six{grid-template-columns:repeat(3,minmax(0,1fr))}.six h3{grid-column:1/-1;padding:4px 6px 0;font-size:20px}figcaption{display:block;text-align:center;font-size:14px;font-weight:500;margin-top:3px}}
 </style></head><body><main>
 <h1>Desk buddy lineup</h1>
-<div id="top"><div id="tabs" role="tablist" aria-label="Views"><button role="tab" id="t-play" aria-controls="pane-play" data-v="play">Play</button><button role="tab" id="t-moods" aria-controls="pane-moods" data-v="moods">All moods</button></div></div>
+<div id="top"><div id="tabs" role="tablist" aria-label="Views"><button role="tab" id="t-play" aria-controls="pane-play" data-v="play">Play</button><button role="tab" id="t-moods" aria-controls="pane-moods" data-v="moods">All moods</button><button role="tab" id="t-swipe" aria-controls="pane-swipe" data-v="swipe">Swipe</button></div></div>
 <div id="pane-play" role="tabpanel" aria-labelledby="t-play">
 <p>Tap a buddy to say hello. Press and hold to make it rain. Every so often they stop bouncing to tell you something kind.</p>
 <div id="words"><div><label for="aff">Affirmations, one per line</label><textarea id="aff" rows="4" aria-describedby="hint"></textarea></div>
@@ -56,6 +65,15 @@ figure{margin:0}figcaption{display:none}
 <div id="grid"></div>
 </div>
 <div id="pane-moods" role="tabpanel" aria-labelledby="t-moods" hidden><div id="head" aria-hidden="true"></div><div id="rows"></div></div>
+<div id="pane-swipe" role="tabpanel" aria-labelledby="t-swipe" hidden>
+<p>One screen, like the real thing. Swipe sideways to switch buddies, tap to say hello, press and hold to make it rain.</p>
+<div id="dev"><button id="screen" class="scr" aria-describedby="who"><canvas id="lcd"></canvas></button>
+<div id="nav"><button id="prev" aria-label="Previous buddy">&#8249;</button><div id="who" aria-live="polite"></div><button id="next" aria-label="Next buddy">&#8250;</button></div></div>
+<fieldset id="how"><legend>When should it change buddies?</legend>
+<label><input type="radio" name="how" value="swipe" checked> Only when I swipe</label>
+<label><input type="radio" name="how" value="auto"> When I swipe, and by itself now and then</label>
+<p id="hownote">Here it changes every 12 seconds so you can see it. On the real one it could be every hour, or a new buddy each morning.</p></fieldset>
+</div>
 </main>
 <script>
 {
@@ -306,7 +324,8 @@ function snap(s){s.p=pose(s.mood);paint(s)}
 const mark=m=>document.querySelectorAll('.m[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m));
 $('bar').onclick=e=>{if(e.target.id==='say'){A.forEach(s=>{if(s.mood!=='content'){s.hold='content';s.left=0;set(s,'content')}speak(s);if(still){s.x=wide(s)?80:60;snap(s)}});mark('content');return}const m=e.target.dataset.m;if(!m)return;mark(m);A.forEach(s=>{s.hold=m;s.left=0;s.wet=0;s.rain=false;set(s,m);if(still)snap(s)})};
 $('grid').onclick=e=>{const k=e.target.closest('button');if(!k)return;const i=+k.dataset.i;if(k.className==='all'){show('moods');$('row-'+i).scrollIntoView();return}
-  const s=A[i],n=performance.now();if(s.held){s.held=false;return}s.taps=s.taps.filter(x=>n-x<2200).concat(n);if(s.taps.length>=5){set(s,'dizzy');s.left=3;s.taps=[]}else if(s.mood!=='dizzy'){set(s,'surprised');s.left=2.4}if(still)snap(s)};
+  const s=A[i];if(s.held){s.held=false;return}poke(s)};
+function poke(s){const n=performance.now();s.taps=s.taps.filter(x=>n-x<2200).concat(n);if(s.taps.length>=5){set(s,'dizzy');s.left=3;s.taps=[]}else if(s.mood!=='dizzy'){set(s,'surprised');s.left=2.4}if(still)snap(s)}
 let timer,wetting;
 const press=e=>{const k=e.target.closest('.scr');if(!k||e.button>0)return;const s=A[+k.dataset.i];s.held=false;clearTimeout(timer);timer=setTimeout(()=>rain(wetting=s),380)};
 const lift=()=>{clearTimeout(timer);if(wetting){dryUp(wetting);wetting=null}};
@@ -314,13 +333,49 @@ $('grid').addEventListener('pointerdown',press);for(const v of['pointerup','poin
 $('grid').addEventListener('keydown',e=>{if(e.key===' '&&!e.repeat)press(e)});addEventListener('keyup',lift);
 $('grid').addEventListener('contextmenu',e=>{if(e.target.closest('.scr'))e.preventDefault()});
 const io=new IntersectionObserver(es=>es.forEach(e=>{const s=[...A,...Z].find(s=>s.cv===e.target);s.on=e.isIntersecting}),{rootMargin:'60px'});[...A,...Z].forEach(s=>io.observe(s.cv));
-const pos={play:0,moods:0};let view='';
-function show(v,y){if(view)pos[view]=scrollY;view=v;for(const k of['play','moods']){$('pane-'+k).hidden=k!==v;const b=$('t-'+k);b.setAttribute('aria-selected',k===v);b.tabIndex=k===v?0:-1}history.replaceState(null,'','#'+v);scrollTo(0,y??pos[v])}
+// the single-screen preview: two hidden screens slide past each other on one display
+const lcd=$('lcd'),lx=lcd.getContext('2d'),F=B.filter(b=>b.g===0),N=F.length;lcd.width=W*2;lcd.height=H*2;
+const buf=[0,1].map(()=>{const v=document.createElement('canvas');v.width=W*2;v.height=H*2;const x=v.getContext('2d');x.scale(2,2);return x});
+const D=F.map((b,i)=>{const s=mk(document.createElement('canvas'),b,i);s.cv.width=s.cv.height=1;return s});
+let cur=0,off=0,dir=0,goal=null,drag=null,quiet=0,auto=false;
+try{cur=Math.max(0,F.findIndex(b=>b.n===localStorage.getItem('buddy-now')))}catch{}
+const around=k=>(k+N)%N;let to=0;
+function frame(){const a=D[cur];a.g=buf[0];paint(a);lx.drawImage(buf[0].canvas,Math.round(off*2),0);
+  if(dir&&off){const b=D[to];b.g=buf[1];paint(b);lx.drawImage(buf[1].canvas,Math.round((off+dir*W)*2),0)}}
+function name(){$('who').innerHTML=`${F[cur].n}<span>${cur+1} of ${N}</span>`;$('screen').setAttribute('aria-label',F[cur].n+': tap to say hello, hold to rain, swipe or use arrow keys to switch')}
+// dir 1 brings the next buddy in from the right, -1 the previous one from the left
+function aim(d,k){dir=d;to=k??around(cur+d);const s=D[to];Object.assign(s,{rain:false,held:false,dry:false,wet:0,cl:0,drops:[],bits:[],aff:'',hold:'content',left:0,x:W/2,y:H-9-s.b.foot,next:5+Math.random()*5});set(s,'content');s.p=pose('content')}
+function land(){cur=to;off=0;dir=0;goal=null;quiet=0;const s=D[cur];set(s,'happy');s.word=F[cur].n+'!';s.left=1.8;name();try{localStorage.setItem('buddy-now',F[cur].n)}catch{}if(still){s.p=pose('happy');frame()}}
+function go(d,k){if(drag)return;if(goal!==null)goal?land():(off=0,dir=0,goal=null);aim(d,k);if(still)land();else goal=-d*W}
+function tick(d){step(D[cur],d);if(dir)step(D[to],d);
+  if(goal!==null){off+=(goal-off)*(1-Math.exp(-d*14));if(Math.abs(goal-off)<1.5){if(goal)land();else{off=0;dir=0;goal=null}}}
+  quiet+=d;const s=D[cur];if(auto&&!drag&&!dir&&!s.rain&&!s.aff&&s.mood!=='surprised'&&quiet>12){let k;do k=Math.floor(Math.random()*N);while(k===cur);go(1,k)}
+  frame()}
+const scr=$('screen');let hold;
+scr.onpointerdown=e=>{if(e.button>0||drag)return;if(goal!==null){if(goal)land();off=0;dir=0;goal=null}
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now(),k:W/lcd.clientWidth,on:false,dead:false};scr.setPointerCapture(e.pointerId);quiet=0;
+  hold=setTimeout(()=>{if(drag&&!drag.on&&!drag.dead){drag.wet=true;rain(D[cur]);if(still)frame()}},380)};
+scr.onpointermove=e=>{if(!drag||e.pointerId!==drag.id||drag.wet||drag.dead)return;const dx=(e.clientX-drag.x),dy=e.clientY-drag.y;
+  if(!drag.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){drag.dead=true;clearTimeout(hold);return}if(Math.abs(dx)<8)return;drag.on=true;clearTimeout(hold)}
+  const v=Math.max(-W,Math.min(W,dx*drag.k)),n=v<0?1:-1;if(v&&n!==dir)aim(n);off=v;if(still)frame()};
+const end=ok=>{if(!drag)return;const q=drag;drag=null;clearTimeout(hold);quiet=0;const s=D[cur];
+  if(q.wet){dryUp(s);s.held=false}
+  else if(q.on){const fast=Math.abs(off)/(performance.now()-q.at)>.35&&Math.abs(off)>16,yes=ok&&dir&&(Math.abs(off)>W*.25||fast);if(still){if(yes)land();else{off=0;dir=0}}else goal=yes?-dir*W:0}
+  else if(ok&&!q.dead)poke(s);
+  if(still)frame()};
+scr.onpointerup=e=>{if(drag&&e.pointerId===drag.id)end(true)};scr.onpointercancel=()=>end(false);addEventListener('blur',()=>end(false));
+scr.oncontextmenu=e=>e.preventDefault();
+scr.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();go(e.key==='ArrowRight'?1:-1)}else if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();quiet=0;poke(D[cur]);if(still)frame()}};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('how').onchange=e=>{auto=e.target.value==='auto';quiet=0};
+name();
+const VIEWS=['play','moods','swipe'],pos={play:0,moods:0,swipe:0};let view='';
+function show(v,y){if(view)pos[view]=scrollY;view=v;for(const k of VIEWS){$('pane-'+k).hidden=k!==v;const b=$('t-'+k);b.setAttribute('aria-selected',k===v);b.tabIndex=k===v?0:-1}history.replaceState(null,'','#'+v);scrollTo(0,y??pos[v])}
 $('tabs').onclick=e=>{const v=e.target.dataset.v;if(v&&v!==view)show(v)};
-$('tabs').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const v=view==='play'?'moods':'play';show(v);$('t-'+v).focus()}};
-addEventListener('hashchange',()=>{const v=location.hash.slice(1);if((v==='play'||v==='moods')&&v!==view)show(v)});
-show(location.hash==='#moods'?'moods':'play',0);A.forEach(paint);Z.forEach(cell);
-let last=0;function loop(ms){const d=Math.min(.04,(ms-last)/1000);last=ms;A.forEach(s=>{if(s.on){step(s,d);paint(s)}});Z.forEach(s=>{if(s.on){s.t+=d;cell(s)}});requestAnimationFrame(loop)}
+$('tabs').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const v=VIEWS[(VIEWS.indexOf(view)+(e.key==='ArrowRight'?1:2))%3];show(v);$('t-'+v).focus()}};
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==view)show(v)});
+show(VIEWS.find(v=>'#'+v===location.hash)||'play',0);A.forEach(paint);frame();Z.forEach(cell);
+let last=0;function loop(ms){const d=Math.min(.04,(ms-last)/1000);last=ms;A.forEach(s=>{if(s.on){step(s,d);paint(s)}});Z.forEach(s=>{if(s.on){s.t+=d;cell(s)}});if(view==='swipe')tick(d);requestAnimationFrame(loop)}
 if(!still)requestAnimationFrame(loop);
 if(document.fonts)document.fonts.ready.then(()=>{A.forEach(paint)});
 }
