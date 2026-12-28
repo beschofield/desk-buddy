@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Nine case mockups</title>
+<meta name="claude:search" content="To-size 2D mockups of nine small desk cases for a tiny animated touchscreen buddy: Slice, Tulip, Sunflower, See-through shell, Ripple, Totem, Periscope, Sunburst and Gumdrop. Each has front, side and back views, its cable route and two more colour options. A product concept sheet to compare and choose from.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1a19);--ink:light-dark(#26231f,#f3efe8);--soft:light-dark(#645e56,#b9b1a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+main{max-width:1240px;margin:auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px}
+header p{margin:0 0 20px;color:var(--soft);max-width:66ch}
+h2{font-size:28px;line-height:1.1;margin:0 0 6px}
+section{margin-top:52px}
+section>p{margin:0 0 4px;max-width:75ch}
+dl{display:flex;flex-wrap:wrap;gap:4px 28px;margin:6px 0 14px;color:var(--soft)}dl div{display:flex;gap:6px}dt{color:var(--ink);font-weight:600}dd{margin:0}
+.m{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+.m figure:first-child{grid-row:span 2}
+figure{margin:0;position:relative}svg{display:block;width:100%;height:100%;border-radius:14px}
+figcaption{position:absolute;left:12px;top:9px;font-size:14px;font-weight:600;color:#3a332b}
+.line{overflow-x:auto}.line svg{min-width:900px;height:auto}
+@media(max-width:640px){.m{grid-template-columns:1fr 1fr}.m figure:first-child{grid-column:span 2;grid-row:auto}}
+</style></head><body><main>
+<header><h1>Nine case mockups</h1>
+<p>Drawn to size around the real board, so they can be compared fairly. Dashed lines show the hidden part of the cable and the board inside. Sizes are a first guess.</p></header>
+<div id="out"></div></main>
+<script>{
+let uid=0,DEF='';
+const BUD={frog:[4,0],chick:[0,1],octo:[2,1],crab:[4,1],manatee:[3,2],floatie:[4,2],face:[0,3],capy:[4,3],penguin:[0,5],axo:[1,5],roly:[4,5],puddle:[0,6],pom:[2,6],seal:[3,6],puffer:[1,1],lantern:[0,4]};
+// every size below is in millimetres; x=0 is the middle, y=0 is the desk, up is negative
+const S=(cx,cy,b)=>{const w=44.5,h=24.55,vw=32.93,vh=17.75,[c,r]=BUD[b],id='c'+(uid++);
+ return `<g transform="translate(${cx} ${cy})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="5.75" fill="#1b1c1e"/><rect x="-21" y="-11" width="42" height="22" rx="4.500" fill="#0c0d0e"/>
+ <clipPath id="${id}"><rect x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" rx="2.200"/></clipPath><g clip-path="url(#${id})"><rect x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" fill="#2a5a41"/>
+ <svg x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" viewBox="${c*300+11} ${r*250+46} 278 150"><image href="buddies.png" width="1500" height="1750"/></svg></g><path d="M-19 9L-6 -11H2L-11 11H-17Z" fill="#fff" opacity=".07"/></g>`};
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mix=(a,b,t)=>'#'+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const lt=(c,t)=>mix(c,'#ffffff',t),dk=(c,t)=>mix(c,'#1c0f18',t);
+const grad=(st,a)=>{const id='g'+(uid++);DEF+=`<linearGradient id="${id}" ${a}>${st.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;return `url(#${id})`};
+const hx=c=>grad([[0,dk(c,.12)],[.24,lt(c,.22)],[.55,c],[1,dk(c,.3)]],'x2="1" y2="0"');
+const vx=c=>grad([[0,lt(c,.24)],[.5,c],[1,dk(c,.2)]],'x2=".15" y2="1"');
+const bx=c=>{const id='g'+(uid++);DEF+=`<radialGradient id="${id}" cx=".34" cy=".26" r=".85"><stop offset="0" stop-color="${lt(c,.42)}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${dk(c,.34)}"/></radialGradient>`;return `url(#${id})`};
+const R=(x,y,w,h,r,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const O=(x,y,a,b,f,e='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
+const P=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`;
+const L=(d,s,w,e='')=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+const N=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const sh=(x,a,b=5)=>{const id='f'+(uid++);DEF+=`<filter id="${id}" x="-.3" y="-1.500" width="1.600" height="4"><feGaussianBlur stdDeviation="2.200"/></filter>`;return O(x+2,1,a,b,'#2a1a12',`opacity=".3" filter="url(#${id})"`)};
+// cables: trailing left from the front, right from the side and back
+const cord=(d,c)=>L(d,dk(c,.25),3.600)+L(d,c,2.600);
+const cf=(x,c)=>cord(`M${x} -2C${x-14} -2 -58 5 -84 5`,c),cs=(x,c)=>cord(`M${x} -3C${x+14} -3 ${x+18} -1.500 84 -1.500`,c),cb=(x,c,y=-5)=>R(x-6,y-3.500,12,7,3.500,'#2a2422')+cord(`M${x} ${y}C${x} 8 ${x+10} 9 84 9`,c);
+const hid=d=>L(d,'#241a16',1.300,'stroke-dasharray="2.500 2.600" opacity=".75"');
+// the board seen from its side: screen face, then the rest of it inside
+const brd=(x,y,a,solid)=>`<g transform="translate(${x} ${y}) rotate(${a})">${solid?R(0,-12.300,6.600,24.600,1,'#26282a')+R(6.600,-10,3,4,0,'#d9a441')+R(6.600,6,3,4,0,'#d9a441'):R(0,-12.300,10.600,24.600,1,'none','stroke="#241a16" stroke-width=".8" stroke-dasharray="1.800 1.800" opacity=".7"')}${R(-1.400,-12.300,2.600,24.600,1.200,'#151617')}</g>`;
+// the back of the board, socket on the right
+const pcb=(x,y)=>`<g transform="translate(${x} ${y})">${R(-22.250,-12.300,44.500,24.600,5.750,'#232527')}${[[-19.500,-8.500],[-19.500,8.500],[19.500,-8.500],[19.500,8.500]].map(([a,b])=>O(a,b,2.100,2.100,'#d9a441')+O(a,b,1,1,'#7a5a1c')).join('')}${N(11,i=>O(-15.300+i*2.540,-8.900,.7,.7,'#cfd2d4')+O(-15.300+i*2.540,8.900,.7,.7,'#cfd2d4'))}${R(15.500,-4.500,7.700,9,1.200,'#c9cdd0')}${R(5.500,-6,5.600,11.500,.6,'#b3b7ba')}${R(-13,-3,5.500,5.500,.4,'#3b3e41')}${R(-3,-1.500,3,3,.3,'#3b3e41')}</g>`;
+const flutes=(n,rx,y1,e1,y2,e2,c)=>N(n,i=>{const a=Math.PI*(i+.5)/n,x=-rx*Math.cos(a),k=Math.sin(a);return L(`M${x} ${y1+e1*k}L${x} ${y2+e2*k}`,dk(c,.3),.5+1.300*k,'opacity=".6"')+L(`M${x+.9*k} ${y1+e1*k}L${x+.9*k} ${y2+e2*k}`,lt(c,.35),.7*k,'opacity=".55"')});
+const flat=(n,x0,x1,y1,y2,c)=>N(n,i=>{const x=x0+(x1-x0)*(i+.5)/n;return L(`M${x} ${typeof y1=='function'?y1(x):y1}V${y2}`,dk(c,.3),1.100,'opacity=".5"')});
+
+const D=[
+{n:3,name:'Slice',size:'80 wide, 56 deep, 63 tall',cable:'turns inside and leaves low at the back',t:'The heavy, simple one. The screen lies back so you look down into it.',w:'Low and wide, so it should be hard to tip.',bud:'capy',
+ pal:[['Clay','#d3a58f','#e8cbbb','#f1e6da'],['Sage','#8fa58c','#bccab6','#e8e6da'],['Chalk','#e9e2d5','#f8f4ec','#d8633f']],
+ f:p=>sh(0,42,8)+P('M-40 -41V-5A40 9.600 0 0 0 40 -5V-41Z',hx(p[1]))+flutes(23,40,-41,28,-5,9.600,p[1])+O(0,-41,40,28,dk(p[1],.12))+O(0,-41.600,39,27.300,vx(p[2]))+`<g transform="translate(0 -42) scale(1 .85)">${R(-24.500,-14.500,49,29,7.500,dk(p[2],.16))}${S(0,0,D[0].bud)}</g>`,
+ s:p=>sh(0,30)+P('M-28 0V-23Q-28 -25 -26 -26L25 -62Q28 -64 28 -60V0Z',hx(p[1]))+flat(13,-28,28,x=>-43.500-x*.7+3,-1,p[1])+brd(0,-43.500,55)+hid('M6 -38C12 -22 16 -5 28 -4'),
+ b:p=>sh(0,42)+P('M-40 0V-43.500A40 19.500 0 0 1 40 -43.500V0Z',hx(p[1]))+flutes(23,40,-44,-18.500,-1,0,p[1])},
+{n:6,name:'Tulip',size:'78 wide, 52 deep, 96 tall',cable:'down the hollow stem and out of the foot',t:'A soft lens on a flared foot, with the screen set into a warm bowl.',w:'Tall, so the foot needs weight inside.',bud:'crab',
+ pal:[['Sand and apricot','#dcb78f','#df8350','#efe3d3'],['All cream','#f1e9db','#dccfb9','#c9bca6'],['Olive and butter','#7f8a57','#eccb78','#e7dfc9']],
+ foot:p=>P('M-5.500 -56C-5 -22 -9 -9 -25 -4C-28 -2 -26 0 -22 0H22C26 0 28 -2 25 -4C9 -9 5 -22 5.500 -56Z',hx(p[1])),
+ f:p=>sh(0,28)+D[1].foot(p)+O(0,-68,39,28,vx(p[1]))+O(0,-68,35.500,24.800,dk(p[2],.3))+O(0,-67.200,34.800,23.800,vx(p[2]))+S(0,-68,D[1].bud),
+ s:p=>sh(0,28)+D[1].foot(p)+`<g transform="translate(0 -68) rotate(10)">${P('M-10 -26C-6 -30 2 -28 8 -18C14 -6 14 6 8 18C2 28 -6 30 -10 26C-13 12 -13 -12 -10 -26Z',hx(p[1]))}${brd(-10,0,0)}</g>`+hid('M2 -66C2 -40 0 -20 6 -8C10 -4 18 -3 26 -3'),
+ b:p=>sh(0,28)+D[1].foot(p)+O(0,-68,39,28,bx(p[1]))},
+{n:7,name:'Sunflower',size:'76 wide, 62 deep, 95 tall',cable:'inside the frame, down the neck and out of the dome',t:'A white screen that seems to float over a half dome.',w:'The neck is the weak spot, so it is thicker than in the sketch.',bud:'face',
+ pal:[['Snow','#f7f5f0','#c9cdd0','#ffffff'],['Butter','#f3dc9c','#fbf3dd','#e0b659'],['Ink blue','#3e5570','#e2b04a','#dfe3e6']],
+ dome:p=>P('M-31 -2C-31 -23 -17 -35 0 -35C17 -35 31 -23 31 -2Q31 0 29 0H-29Q-31 0 -31 -2Z',bx(p[1])),
+ f:p=>sh(0,33)+R(-4.500,-58,9,27,3,hx(p[2]))+D[2].dome(p)+O(0,-34,8,2.200,dk(p[1],.2))+R(-4.500,-40,9,6,0,hx(p[2]))+R(-38,-95,76,42,10,dk(p[1],.22))+R(-37.300,-95,74.600,41,9.500,vx(p[1]))+S(0,-74.500,D[2].bud),
+ s:p=>sh(0,33)+L('M0 -32C1 -46 10 -58 5 -72',dk(p[2],.25),9)+L('M-.5 -32C.5 -46 9.500 -58 4.500 -72',lt(p[2],.15),6)+D[2].dome(p)+`<g transform="translate(-1 -74) rotate(9)">${R(-8,-21,16,42,6,hx(p[1]))}${brd(-7,0,0)}</g>`+hid('M4 -70C10 -58 1 -46 0 -32C2 -12 14 -4 30 -3'),
+ b:p=>sh(0,33)+R(-4.500,-58,9,27,3,hx(p[2]))+D[2].dome(p)+R(-4.500,-40,9,6,0,hx(p[2]))+R(-38,-95,76,42,10,vx(p[1]))+N(7,i=>R(-13.500+i*4,-88,1.600,12,.8,dk(p[1],.35)))},
+{n:15,name:'See-through shell',size:'80 wide, 50 deep, 66 tall',cable:'on show inside, so its colour is part of the design',t:'Frosted candy plastic. The board hides behind the screen from the front, and is on display from the back.',w:'Needs clear filament, and printed plastic looks frosted rather than glassy.',bud:'octo',clear:1,
+ pal:[['Tangerine','#f0835f','#ffd9c8','#fff4ec'],['Blueberry','#5d86cf','#d5e2fb','#f4c64e'],['Smoke','#8d9298','#e4e7ea','#e0603c']],
+ f:p=>sh(0,42)+R(-40,-66,80,66,17,vx(p[1]),'opacity=".78"')+R(-35.500,-61.500,71,57,13,p[2],'opacity=".55"')+cord('M-22 -40C-34 -40 -34 -20 -22 -14C-8 -8 4 -18 14 -12C22 -8 22 -2 12 -2',p[3])+R(-40,-66,80,66,17,p[1],'opacity=".22"')+R(-39.300,-65.300,78.600,64.600,16.500,'none',`stroke="${lt(p[1],.6)}" stroke-width="1.200" opacity=".8"`)+L('M-33 -50C-32 -57 -28 -60 -20 -60.500','#fff',2.200,'opacity=".8"')+S(0,-40,D[3].bud),
+ s:p=>sh(0,28)+P('M-24 -6C-24 -1 -22 0 -17 0H18C24 0 26 -3 26 -9V-46C26 -60 20 -66 9 -66H-6C-13 -66 -16 -62 -17 -56Z',vx(p[1]),'opacity=".62"')+brd(-20,-37,8,1)+cord('M-12 -34C6 -40 16 -28 8 -18C2 -10 14 -4 26 -4',p[3])+L('M-11 -58C-8 -61 0 -61 8 -61','#fff',1.800,'opacity=".7"'),
+ b:p=>sh(0,42)+R(-40,-66,80,66,17,vx(p[1]),'opacity=".62"')+R(-35.500,-61.500,71,57,13,p[2],'opacity=".6"')+pcb(0,-42)+cord('M23 -42C36 -42 34 -22 20 -18C8 -14 0 -16 0 -5',p[3])+R(-39.300,-65.300,78.600,64.600,16.500,'none',`stroke="${lt(p[1],.6)}" stroke-width="1.200" opacity=".8"`)},
+{n:21,name:'Ripple',size:'96 wide, 40 deep, 70 tall',cable:'turns inside and leaves at the back',t:'Rings step down and away from the screen, so nothing gets in the way of a swipe.',w:'The widest of the quiet ones.',bud:'manatee',
+ pal:[['Pool','#8fb7b2','#cfe3de','#e9efe9'],['Rose','#d99a92','#f3d4cb','#f6ebe4'],['Oat','#cdbfa6','#efe7d8','#d8633f']],
+ f:p=>sh(0,44)+N(6,i=>{const k=5-i,w=48.500+k*9.500,h=28.500+k*8.300,r=8.500+k*5,c=mix(p[2],p[1],k/5);return R(-w/2,-35-h/2+.9,w,h,r,dk(c,.28))+R(-w/2,-35-h/2,w,h-.8,r,vx(c))})+S(0,-35.300,D[4].bud),
+ s:p=>sh(4,24)+P('M4 -34L24 -4Q25 0 21 0H-6L-2 -12Z',dk(p[1],.22))+`<g transform="translate(-2 -36) rotate(11)">${N(6,i=>{const k=5-i,h=28.500+k*8.300;return R(-13+k*3.600,-h/2,26-k*3.600,h,2.500,hx(mix(p[2],p[1],k/5)))})}${brd(-13,0,0)}</g>`+hid('M2 -34C10 -24 12 -6 24 -3'),
+ b:p=>sh(0,44)+R(-48,-70,96,70,33,vx(p[1]))+P('M-20 -38Q-20 -42 -16 -42H16Q20 -42 20 -38L26 -2Q26 0 24 0H-24Q-26 0 -26 -2Z',vx(dk(p[1],.12)))},
+{n:27,name:'Totem',size:'76 wide, 54 deep, 105 tall',cable:'straight down through the middle',t:'Five toy-like shapes stacked on a hidden peg. Each one can be its own colour.',w:'The screen stands upright rather than leaning back.',bud:'pom',
+ pal:[['Play','#4f7d74','#e2b04a','#e59a8d','#f7f1e4','#3f5f8a'],['Dusk','#5b3f5e','#c4748a','#f0c9a8','#e58a5c','#f4e6d4'],['Quiet','#cfc4b0','#e6decf','#f6f1e7','#cfc4b0','#c9653f']],
+ st:(p,w)=>P('M-27 -1A27 24 0 0 1 27 -1Q27 0 26 0H-26Q-27 0 -27 -1Z',bx(p[1]))+R(-14,-37,28,15,2,hx(p[2]))+N(8,i=>L(`M${-11.900+i*3.400} -35.500V-23.500`,dk(p[2],.3),.9,'opacity=".6"'))+P('M-16 -86Q-17 -87.500 -15 -87.500H15Q17 -87.500 16 -86L9 -71H-9Z',hx(p[4]))+R(-w/2,-72,w,36,w>50?11:8,vx(p[3]))+O(0,-96,9.500,9.500,bx(p[5])),
+ f:p=>sh(0,29)+D[5].st(p,76)+S(0,-54,D[5].bud),
+ s:p=>sh(0,29)+D[5].st(p,28)+brd(-13,-54,0)+hid('M2 -52V-14C2 -6 14 -3 26 -3'),
+ b:p=>sh(0,29)+D[5].st(p,76)},
+{n:28,name:'Periscope',size:'100 wide, 62 deep, 93 tall',cable:'all the way down inside the pipe',t:'A fat pipe rises and bends round to look at you. The most sculptural of the nine.',w:'Lopsided, so its base is wide and needs weight. The bend is the hardest part to print neatly.',bud:'puffer',
+ pal:[['Mustard','#e0a535','#7a4f12','#f2d58f'],['Tomato','#cf5a3c','#5e2219','#f1c9b8'],['Bone','#eae2d2','#b9a98c','#d8cdb8']],
+ pipe:(p,s,d)=>L(d,dk(p[1],.3),25)+L(d,p[1],21)+L(d,lt(p[1],.25),7,`opacity=".55" transform="translate(${-4*s} -4)"`),
+ f:p=>sh(10,44)+D[6].pipe(p,1,'M4 -64H20C33 -64 36 -56 36 -44V-14')+N(4,i=>R(23,-38+i*8,26,2,1,dk(p[1],.25)))+R(-32,-7,84,7,3.500,vx(p[1]))+O(-7,-64,41,29,dk(p[1],.3))+O(-9,-64,40,28.500,vx(lt(p[1],.12)))+O(-9,-64,35.500,24.300,dk(p[2],.15))+O(-9,-63,34.500,23,vx(p[2]))+S(-9,-64,D[6].bud),
+ s:p=>sh(4,34)+D[6].pipe(p,1,'M0 -64H6C18 -64 20 -56 20 -44V-14')+N(4,i=>R(7,-38+i*8,26,2,1,dk(p[1],.25)))+R(-26,-7,62,7,3.500,vx(p[1]))+P('M-25 -92C-18 -84 -6 -78 4 -77V-51C-6 -50 -18 -44 -25 -36C-29 -48 -29 -80 -25 -92Z',vx(lt(p[1],.1)))+brd(-22,-64,0)+hid('M-10 -64H6C18 -64 20 -56 20 -44V-12C20 -5 26 -3 36 -3'),
+ b:p=>sh(-10,44)+R(-52,-7,84,7,3.500,vx(p[1]))+O(9,-64,40,28.500,bx(p[1]))+D[6].pipe(p,1,'M6 -64H-20C-33 -64 -36 -56 -36 -44V-14')+N(4,i=>R(-49,-38+i*8,26,2,1,dk(p[1],.25)))+R(-52,-7,84,7,3.500,vx(p[1])),bx:-36},
+{n:31,name:'Sunburst',size:'112 wide, 60 deep, 122 tall',cable:'behind the disc and down the post',t:'A starburst clock with a buddy in the middle. The rays push in, so a broken one can be swapped.',w:'The biggest, and the likeliest to break when shaken.',bud:'frog',
+ pal:[['Walnut','#9a673f','#d8653f','#e2a93b','#3f6f6a','#f3ead8'],['Brass','#f1e9da','#cf9f3f','#cf9f3f','#cf9f3f','#cf9f3f'],['Candy','#f3c7bd','#e0705a','#f3d27a','#8fb7b2','#f8efe4']],
+ rays:p=>N(14,i=>{const a=(i+.5)*Math.PI/7-Math.PI/2,x=Math.cos(a),y=Math.sin(a),l=i%2?52.500:46;return L(`M${x*24} ${-66+y*18}L${x*l} ${-66+y*l}`,dk(p[1],.18),3)+O(x*l,-66+y*l,4.700,4.700,bx(p[2+i%4]))}),
+ base:p=>R(-3.500,-44,7,40,2,hx(p[1]))+P('M-30 -2C-30 -6 -8 -8 0 -8C8 -8 30 -6 30 -2Q30 0 28 0H-28Q-30 0 -30 -2Z',vx(p[1])),
+ f:p=>sh(0,33)+D[7].base(p)+D[7].rays(p)+O(0,-66,37.500,26.500,dk(p[1],.25))+O(0,-66.600,37,26,vx(p[1]))+S(0,-66.500,D[7].bud),
+ s:p=>sh(0,33)+D[7].base(p)+`<g transform="rotate(6 0 -66)">${L('M3 -115V-17',dk(p[1],.18),3)}${N(7,i=>{const a=(i+.5)*Math.PI/7-Math.PI/2,l=i%2?52.500:46;return O(3,-66+Math.sin(a)*l,4.700,4.700,bx(p[2+i%4]))})}${P('M-9 -90C-4 -94 4 -90 9 -80C12 -72 12 -60 9 -52C4 -42 -4 -38 -9 -42C-12 -54 -12 -78 -9 -90Z',hx(p[1]))}${brd(-9,-66,0)}</g>`+hid('M4 -64C6 -44 0 -30 0 -10C4 -4 16 -3 30 -3'),
+ b:p=>sh(0,33)+D[7].rays(p)+O(0,-66,37.500,26.500,bx(p[1]))+D[7].base(p)},
+{n:34,name:'Gumdrop',size:'92 wide, 70 deep, 80 tall',cable:'curls inside, on show like a filament',t:'A clear, ribbed candy dome. The ribs catch the light and blur what is inside.',w:'Needs clear filament, and it is a bulky one for a small desk.',bud:'lantern',clear:1,
+ pal:[['Sea glass','#46a79f','#c9efe8','#fff6e6'],['Grape','#8f6bb8','#e5d6f5','#f3c04f'],['Honey','#e39a2d','#ffe6b4','#fff8ec']],
+ dome:(w,p,o)=>P(`M${-w} -4C${-w*.96} -42 ${-w*.66} -80 0 -80C${w*.66} -80 ${w*.96} -42 ${w} -4Q${w} 0 ${w-4} 0H${4-w}Q${-w} 0 ${-w} -4Z`,vx(p[1]),`opacity="${o}"`),
+ ribs:(w,p)=>N(13,i=>{const t=(i-6)/6.600;return L(`M${t*w*.24} ${-78+Math.abs(t)*3}C${t*w*.7} -72 ${t*w*.94} -42 ${t*w} -2`,p[2],1.300,'opacity=".6"')}),
+ f:p=>sh(0,48)+D[8].dome(46,p,.72)+cord('M-22 -42C-36 -42 -34 -20 -20 -14C-4 -8 6 -20 18 -13C26 -8 22 -2 12 -2',p[3])+D[8].ribs(46,p)+L('M-33 -44C-28 -58 -20 -67 -10 -71','#fff',2.600,'opacity=".75"')+R(-26,-56,52,32,9,dk(p[1],.15))+R(-25.300,-55.600,50.600,31,8.500,vx(p[1]))+S(0,-40,D[8].bud),
+ s:p=>sh(0,38)+D[8].dome(35,p,.62)+brd(-27,-40,16,1)+cord('M-18 -38C0 -46 16 -34 6 -22C-2 -12 12 -4 34 -4',p[3])+D[8].ribs(35,p),
+ b:p=>sh(0,48)+D[8].dome(46,p,.55)+pcb(0,-42)+cord('M23 -42C37 -42 34 -22 20 -18C8 -14 0 -16 0 -5',p[3])+D[8].ribs(46,p)}
+];
+const BG=['#eee6db','#e4e8df','#e2e6ea','#f6e6da','#e8ecea','#f1e8dc','#f3ead6','#efe0cc','#e6ece8'];
+const cord_=(d,p)=>d.clear?p[3]:p[p.length>4?1:3];
+const pic=(d,i,g,cap,lab)=>{DEF='';const b=g();return `<figure><svg viewBox="-80 -132 160 146" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${d.name}: ${lab}"><defs>${DEF}</defs>${R(-200,-200,400,400,0,BG[i])}${R(-200,-9,400,60,0,dk(BG[i],.07))}${b}</svg><figcaption>${cap}</figcaption></figure>`};
+const secs=D.map((d,i)=>{const p=d.pal[0],c=cord_(d,p);
+ return `<section><h2>${d.n}. ${d.name}</h2><p>${d.t} ${d.w}</p><dl><div><dt>Size</dt><dd>${d.size} (mm)</dd></div><div><dt>Cable</dt><dd>${d.cable}</dd></div></dl><div class="m">`+
+ pic(d,i,()=>cf(-18,c)+d.f(p),p[0],'front')+pic(d,i,()=>cs(24,c)+d.s(p),'Side','side')+pic(d,i,()=>d.b(p)+cb(d.bx||0,c),'Back','back')+
+ [1,2].map(k=>pic(d,i,()=>cf(-18,cord_(d,d.pal[k]))+d.f(d.pal[k]),d.pal[k][0],'front in '+d.pal[k][0])).join('')+'</div></section>'}).join('');
+DEF='';let x=0;const wid=[80,78,76,80,96,76,100,114,92],row=D.map((d,i)=>{const g=`<g transform="translate(${x+wid[i]/2} 0)">${d.f(d.pal[0])}</g>`;x+=wid[i]+16;return g}).join('');
+const top_=`<div class="line"><svg viewBox="-24 -140 ${x+32} 165" role="img" aria-label="All nine cases side by side at the same scale"><defs>${DEF}</defs>${R(-100,-200,1400,400,0,'#efe6d9')}${R(-100,-9,1400,60,0,'#e2d6c5')}${row}</svg></div>`;
+document.getElementById('out').innerHTML=top_+secs;
+}</script></body></html>

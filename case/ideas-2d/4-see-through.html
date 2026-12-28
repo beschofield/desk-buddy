@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>See-through shell mockups</title>
+<meta name="claude:search" content="To-size 2D mockups of a see-through, candy-coloured desk case for a tiny animated touchscreen buddy, in the spirit of clear 1990s electronics. Compares a ribbed version, a smooth home-printed version and a clear resin version in teal, blue, purple and green, with front, side and back views. Also shows the Ripple and Tulip cases.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1a19);--ink:light-dark(#26231f,#f3efe8);--soft:light-dark(#645e56,#b9b1a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+main{max-width:1240px;margin:auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px}
+header p{margin:0 0 20px;color:var(--soft);max-width:66ch}
+h2{font-size:28px;line-height:1.1;margin:0 0 6px}
+section{margin-top:52px}
+section>p{margin:0 0 14px;max-width:75ch}h3{font-size:19px;margin:22px 0 2px}h3+p{margin:0 0 10px;color:var(--soft);max-width:75ch}
+.t{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+dl{display:flex;flex-wrap:wrap;gap:4px 28px;margin:6px 0 14px;color:var(--soft)}dl div{display:flex;gap:6px}dt{color:var(--ink);font-weight:600}dd{margin:0}
+.m{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:12px}
+.m figure:first-child{grid-row:span 2}
+figure{margin:0;position:relative}svg{display:block;width:100%;height:100%;border-radius:14px}
+figcaption{position:absolute;left:12px;top:9px;font-size:14px;font-weight:600;color:#3a332b}
+.line{overflow-x:auto}.line svg{min-width:900px;height:auto}
+@media(max-width:640px){.t{gap:8px}figcaption{font-size:13px;left:9px}.m{grid-template-columns:1fr 1fr}.m figure:first-child{grid-column:span 2;grid-row:auto}}
+</style></head><body><main>
+<header><h1>See-through shell mockups</h1>
+<p>Strong tints, a solid screen surround, and insides worth looking at. How cloudy each one looks is my best guess until there is a test print.</p></header>
+<div id="out"></div></main>
+<script>{
+let uid=0,DEF='';
+const BUD={frog:[4,0],chick:[0,1],octo:[2,1],crab:[4,1],manatee:[3,2],floatie:[4,2],face:[0,3],capy:[4,3],penguin:[0,5],axo:[1,5],roly:[4,5],puddle:[0,6],pom:[2,6],seal:[3,6],puffer:[1,1],lantern:[0,4]};
+// every size below is in millimetres; x=0 is the middle, y=0 is the desk, up is negative
+const S=(cx,cy,b)=>{const w=44.5,h=24.55,vw=32.93,vh=17.75,[c,r]=BUD[b],id='c'+(uid++);
+ return `<g transform="translate(${cx} ${cy})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="5.75" fill="#1b1c1e"/><rect x="-21" y="-11" width="42" height="22" rx="4.500" fill="#0c0d0e"/>
+ <clipPath id="${id}"><rect x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" rx="2.200"/></clipPath><g clip-path="url(#${id})"><rect x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" fill="#2a5a41"/>
+ <svg x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" viewBox="${c*300+11} ${r*250+46} 278 150"><image href="buddies.png" width="1500" height="1750"/></svg></g><path d="M-19 9L-6 -11H2L-11 11H-17Z" fill="#fff" opacity=".07"/></g>`};
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mix=(a,b,t)=>'#'+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const lt=(c,t)=>mix(c,'#ffffff',t),dk=(c,t)=>mix(c,'#1c0f18',t);
+const grad=(st,a)=>{const id='g'+(uid++);DEF+=`<linearGradient id="${id}" ${a}>${st.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;return `url(#${id})`};
+const hx=c=>grad([[0,dk(c,.12)],[.24,lt(c,.22)],[.55,c],[1,dk(c,.3)]],'x2="1" y2="0"');
+const vx=c=>grad([[0,lt(c,.24)],[.5,c],[1,dk(c,.2)]],'x2=".15" y2="1"');
+const bx=c=>{const id='g'+(uid++);DEF+=`<radialGradient id="${id}" cx=".34" cy=".26" r=".85"><stop offset="0" stop-color="${lt(c,.42)}"/><stop offset=".45" stop-color="${c}"/><stop offset="1" stop-color="${dk(c,.34)}"/></radialGradient>`;return `url(#${id})`};
+const R=(x,y,w,h,r,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const O=(x,y,a,b,f,e='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
+const P=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`;
+const L=(d,s,w,e='')=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+const N=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const sh=(x,a,b=5)=>{const id='f'+(uid++);DEF+=`<filter id="${id}" x="-.3" y="-1.500" width="1.600" height="4"><feGaussianBlur stdDeviation="2.200"/></filter>`;return O(x+2,1,a,b,'#2a1a12',`opacity=".3" filter="url(#${id})"`)};
+// cables: trailing left from the front, right from the side and back
+const cord=(d,c)=>L(d,dk(c,.25),3.600)+L(d,c,2.600);
+const cf=(x,c)=>cord(`M${x} -2C${x-14} -2 -58 5 -84 5`,c),cs=(x,c)=>cord(`M${x} -3C${x+14} -3 ${x+18} -1.500 84 -1.500`,c),cb=(x,c,y=-5)=>R(x-6,y-3.500,12,7,3.500,'#2a2422')+cord(`M${x} ${y}C${x} 8 ${x+10} 9 84 9`,c);
+const hid=d=>L(d,'#241a16',1.300,'stroke-dasharray="2.500 2.600" opacity=".75"');
+// the board seen from its side: screen face, then the rest of it inside
+const brd=(x,y,a,solid)=>`<g transform="translate(${x} ${y}) rotate(${a})">${solid?R(0,-12.300,6.600,24.600,1,'#26282a')+R(6.600,-10,3,4,0,'#d9a441')+R(6.600,6,3,4,0,'#d9a441'):R(0,-12.300,10.600,24.600,1,'none','stroke="#241a16" stroke-width=".8" stroke-dasharray="1.800 1.800" opacity=".7"')}${R(-1.400,-12.300,2.600,24.600,1.200,'#151617')}</g>`;
+// the back of the board, socket on the right
+const pcb=(x,y)=>`<g transform="translate(${x} ${y})">${R(-22.250,-12.300,44.500,24.600,5.750,'#232527')}${[[-19.500,-8.500],[-19.500,8.500],[19.500,-8.500],[19.500,8.500]].map(([a,b])=>O(a,b,2.100,2.100,'#d9a441')+O(a,b,1,1,'#7a5a1c')).join('')}${N(11,i=>O(-15.300+i*2.540,-8.900,.7,.7,'#cfd2d4')+O(-15.300+i*2.540,8.900,.7,.7,'#cfd2d4'))}${R(15.500,-4.500,7.700,9,1.200,'#c9cdd0')}${R(5.500,-6,5.600,11.500,.6,'#b3b7ba')}${R(-13,-3,5.500,5.500,.4,'#3b3e41')}${R(-3,-1.500,3,3,.3,'#3b3e41')}</g>`;
+const flutes=(n,rx,y1,e1,y2,e2,c)=>N(n,i=>{const a=Math.PI*(i+.5)/n,x=-rx*Math.cos(a),k=Math.sin(a);return L(`M${x} ${y1+e1*k}L${x} ${y2+e2*k}`,dk(c,.3),.5+1.300*k,'opacity=".6"')+L(`M${x+.9*k} ${y1+e1*k}L${x+.9*k} ${y2+e2*k}`,lt(c,.35),.7*k,'opacity=".55"')});
+const flat=(n,x0,x1,y1,y2,c)=>N(n,i=>{const x=x0+(x1-x0)*(i+.5)/n;return L(`M${x} ${typeof y1=='function'?y1(x):y1}V${y2}`,dk(c,.3),1.100,'opacity=".5"')});
+
+
+const clip=(g,y=0)=>{const id='k'+(uid++);DEF+=`<clipPath id="${id}"><rect x="-90" y="-140" width="180" height="${140+y}"/></clipPath>`;return `<g clip-path="url(#${id})">${g}</g>`};
+// arrow out of the screen: a is how far the screen leans back, in degrees
+const face=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})">${L('M-5 0H-26M-21 -4L-26 0L-21 4','#b8432a',1.800)}</g>`;
+const cols=[['Clay','#d3a58f','#e8cbbb','#f1e6da'],['Sage','#8fa58c','#bccab6','#e8e6da'],['Chalk','#e9e2d5','#f8f4ec','#d8633f']];
+const old3=()=>sh(0,30)+P('M-28 0V-23Q-28 -25 -26 -26L25 -62Q28 -64 28 -60V0Z',hx('#b9aea6'))+flat(13,-28,28,x=>-43.500-x*.7+3,-1,'#b9aea6')+brd(0,-43.500,55)+face(0,-43.500,55);
+// 3A: an upright fluted column with the front sliced off, leaning back 18 degrees
+const HW=z=>42*Math.sqrt(1-((-19+z*.325)/28)**2);
+const A={f:p=>{const pts=N(13,i=>{const z=i*62/12;return `L${HW(z).toFixed(2)} ${(-z).toFixed(2)}`}),q=N(13,i=>{const z=62-i*62/12;return `L${(-HW(z)).toFixed(2)} ${(-z).toFixed(2)}`});
+  return sh(0,44)+P('M-42 -62A42 8 0 0 1 42 -62V0H-42Z',hx(p[1]))+flutes(27,42,-62,0,0,0,p[1])+O(0,-62,42,8,lt(p[1],.12))+P('M'+pts.slice(1)+q+'Z',vx(p[2]))+S(0,-33,'capy')},
+ s:p=>sh(2,26)+P('M-19 0L.5 -60Q1 -62 3 -62H26Q28 -62 28 -60V0Z',hx(p[1]))+flat(10,-17,28,x=>x>1?-61:-(x+19)/.325,-1,p[1])+brd(-8.300,-33,18)+hid('M0 -31C12 -24 12 -6 28 -4')+face(-8.300,-33,18),
+ b:p=>sh(0,44)+P('M-42 -62A42 8 0 0 1 42 -62V0H-42Z',hx(p[1]))+flutes(27,42,-62,-7,0,0,p[1])};
+// 3B: the same slice on its edge, a fluted oval drum that faces you
+const B={e:(y,f)=>O(0,y,43,32,f),
+ f:p=>sh(0,34)+B.e(-37,dk(p[1],.1))+N(41,i=>{const a=Math.PI*(i+.5)/41,x=-43*Math.cos(a),y=-32*Math.sin(a);return L(`M${x} ${-28+y}L${x} ${-37+y}`,dk(p[1],.3),1.100,'opacity=".6"')})+clip(B.e(-28,hx(p[1]))+N(54,i=>{const a=i*Math.PI/27;return L(`M${40.300*Math.cos(a)} ${-28+29.600*Math.sin(a)}L${43*Math.cos(a)} ${-28+32*Math.sin(a)}`,dk(p[1],.32),1,'opacity=".6"')})+O(0,-28,40.300,29.600,vx(p[2])))+S(0,-29,'capy'),
+ s:p=>sh(4,30)+P('M-24 -2L-12 -58Q-11.500 -60 -9 -60H23Q25 -60 25 -58V-2Q25 0 23 0H-22Q-24 0 -24 -2Z',vx(p[1]))+N(15,i=>{const y=-29-29*Math.cos(Math.PI*(i+.5)/15);return L(`M${-23.500-y*.2} ${y}H24.500`,dk(p[1],.3),1,'opacity=".5"')})+brd(-17.700,-29,12)+hid('M-8 -28C6 -26 6 -5 25 -4')+face(-17.700,-29,12),
+ b:p=>sh(0,34)+clip(B.e(-28,bx(p[1]))+N(54,i=>{const a=i*Math.PI/27;return L(`M${39.500*Math.cos(a)} ${-28+28.800*Math.sin(a)}L${43*Math.cos(a)} ${-28+32*Math.sin(a)}`,dk(p[1],.32),1,'opacity=".6"')}))};
+// Ripple, with the height of each ring step as the thing that changes
+const RP=[['Pool','#8fb7b2','#cfe3de','#e9efe9'],['Rose','#d99a92','#f3d4cb','#f6ebe4'],['Oat','#cdbfa6','#efe7d8','#d8633f']];
+const rf=(p,g)=>sh(0,44)+N(6,i=>{const k=5-i,w=48.500+k*9.500,h=28.500+k*8.300,r=8.500+k*5,c=mix(p[2],p[1],k/5);return R(-w/2,-35-h/2+g,w,h,r,dk(c,.26))+R(-w/2,-35-h/2,w,h-.6,r,vx(c))})+S(0,-35.300,'manatee');
+const rs=(p,st,back)=>sh(4,24)+P(`M${back-6} -34L26 -4Q27 0 23 0H-5L-2 -12Z`,dk(p[1],.22))+`<g transform="translate(-2 -36) rotate(11)">${N(6,i=>{const k=5-i,h=28.500+k*8.300,x=-13+k*st;return R(x,-h/2,back-x,h,2.500,hx(mix(p[2],p[1],k/5)))})}${brd(-13,0,0)}</g>`+hid('M1 -34C9 -24 12 -6 26 -3');
+const rb=p=>sh(0,44)+R(-48,-70,96,70,33,vx(p[1]))+P('M-20 -38Q-20 -42 -16 -42H16Q20 -42 20 -38L26 -2Q26 0 24 0H-24Q-26 0 -26 -2Z',vx(dk(p[1],.12)));
+const grey=['','#b3b6b4','#d9dbd9'];
+// See-through shell. o: rib = ribbed, haze = blur of the insides, tint = how strong the plastic is, gloss = shine
+const TINT={Teal:['#12a99b','#eafaf6','#f4643c'],Blue:['#1b6fc4','#f3f1ec','#ffd23f'],Purple:['#7d57b5','#2c2a38','#ff8a5c'],Green:['#2fae3c','#f6f3e6','#3aa0f0']};
+const blur=(g,b)=>{const id='b'+(uid++);DEF+=`<filter id="${id}" x="-.1" y="-.1" width="1.200" height="1.200"><feGaussianBlur stdDeviation="${b}"/></filter>`;return b?`<g filter="url(#${id})">${g}</g>`:g};
+const clipD=(d,g)=>{const id='k'+(uid++);DEF+=`<clipPath id="${id}"><path d="${d}"/></clipPath>`;return `<g clip-path="url(#${id})">${g}</g>`};
+const rim=(c,q=1)=>{const id='g'+(uid++);DEF+=`<radialGradient id="${id}" cx=".5" cy=".45" r=".72"><stop offset="0" stop-color="${lt(c,.35)}" stop-opacity="${.25*q*q}"/><stop offset=".62" stop-color="${c}" stop-opacity="${.5*q}"/><stop offset="1" stop-color="${dk(c,.25)}" stop-opacity=".95"/></radialGradient>`;return `url(#${id})`};
+const tshadow=(c,a,x)=>{const id='f'+(uid++);DEF+=`<filter id="${id}" x="-.3" y="-1.500" width="1.600" height="4"><feGaussianBlur stdDeviation="2"/></filter>`;return `<g filter="url(#${id})">${O(x+3,1.500,a+3,5.500,dk(c,.35),'opacity=".5"')}${O(x+5,2,a*.7,3,lt(c,.3),'opacity=".7"')}</g>`};
+const FD='M-40 -48C-40 -61 -35 -66 -22 -66H22C35 -66 40 -61 40 -48V-18C40 -5 35 0 22 0H-22C-35 0 -40 -5 -40 -18Z';
+const SD='M-24 -7C-24.500 -2 -22 0 -17 0H18C24 0 26 -3 26 -9V-46C26 -60 20 -66 9 -66H-5C-12 -66 -15.500 -62 -16.500 -56Z';
+const steel=(x,y,w)=>R(x,y,w,5,1.200,hx('#c3c8cc'))+L(`M${x+1} ${y+2.500}H${x+w-1}`,'#8b9298',.5);
+const boss=(x,y,c)=>O(x,y,3.600,3.600,lt(c,.55),'opacity=".85"')+O(x,y,2,2,'#d9a441')+L(`M${x-1.200} ${y}H${x+1.200}`,'#7a5a1c',.6);
+const skin=(d,c,o,g)=>P(d,mix(c,'#ffffff',.35),`opacity="${.35+o.tint*.25}"`)+clipD(d,blur(g,o.haze)+P(d,c,`opacity="${o.tint}"`)+P(d,rim(c,o.q))+(o.fog?P(d,'#ffffff',`opacity="${o.fog}"`):''));
+const ribL=(d,c,x0,x1,n)=>clipD(d,N(n,i=>{const x=x0+(x1-x0)*i/n,w=(x1-x0)/n;return R(x,-70,w*.36,72,0,'#fff','opacity=".34"')+R(x+w*.62,-70,w*.38,72,0,dk(c,.35),'opacity=".28"')}));
+const shine=o=>o.gloss?L('M-34 -42C-34.500 -54 -31 -60 -19 -60.500','#fff',2.600*o.gloss,`opacity="${.9*o.gloss}"`)+L('M-12 -61H-6','#fff',2*o.gloss,`opacity="${.9*o.gloss}"`)+L('M35.500 -26V-14','#fff',1.500*o.gloss,`opacity="${.65*o.gloss}"`):'';
+const tray=c=>R(-29,-9,58,3.500,1,'#f2efe7')+steel(-25,-14.500,22)+steel(3,-14.500,22);
+const V={
+ f:(t,o,b)=>{const [c,z,w]=TINT[t];return tshadow(c,40,0)+skin(FD,c,o,R(-31,-59,62,38,6,'#f2efe7')+R(-29,-22,5,16,1,'#e4e0d6')+R(24,-22,5,16,1,'#e4e0d6')+tray(c)+boss(-34,-57,c)+boss(34,-57,c)+boss(-34,-9,c)+boss(34,-9,c)+cord('M-22 -40C-37 -40 -38 -22 -26 -19C-10 -16 2 -26 15 -20C24 -15 18 -6 6 -5',w))+(o.rib?ribL(FD,c,-40,40,21):'')+P(FD,'none',`stroke="${lt(c,.45)}" stroke-width="1" opacity=".8"`)+shine(o)+R(-27.500,-56,55,33.500,9,dk(z,.3))+R(-27.500,-56.500,55,33.500,9,vx(z))+S(0,-39.800,b)},
+ s:(t,o)=>{const [c,z,w]=TINT[t];return tshadow(c,26,2)+skin(SD,c,o,R(-10,-58,3.500,52,1,'#f2efe7','transform="rotate(4 -8 -30)"')+R(-14,-9,36,3.500,1,'#f2efe7')+steel(-8,-14.500,24)+R(-10,-58,30,4,2,lt(c,.5),'opacity=".8"')+R(-10,-10,30,4,2,lt(c,.5),'opacity=".8"')+`<g transform="translate(-20 -39.800) rotate(8)">${R(0,-12.300,6.600,24.600,1,'#1e2022')}${R(6.600,-10,4,3.600,0,'#d9a441')}${R(6.600,6.400,4,3.600,0,'#d9a441')}</g>`+cord('M-11 -38C6 -44 18 -32 10 -23C4 -16 12 -4 26 -4',w))+(o.rib?ribL(SD,c,-26,26,14):'')+L('M-3 -66V0',dk(c,.4),.8,'opacity=".7"')+P(SD,'none',`stroke="${lt(c,.45)}" stroke-width="1" opacity=".8"`)+(o.gloss?L('M-8 -61.500C-4 -63 4 -63 11 -61.500','#fff',2*o.gloss,`opacity="${.9*o.gloss}"`):'')+`<g transform="translate(-20 -39.800) rotate(8)">${R(-3,-16.700,4,33.500,2,vx(z))}${R(-3.600,-12.300,1.800,24.600,.8,'#151617')}</g>`},
+ b:(t,o)=>{const [c,z,w]=TINT[t];return tshadow(c,40,0)+skin(FD,c,o,R(-31,-59,62,38,6,'#f2efe7')+R(-29,-22,5,16,1,'#e4e0d6')+R(24,-22,5,16,1,'#e4e0d6')+tray(c)+pcb(0,-40)+cord('M23 -40C38 -40 36 -22 22 -19C8 -16 0 -16 0 -5',w))+(o.rib?ribL(FD,c,-40,40,21):'')+N(9,i=>R(-13+i*3,-63.500,1.300,4,.6,dk(c,.55)))+boss(-34,-57,c)+boss(34,-57,c)+boss(-34,-9,c)+boss(34,-9,c)+P(FD,'none',`stroke="${lt(c,.45)}" stroke-width="1" opacity=".8"`)+shine(o)}};
+const O1={rib:1,haze:.45,tint:.34,gloss:.25},O2={haze:.75,tint:.32,fog:.13,gloss:.5},O3={haze:0,tint:.1,gloss:1,q:.42};
+const TP=[['Sand and apricot','#dcb78f','#df8350','#efe3d3'],['All cream','#f1e9db','#dccfb9','#c9bca6'],['Olive and butter','#7f8a57','#eccb78','#e7dfc9']];
+const tfoot=p=>P('M-5.500 -56C-5 -22 -9 -9 -25 -4C-28 -2 -26 0 -22 0H22C26 0 28 -2 25 -4C9 -9 5 -22 5.500 -56Z',hx(p[1]));
+const tf=p=>sh(0,28)+tfoot(p)+O(0,-68,39,28,vx(p[1]))+O(0,-68,35.500,24.800,dk(p[2],.3))+O(0,-67.200,34.800,23.800,vx(p[2]))+S(0,-68,'crab');
+
+const pic=(bg,cap,g)=>{DEF='';const b=g();return `<figure><svg viewBox="-68 -92 136 106" preserveAspectRatio="xMidYMax slice" role="img" aria-label="${cap}"><defs>${DEF}</defs>${R(-200,-200,400,400,0,bg)}${R(-200,-9,400,60,0,dk(bg,.05))}${b}</svg><figcaption>${cap}</figcaption></figure>`};
+const tall=(bg,cap,g)=>pic(bg,cap,g).replace('-68 -92 136 106','-72 -114 144 128');
+const row=l=>`<div class="t">${l.join('')}</div>`,big=l=>`<div class="m">${l.join('')}</div>`;
+const b1='#e8ecea',bg='#dff0ee',fr=(t,o,b,cap)=>pic(bg,cap||t,()=>cf(-18,TINT[t][2])+V.f(t,o,b));
+const set=(o,b,a,x,y)=>big([fr(a,o,b),pic(bg,'Side',()=>cs(24,TINT[a][2])+V.s(a,o)),pic(bg,'Back',()=>V.b(a,o)+cb(0,TINT[a][2])),fr(x,o,b),fr(y,o,b)]);
+document.getElementById('out').innerHTML=
+`<section><h2>Side by side</h2><p>The same case made three ways. 80 wide, 50 deep, 66 tall (mm).</p>`+row([fr('Teal',O1,'octo','Ribbed, home printer'),fr('Teal',O2,'octo','Smooth, home printer'),fr('Teal',O3,'octo','Smooth, J750')])+`</section>
+<section><h2>Ribbed</h2><p>Home printer, see-through filament. The ribs turn the cloudiness into a pattern, and hide the lines a printer leaves.</p>`+set(O1,'octo','Teal','Purple','Green')+`</section>
+<section><h2>Smooth, home printer</h2><p>The front and back are flat windows, each printed face-down on a smooth plate, because that is where home prints come out clearest. The curved edges will be cloudier. Expect frosted glass, with shapes and colours showing through.</p>`+set(O2,'puffer','Blue','Teal','Purple')+`</section>
+<section><h2>Smooth, J750</h2><p>Tinted clear resin with thin walls, then sanded and polished or lacquered. The closest match to real see-through electronics.</p>`+set(O3,'pom','Purple','Blue','Green')+`</section>
+<section><h2>What you would see inside</h2><p>A cream inner frame holds the board and two steel weights that keep it steady. Four brass screws hold the shell together. A bright cable curls through it, and the vents at the top let heat out. The screen surround is solid, so the buddy stays the clearest thing on it.</p></section>
+<section><h2>Also in the running</h2><h3>Gentle Ripple</h3><p>96 wide, 38 deep, 70 tall (mm), with rings that step back 6 mm in total.</p>`+row(RP.map(p=>tall(b1,p[0],()=>cf(-18,p[3])+rf(p,.6))))+`<h3>Tulip</h3><p>78 wide, 52 deep, 96 tall (mm).</p>`+row(TP.map(p=>tall('#e4e8df',p[0],()=>cf(-18,p[3])+tf(p))))+`</section>`;
+}</script></body></html>

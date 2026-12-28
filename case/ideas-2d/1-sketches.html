@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Case sketches</title>
+<meta name="claude:search" content="Forty rough, flat 2D sketches of small desk cases for a tiny animated touchscreen buddy. Nine favourites come first, then the newest ideas grouped as quiet, raised, mid-century and retro, and cheeky, then the earlier ones. A design moodboard or concept sheet.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1a19);--ink:light-dark(#26231f,#f3efe8);--soft:light-dark(#645e56,#b9b1a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+main{max-width:1240px;margin:auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px}
+header p{margin:0;color:var(--soft);max-width:62ch}
+h2{font-size:24px;margin:40px 0 14px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:24px 18px}
+figure{margin:0}
+svg{display:block;width:100%;border-radius:14px}
+figcaption{margin-top:9px;color:var(--soft);font-size:15px}
+h3{font-size:18px;margin:28px 0 12px}i{display:block;font-style:normal;color:var(--ink);margin-top:3px}
+b{display:block;color:var(--ink);font-size:18px}
+@media(min-width:1050px){.g{grid-template-columns:repeat(5,minmax(0,1fr))}.four{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style></head><body><main>
+<header><h1>Case sketches</h1>
+<p>Rough shapes only. Sizes and colours are all up for change. Each new idea says where its cable would go.</p></header>
+<div id="out"></div></main>
+<script>{
+let uid=0;
+// row and column of each buddy on the names sheet
+const BUD={frog:[4,0],chick:[0,1],octo:[2,1],crab:[4,1],tubs:[1,2],manatee:[3,2],floatie:[4,2],face:[0,3],capy:[4,3],penguin:[0,5],axo:[1,5],roly:[4,5],puddle:[0,6],pom:[2,6],seal:[3,6],puffer:[1,1],lantern:[0,4]};
+// the board: 44.5 x 24.55 mm, visible picture 32.93 x 17.75 mm
+const S=(cx,cy,w,b,bare)=>{const h=w*.552,vw=w*.74,vh=w*.399,[c,r]=BUD[b],id='c'+(uid++);
+ return `<g transform="translate(${cx} ${cy})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="${w*.125}" fill="${bare?'none':'#1e1f21'}"/>
+ <clipPath id="${id}"><rect x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" rx="${w*.05}"/></clipPath><g clip-path="url(#${id})"><rect x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" fill="#2a5a41"/>
+ <svg x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" viewBox="${c*300+11} ${r*250+46} 278 150"><image href="buddies.png" width="1500" height="1750"/></svg></g></g>`};
+const R=(x,y,w,h,r,f,e='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" ${e}/>`;
+const C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`;
+const O=(x,y,a,b,f,e='')=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${f}" ${e}/>`;
+const P=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`;
+const L=(d,s,w,e='')=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+const sh=(x,a,y=203)=>O(x,y,a,6,'#000','opacity=".13"');
+const N=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const side=(g,x=276)=>g+`<text x="${x}" y="225" text-anchor="middle" font-size="12" fill="#000" opacity=".55">side</text>`;
+// a leaf from (x,y), turned
+const leaf=(x,y,t,l,f)=>`<g transform="translate(${x} ${y}) rotate(${t})">${P(`M0 0C${l*.3} ${-l*.42} ${l*.8} ${-l*.35} ${l} 0C${l*.7} ${l*.25} ${l*.3} ${l*.22} 0 0Z`,f)}</g>`;
+
+const D=[
+['Quiet','#e9e4da',[
+['Soap bar','A soft, leaning slab on a hidden foot.',()=>sh(128,70)+R(58,118,140,82,30,'#f7f5f0')+P('M58 170a30 30 0 0 0 30 30h80a30 30 0 0 0 30-30v-8c0 14-12 24-30 24h-80c-18 0-30-10-30-24z','#dedad1')+S(128,157,112,'octo')
+ +side(sh(276,30)+P('M268 150L298 200H262Z','#cbc6bb','stroke="#cbc6bb" stroke-width="4" stroke-linejoin="round"')+R(256,116,24,84,12,'#f7f5f0','transform="rotate(14 268 198)"'))],
+['Ribbon','One ribbed band that folds over the top. Closest to the ribbed charging stand.',()=>{
+ const n=13,x0=66,st=8.6,q=(X,d,h)=>`${(X+d*.55).toFixed(1)} ${(200-h-d*.32).toFixed(1)}`;
+ const rib=X=>`M${q(X,0,0)}L${q(X,48,0)}C${q(X,66,0)} ${q(X,64,10)} ${q(X,60,26)}L${q(X,46,92)}C${q(X,42,112)} ${q(X,20,114)} ${q(X,14,96)}L${q(X,2,34)}`;
+ return sh(140,86)+N(n,i=>L(rib(x0+i*st),'#a94f2c',10)+L(rib(x0+i*st-1),'#d9774b',5.5))+S(121,131,106,'puffer')
+ +side(sh(278,28)+L('M258 198H290C304 198 302 188 299 176L288 122C284 106 268 108 264 122L256 160','#c9653b',9)+L('M259 128L252 160','#1e1f21',5),278)}],
+['Slice','A fluted column, cut at a slant.',()=>sh(150,82)+P('M72 112V188C72 208 228 208 228 188V112Z','#c9a48f')+N(15,i=>{const a=Math.PI*(i+.5)/15,x=150-78*Math.cos(a);return L(`M${x} ${118+38*Math.sin(a)}V${187+14*Math.sin(a)}`,'#ab826c',1.5+3*Math.sin(a))})+O(150,114,78,46,'#e2c4b2')+S(150,115,102,'capy')
+ +side(sh(281,28)+P('M256 198V160L306 104V198Z','#c9a48f')+L('M262 152L296 114','#1e1f21',5),281)],
+['Ball feet','A plain slab on four coloured spheres.',()=>sh(160,80)+C(112,178,13,'#b98a2f')+C(208,178,13,'#3d6b66')+R(86,88,148,90,24,'#fbf8f1')+P('M86 150v4a24 24 0 0 0 24 24h100a24 24 0 0 0 24-24v-4a24 24 0 0 1-24 18h-100a24 24 0 0 1-24-18z','#ddd6c8')+C(98,186,16,'#d8653f')+C(222,186,16,'#6f8f5f')+S(160,130,114,'chick')],
+['Two stones','One smooth stone balanced on another.',()=>sh(160,92)+P('M66 184C66 160 104 152 160 152C220 152 256 162 254 184C252 200 214 203 160 203C104 203 66 200 66 184Z','#8a8e8a')+P('M80 116C78 74 124 66 164 68C212 70 244 86 240 122C236 154 206 158 158 158C112 158 82 152 80 116Z','#c4c6bf')+P('M81 124C86 152 114 158 158 158C206 158 236 154 240 122C230 144 200 148 158 148C116 148 92 144 81 124Z','#abada6')+S(160,113,110,'manatee')]]],
+['Raised','#dfe5dc',[
+['Tulip','A soft oval head on a flared foot.',()=>sh(160,50)+P('M150 128C152 176 146 190 112 197C108 203 212 203 208 197C174 190 168 176 170 128Z','#cfa77e')+O(160,92,88,62,'#dcb78f')+O(160,90,76,51,'#d06a37')+O(160,93,72,46,'#df7b45')+S(160,92,106,'crab')],
+['Sunflower','A half-dome base and a slim neck, so the screen floats.',()=>sh(160,60)+P('M104 200C104 158 130 144 160 144C190 144 216 158 216 200Z','#fbfaf7')+P('M190 152C206 162 216 178 216 200H196C200 180 198 164 190 152Z','#dcdad4')+L('M160 146V104','#b9bcbe',9)+L('M158 146V104','#eceeef',3)+R(90,34,140,86,15,'#fdfcfa')+R(90,34,140,86,15,'none','stroke="#d5d3cd" stroke-width="2"')+S(160,77,118,'face')],
+['Plinth','A museum pedestal, with the buddy as the sculpture.',()=>sh(160,62)+R(116,112,88,90,2,'#f8f7f4')+R(182,112,22,90,0,'#dddad3')+R(106,100,108,14,2,'#fff')+R(106,110,108,4,0,'#d5d2ca')+R(134,144,34,20,1,'#c9a24a')+L('M140 151h22M140 157h14','#7a5d1f',1.6)+R(100,34,120,67,17,'#3a3a3a')+S(160,67,112,'axo')],
+['Easel','The buddy as a small framed painting.',()=>sh(160,70)+L('M160 36L172 200','#8b6239',7)+L('M150 34L100 200M170 34L220 200','#b98755',8)+R(86,156,148,9,3,'#a87443')+R(80,68,160,90,2,'#c4935f')+R(87,75,146,76,1,'#fbf9f3')+S(160,113,112,'puddle')],
+['Moon gate','A ring round the screen, with one bonsai branch.',()=>sh(160,72)+R(94,190,132,12,6,'#e9e5da')+N(17,i=>L(`M${101+i*7.4} 193v6`,'#c4beb0',2))+C(160,112,82,'#4d4038')+C(160,112,69,'#f1ede2')+S(160,130,112,'penguin')+L('M224 164C246 128 238 84 200 66C184 58 168 62 158 56','#6d4a33',8)+L('M234 104C244 92 250 88 256 84','#6d4a33',5)+O(154,54,26,12,'#567a4a')+O(142,48,15,9,'#6b9159')+O(204,48,24,12,'#567a4a')+O(212,42,14,8,'#6b9159')+O(258,78,22,11,'#567a4a')+O(264,73,12,7,'#6b9159')]]],
+['Mid-century and retro','#efdcc6',[
+['Lounge chair','The screen sits back in a tiny moulded chair.',()=>sh(160,72)+L('M112 168L96 200M208 168L224 200','#7a4b2a',7)+L('M136 168L130 194M184 168L190 194','#5f3920',5)+P('M84 72C84 44 116 40 160 40C204 40 236 44 236 72L246 140C250 168 226 174 160 174C94 174 70 168 74 140Z','#8d5631')+P('M94 74C94 54 122 51 160 51C198 51 226 54 226 74L232 130C234 146 212 148 160 148C108 148 86 146 88 130Z','#3f6f6a')+P('M80 146C100 134 220 134 240 146C246 168 214 168 160 168C106 168 74 168 80 146Z','#4f8580')+S(160,99,112,'seal')],
+['Credenza','A slatted cabinet on tapered legs. The screen is one door.',()=>sh(160,118)+P('M62 164h10l-5 37h-5zM258 164h-10l5 37h5z','#6b4023')+R(40,84,240,84,5,'#8f5a34')+R(47,91,226,70,2,'#70421f')+N(11,i=>R(49+i*8.4,92,6.6,68,2,'#b57a4a'))+R(143,92,129,68,2,'#c98f5c')+S(207,126,112,'roly')],
+['Paper lantern','A ribbed, rounded lamp with the buddy inside.',()=>sh(160,50)+R(122,184,76,16,5,'#9c6a40')+R(130,30,60,8,4,'#9c6a40')+P('M130 36C78 48 70 84 70 110C70 140 80 174 124 186H196C240 174 250 140 250 110C250 84 242 48 190 36Z','#fff8e8')+N(9,i=>{const y=48+i*16,t=(y-111)/84,a=88*Math.sqrt(1-t*t*.72);return L(`M${160-a} ${y}Q160 ${y+9} ${160+a} ${y}`,'#e3d2ae',2)})+R(98,78,124,72,19,'#fff8e8')+S(160,114,112,'floatie')],
+['Tiny computer','A chunky all-in-one with a chin and vents.',()=>sh(160,76)+R(102,190,116,12,4,'#c6b998')+R(84,42,152,150,14,'#e8dfc6')+P('M222 43a14 14 0 0 1 14 13v122a14 14 0 0 1-14 14z','#d2c7a9')+N(5,i=>L(`M${140+i*10} 50v7`,'#b9ad8d',3))+R(94,68,128,76,14,'#d2c7a9')+S(158,106,114,'chick')+L('M168 168h42','#8e8469',4)+C(104,168,3.5,'#d8653f')],
+['See-through shell','Frosted, candy-coloured plastic with the board showing.',()=>sh(160,84)+R(74,66,172,136,36,'#f08d73')+R(86,78,148,112,24,'#f8b5a0','opacity=".75"')+`<g opacity=".5">`+R(98,152,124,30,5,'#2f6b52')+R(108,158,22,17,2,'#222')+R(140,160,14,12,2,'#c9ccce')+R(162,157,30,8,2,'#222')+L('M130 178h50M196 160h18v14','#d8b35a',2)+C(214,176,3,'#d8b35a')+C(104,176,3,'#d8b35a')+`</g>`+L('M92 92C98 80 108 76 122 76','#fff',5,'opacity=".7"')+S(160,114,116,'octo')]]],
+['Cheeky','#f3d9d3',[
+['Toaster','The screen pops up like a slice of toast.',()=>sh(160,92)+P('M92 140V66C82 52 96 38 112 40H208C224 38 238 52 228 66V140Z','#b9793d')+P('M99 140V65C92 54 102 46 114 47H206C218 46 228 54 221 65V140Z','#f0cf96')+S(160,86,108,'capy')+R(70,122,180,78,26,'#8fb8ad')+P('M70 172a26 28 0 0 0 26 28h128a26 28 0 0 0 26-28a26 18 0 0 1-26 14h-128a26 18 0 0 1-26-14z','#739e93')+R(88,120,144,8,4,'#41635b')+R(248,146,16,9,4,'#33413e')+C(104,164,9,'#f7f3e8')+L('M104 164v-6','#33413e',2.5)+R(84,198,20,5,2,'#33413e')+R(216,198,20,5,2,'#33413e')],
+['Birdhouse','A clean A-frame with the buddy at home inside.',()=>sh(160,96)+P('M160 40L252 200H68Z','#f6efe0')+L('M160 34L254 199M160 34L66 199','#c0603d',13)+S(160,150,106,'penguin')+C(160,98,9,'#4b372a')+L('M160 188v7','#a87443',8)],
+['Tiny stage','A simple arch with a hint of curtain.',()=>sh(160,96)+P('M76 190V108C76 62 112 40 160 40C208 40 244 62 244 108V190Z','#f8e9cf')+P('M90 190V110C90 74 118 54 160 54C202 54 230 74 230 110V190Z','#7c2f38')+P('M90 110C90 74 118 54 160 54C150 84 122 100 104 118C104 140 100 170 96 190H90Z','#c24a4f')+P('M230 110C230 74 202 54 160 54C170 84 198 100 216 118C216 140 220 170 224 190H230Z','#c24a4f')+R(66,188,188,13,4,'#e0b566')+S(160,150,114,'pom')],
+['Matchbox','The screen sits in a tray that slides into a sleeve.',()=>sh(160,122)+R(110,116,166,84,3,'#f3ead6')+R(110,192,166,8,0,'#d9ccb0')+R(126,126,136,64,2,'#ded1b5')+S(200,158,112,'frog')+R(40,110,98,92,3,'#3f6f8a')+R(40,186,98,16,0,'#6b4a3c')+C(89,146,24,'#f2c14e')+L('M89 164V142','#7a4b2a',4)+O(89,138,5,7,'#d8493a')],
+['Hat peg','A plain case with a hole on top for swapping hats.',()=>sh(112,76)+R(40,112,144,88,30,'#f7ece6')+P('M40 166v4a30 30 0 0 0 30 30h84a30 30 0 0 0 30-30v-4c0 14-12 22-30 22h-84c-18 0-30-8-30-22z','#e0cdc4')+S(112,155,112,'seal')+P('M84 108C82 80 96 68 112 68C128 68 142 80 140 108Z','#d8493a')+R(78,100,68,14,7,'#fbf6ee')+C(112,64,9,'#fbf6ee')
+ +L('M222 132v18','#5f8f4a',4)+leaf(222,133,-35,26,'#7db35d')+leaf(222,133,-145,26,'#6aa04c')+L('M278 126v24','#5f8f4a',4)+N(6,i=>{const a=i*Math.PI/3;return C(278+10*Math.cos(a),116+10*Math.sin(a),7,'#f3a43c')})+C(278,116,6,'#7a4b2a')+L('M222 188v10M278 188v10','#c9a99c',4)+P('M206 188C206 168 238 168 238 188Z','#5a7fa8')+C(278,180,12,'#e88fa5')]]]
+];
+
+const ell=(x,y,a,b,s,w,e)=>`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="none" stroke="${s}" stroke-width="${w}" ${e||''}/>`;
+const E=[
+['Quiet','#e9e4da',[
+['Ripple','Rings spread out from the screen, as if someone tapped water.','Turns inside, leaves at the back',()=>sh(160,96)+N(6,i=>{const k=5-i,w=114+k*21,h=68+k*16;return R(160-w/2,129-h/2-1,w,h,20+k*8,'#83a9a6')+R(160-w/2,129-h/2+2,w,h-3,20+k*8,i%2?'#a9c8c3':'#bcd6d0')})+S(160,129,108,'octo')],
+['Paper fold','One crisp sheet, folded into a leaning gem.','Turns inside, leaves at the back',()=>sh(160,108)+P('M54 200L92 78L84 170Z','#b9563f')+P('M92 78L150 44L226 70Z','#f2a58c')+P('M226 70L268 200L236 170Z','#a94a35')+P('M92 78L226 70L236 170L84 170Z','#e07f63')+P('M84 170L236 170L268 200H54Z','#c9674c')+P('M150 44L226 70L258 100L268 200L236 170L226 70Z','#a94a35','opacity=".35"')+S(159,122,106,'chick')],
+['Linen','A soft cloth draped over a block, folds and all.','Hangs down behind the cloth',()=>sh(160,102)+P('M92 62C94 54 100 52 110 52H210C220 52 226 54 228 62C232 110 240 160 264 192C254 206 246 192 234 200C222 208 214 194 200 200C186 208 176 194 160 201C144 208 134 194 120 200C106 208 98 194 86 200C74 206 66 194 56 192C80 160 88 110 92 62Z','#9fb2c4')+L('M100 74C98 120 90 160 80 194M112 150C110 170 108 184 106 196M220 74C222 120 230 160 240 194M206 150C210 170 212 184 214 196M160 156V194','#7f95aa',3)+S(160,108,108,'seal')],
+['Sunset layers','Stacked curved slices, shading from plum to peach.','Turns inside, leaves at the back',()=>sh(160,92)+N(11,i=>{const w=136+44*Math.sin((i+1)/12*Math.PI)+(i>6?(i-6)*8:0),c=['#f6cf9f','#f4bd8d','#f0aa7e','#ea9673','#e0826c','#d27069','#bf6069','#a85369','#8f4867','#753f62','#5b365a'][i];return R(160-w/2,54+i*13.3,w,14,7,c)+R(160-w/2+5,64+i*13.3,w-10,2.500,1,'#3b1d3a','opacity=".16"')})+S(160,124,108,'floatie')],
+['Eclipse','One disc sliding in front of another.','Hides between the two discs',()=>sh(164,92)+C(196,116,78,'#e2a93b')+P('M196 38a78 78 0 0 1 0 156a78 78 0 0 0 40-78a78 78 0 0 0-40-78z','#c78e27')+C(138,132,69,'#d3cbbb')+C(136,131,67,'#fbf7ee')+S(136,131,104,'penguin')]]],
+['Raised','#dfe5dc',[
+['Mushroom','A big soft cap over a fluted stem, like a little lamp.','Down the stem',()=>sh(160,72)+P('M100 100C104 150 100 180 92 200H228C220 180 216 150 220 100Z','#f3ead9')+N(12,i=>L(`M${104+i*10.2} 108C${105+i*10} 150 ${102+i*10.6} 180 ${98+i*11.3} 197`,'#dccdb2',1.8))+P('M52 104C52 54 100 26 160 26C220 26 268 54 268 104C268 116 240 118 160 118C80 118 52 116 52 104Z','#b9573c')+P('M56 98C60 56 104 32 160 32C200 32 236 46 254 74C226 56 190 50 154 52C108 54 72 70 56 98Z','#cf6d4e')+P('M54 108C80 122 240 122 266 108C262 118 230 121 160 121C90 121 58 118 54 108Z','#873a27')+S(160,154,104,'roly')],
+['Totem','Stacked playful shapes, with the screen as one of them.','Down through the stack',()=>sh(160,56)+P('M112 200a48 34 0 0 1 96 0z','#4f7d74')+R(134,148,52,22,4,'#e2b04a')+N(6,i=>L(`M${139+i*8.4} 151v16`,'#bd8c2c',2))+R(98,80,124,70,20,'#e59a8d')+P('M130 56H190L172 80H148Z','#fbf7ee')+C(160,40,17,'#3f5f8a')+S(160,115,110,'pom')],
+['Periscope','A fat pipe that rises and bends round to look at you.','Runs inside the pipe',()=>sh(214,54)+L('M176 86H196C222 86 226 104 226 128V166','#c98c1f',46)+L('M176 82H192C216 82 220 100 220 124V172','#e8ac3a',34)+N(6,i=>L(`M205 ${122+i*12}H246`,'#c98c1f',2.500))+R(184,186,84,15,7,'#c98c1f')+O(130,88,80,56,'#c98c1f')+O(126,88,78,55,'#f0bd55')+O(126,88,69,47,'#8c5c10')+S(126,88,104,'puffer')],
+['Balance','The screen and a ball hold each other up, like a mobile.','Inside the beam, then down the post',()=>sh(170,52)+P('M168 116L196 200H140Z','#39434a')+P('M168 116L196 200H176Z','#2a3238')+L('M112 88C150 132 220 138 266 104','#39434a',8)+C(270,98,24,'#d8653f')+C(264,91,8,'#e88b69')+R(48,48,128,78,24,'#fbf7ee')+R(48,48,128,78,24,'none','stroke="#d9d2c4" stroke-width="2"')+S(112,87,110,'manatee')],
+['Bloom','Petals open around the screen on a short stem.','Down the stem',()=>sh(160,50)+L('M160 150V192','#6c8f5b',13)+P('M112 201a48 22 0 0 1 96 0z','#6c8f5b')+N(10,i=>`<g transform="rotate(${i*36} 160 92)">${O(160,46,25,38,i%2?'#eba99a':'#f3beb0')}${L('M160 20V44','#dc9080',2)}</g>`)+O(160,92,70,49,'#e08f7e')+O(160,91,67,46,'#f8d9cb')+S(160,92,104,'axo')]]],
+['Mid-century and retro','#efdcc6',[
+['Sunburst','A wall-clock starburst with chunky rays, on a foot.','Down the post',()=>sh(160,46)+R(155,140,10,56,4,'#7a4b2a')+O(160,197,42,6,'#7a4b2a')+N(14,i=>{const a=(i+.5)*Math.PI/7-Math.PI/2,x=Math.cos(a),y=Math.sin(a),l=i%2?84:74;return L(`M${160+x*46} ${100+y*40}L${160+x*(l+16)} ${100+y*l}`,'#9b6b43',4)+C(160+x*(l+16),100+y*l,7.5,['#d8653f','#e2a93b','#3f6f6a','#f7efdf'][i%4])})+O(160,100,71,49,'#7a4b2a')+O(160,99,68,46,'#a8754a')+S(160,99,106,'frog')],
+['Pocket radio','A calm little radio with a dot grille and one dial.','Turns behind the grille',()=>sh(160,108)+L('M104 84C104 48 216 48 216 84','#b9ab95',8)+R(54,80,212,120,18,'#cfc3ae')+R(54,80,212,115,18,'#f6f0e4')+N(42,i=>C(72+(i%6)*10.500,100+Math.floor(i/6)*10.500,2.700,'#8c8272'))+S(200,128,112,'crab')+C(236,177,11,'#e07b39')+L('M236 177v-7','#fff',2.500)+L('M150 177h62','#bdb09a',3)+L('M176 172v10','#e07b39',3)],
+['Hanging pod','A woven egg swinging from a curved stand.','Down the curved stand',()=>sh(168,70)+L('M196 196C268 190 280 100 252 58C234 30 190 18 160 30','#4a3a30',8)+O(172,197,62,7,'#4a3a30')+L('M160 30V46','#4a3a30',4)+P('M160 40C214 40 236 84 236 120C236 160 204 182 160 182C116 182 84 160 84 120C84 84 106 40 160 40Z','#c99a5f')+N(8,i=>{const y=54+i*16;const a=[36,58,68,73,74,71,62,44][i];return L(`M${160-a} ${y}Q160 ${y+10} ${160+a} ${y}`,'#a87a42',2)})+N(5,i=>ell(160,111,14+i*15,71,'#a87a42',1.5))+O(160,120,68,46,'#7a5730')+O(160,122,66,43,'#f4e6d0')+S(160,120,106,'capy')],
+['Gumdrop','A clear candy dome with ribs, glowing at the edges.','Visible inside, so pick a colour to match',()=>sh(160,90)+P('M70 200C62 200 64 184 68 160C76 92 112 46 160 46C208 46 244 92 252 160C256 184 258 200 250 200Z','#3fa7a0','opacity=".75"')+N(9,i=>{const t=(i-4)/4;return L(`M${160+t*28} ${52+Math.abs(t)*8}C${160+t*62} 90 ${160+t*80} 140 ${160+t*84} 194`,'#c6f1ea',2.500,'opacity=".55"')})+`<g opacity=".45">`+R(112,164,96,24,4,'#1f5a48')+R(122,169,18,13,2,'#1b1b1b')+R(150,170,30,9,2,'#d7dadb')+C(196,176,4,'#e2b04a')+`</g>`+L('M96 116C104 92 116 76 132 66','#fff',6,'opacity=".7"')+S(160,128,108,'lantern')],
+['Space helmet','A smooth white bubble with a dark visor.','Down through the collar',()=>sh(160,70)+R(100,178,120,22,9,'#d8653f')+R(100,188,120,4,0,'#b34c2a')+R(66,92,18,46,8,'#c9c2b5')+R(236,92,18,46,8,'#c9c2b5')+O(160,108,86,80,'#fbf8f1')+P('M246 108C246 152 208 188 160 188C118 188 86 164 76 128C96 156 130 168 164 166C204 164 234 144 246 108Z','#e2dccf')+R(94,68,132,82,36,'#c98c1f')+R(98,72,124,74,32,'#1e1f21')+S(160,109,112,'face')+L('M96 56C108 42 122 36 138 34','#fff',6)]]],
+['Cheeky','#f3d9d3',[
+['Sardine tin','The lid is peeled back and someone is home.','Turns inside the tin, leaves at the back',()=>sh(160,106)+R(56,86,208,114,42,'#9aa3a6')+R(60,86,200,108,40,'#d5dadb')+R(70,95,180,90,32,'#5f7f86')+R(70,98,180,87,31,'#7fa3a9')+S(160,140,112,'puddle')+R(74,58,172,32,16,'#b9c0c2')+R(74,58,172,24,12,'#e6eaeb')+C(246,74,16,'#b9c0c2')+L('M246 74m-3 0a4 4 0 0 1 7 2a8 8 0 0 1-15 2a11 11 0 0 1 14-14','#7d8689',2.500)+R(148,40,8,30,3,'#d9a441')+ell(152,32,14,9,'#d9a441',6)],
+['Cord tail','A plain loaf with two ears. The cable is its tail.','It is the tail',()=>sh(172,86)+L('M98 178C48 190 28 160 44 130C54 110 76 116 70 134C64 150 30 150 0 172','#e08a4a',9)+P('M98 92L106 54C108 48 114 48 118 53L146 84Z','#f0a566')+P('M246 92L238 54C236 48 230 48 226 53L198 84Z','#f0a566')+P('M108 80L112 62L130 80ZM236 80L232 62L214 80Z','#f7cfb4')+R(88,76,168,124,46,'#e08a4a')+R(88,76,168,116,46,'#f0a566')+S(172,132,112,'chick')+L('M120 196v-8M136 196v-8M208 196v-8M224 196v-8','#c9743a',3)],
+['Egg cup','A breakfast egg with a face in the shell.','Down through the cup',()=>sh(160,50)+P('M160 22C206 22 238 78 238 118C238 152 206 172 160 172C114 172 82 152 82 118C82 78 114 22 160 22Z','#fbf3e6')+P('M238 118C238 152 206 172 160 172C114 172 82 152 82 118C96 142 126 152 160 152C200 152 228 142 238 118Z','#eadcc6')+S(160,102,108,'chick')+P('M84 134C96 150 124 156 160 156C196 156 224 150 236 134C236 168 202 178 178 180C176 190 186 194 204 201H116C134 194 144 190 142 180C118 178 84 168 84 134Z','#4f7fa3')+L('M96 156C120 170 200 170 224 156','#fbf3e6',4)],
+['Tucked in','A tiny bed. Perfect for when the buddy falls asleep.','Hides under the blanket',()=>sh(160,106)+R(62,46,196,120,30,'#a8703f')+R(70,54,180,112,24,'#c48a55')+R(76,68,168,92,28,'#e6dfd2')+R(78,66,164,90,28,'#fbf8f1')+S(160,112,112,'penguin')+P('M54 160C54 150 60 147 70 147H250C260 147 266 150 266 160V188C266 194 262 196 256 196H64C58 196 54 194 54 188Z','#5f8a94')+N(3,i=>L(`M${107+i*53} 164V194`,'#4a717b',3))+R(52,145,216,17,8,'#f3e6cf')+R(64,195,12,8,2,'#a8703f')+R(244,195,12,8,2,'#a8703f')],
+['Vine','A simple pot. The cable climbs away with clip-on leaves.','It becomes the vine',()=>sh(196,78)+L('M124 178C76 194 38 176 50 134C60 100 26 88 40 46C46 28 60 22 72 14','#5f8f4a',6)+leaf(66,180,150,30,'#7db35d')+leaf(47,146,-160,30,'#6aa04c')+leaf(51,128,-28,32,'#8bc06a')+leaf(41,92,-165,28,'#7db35d')+leaf(37,66,-20,32,'#6aa04c')+leaf(46,34,-150,26,'#8bc06a')+leaf(70,16,10,28,'#7db35d')+P('M116 84H276L262 186C260 196 254 200 246 200H146C138 200 132 196 130 186Z','#d08a66')+P('M116 84H276L273 104C230 112 160 112 119 104Z','#b8714e','opacity=".55"')+R(110,72,172,24,9,'#dc9a77')+S(196,146,110,'frog')]]]
+];
+let k=0;const ALL=[],num=(a,f)=>a.map(([h,bg,l])=>[h,l.map(x=>{const o={n:++k,name:x[0],t:x[1],c:f?x[2]:'',bg,g:x[f?3:2]()};ALL.push(o);return o})]);
+const old=num(D,0),nu=num(E,1),FAV=[3,6,7,15,21,27,28,31,34];
+const card=o=>`<figure><svg viewBox="0 0 320 236" role="img" aria-label="Sketch: ${o.name}">${R(0,0,320,236,0,o.bg)}${R(0,192,320,44,0,'#000','opacity=".045"')}${o.g}</svg><figcaption><b>${o.n}. ${o.name}</b>${o.t}${o.c?`<i>Cable: ${o.c[0].toLowerCase()+o.c.slice(1)}</i>`:''}</figcaption></figure>`;
+const row=(l,c='g')=>`<div class="${c}">${l.map(card).join('')}</div>`;
+document.getElementById('out').innerHTML='<h2>Favourites</h2>'+row(FAV.map(n=>ALL[n-1]))+'<h2>Newest ideas</h2>'+nu.map(([h,l])=>`<h3>${h}</h3>`+row(l.filter(o=>!FAV.includes(o.n)))).join('')+'<h2>The other earlier ideas</h2>'+row(old.flatMap(x=>x[1]).filter(o=>!FAV.includes(o.n)));
+}</script></body></html>
