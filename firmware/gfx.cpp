@@ -1,4 +1,5 @@
 #include "gfx.h"
+#include "font.h"
 #include <cmath>
 
 namespace gfx {
@@ -18,11 +19,19 @@ struct Shape {
 
 uint16_t* out;
 int width, height;
+int minX, maxX, minY, maxY;  // the window
 Matrix now = {1, 0, 0, 1, 0, 0}, stack[12];
 int depth;
 float opacity = 1;
 Shape shape, outline;
 struct { bool on; Matrix from; float x, y, r, size; } hole;  // the clip circle, and how to get back to its space
+
+// Mixes a color into a pixel; k is 0 to 256.
+inline void blend(uint16_t& pixel, uint32_t r, uint32_t g, uint32_t b, int k) {
+  uint32_t old = pixel, or_ = (old >> 11) * 255 / 31, og = (old >> 5 & 63) * 255 / 63, ob = (old & 31) * 255 / 31;
+  uint32_t nr = (or_ * (256 - k) + r * k) >> 8, ng = (og * (256 - k) + g * k) >> 8, nb = (ob * (256 - k) + b * k) >> 8;
+  pixel = (nr >> 3) << 11 | (ng >> 2) << 5 | nb >> 3;
+}
 
 // Scan the shape a row at a time, four thin slices per row, exact at the sides.
 void raster(Shape& s, uint32_t rgb) {
@@ -40,8 +49,9 @@ void raster(Shape& s, uint32_t rgb) {
     high[p] = 1e9f; low[p] = -1e9f;
     for (int i = s.start[p]; i < s.start[p + 1]; i++) { high[p] = fminf(high[p], s.y[i]); low[p] = fmaxf(low[p], s.y[i]); }
   }
-  int y0 = top < 0 ? 0 : (int)top, y1 = bottom > height ? height : (int)ceilf(bottom);
-  int left = west < 0 ? 0 : (int)west, right = east > width ? width : (int)ceilf(east);
+  int y0 = top < minY ? minY : (int)top, y1 = bottom > maxY ? maxY : (int)ceilf(bottom);
+  int left = west < minX ? minX : (int)west, right = east > maxX ? maxX : (int)ceilf(east);
+  if (left >= right) return;
   uint32_t r = rgb >> 16, g = rgb >> 8 & 255, b = rgb & 255;
   static float cover[MAX_WIDTH];
   for (int y = y0; y < y1; y++) {
@@ -84,15 +94,13 @@ void raster(Shape& s, uint32_t rgb) {
       }
       int k = (int)(amount * 256);
       if (k <= 0) continue;
-      uint32_t old = row[x], or_ = (old >> 11) * 255 / 31, og = (old >> 5 & 63) * 255 / 63, ob = (old & 31) * 255 / 31;
-      uint32_t nr = (or_ * (256 - k) + r * k) >> 8, ng = (og * (256 - k) + g * k) >> 8, nb = (ob * (256 - k) + b * k) >> 8;
-      row[x] = (nr >> 3) << 11 | (ng >> 2) << 5 | nb >> 3;
+      blend(row[x], r, g, b, k);
     }
   }
 }
 }  // namespace
 
-void target(uint16_t* pixels, int w, int h) { out = pixels; width = w; height = h; now = {1, 0, 0, 1, 0, 0}; depth = 0; opacity = 1; hole.on = false; }
+void target(uint16_t* pixels, int w, int h) { out = pixels; width = w; height = h; now = {1, 0, 0, 1, 0, 0}; depth = 0; opacity = 1; hole.on = false; noWindow(); }
 void clear(uint32_t c) {
   uint16_t v = (c >> 19 & 31) << 11 | (c >> 10 & 63) << 5 | (c >> 3 & 31);
   for (int i = 0; i < width * height; i++) out[i] = v;
@@ -149,6 +157,45 @@ void clip(float x, float y, float r) {
   hole = {true, m, x, y, r, sqrtf(fabsf(det))};
 }
 void unclip() { hole.on = false; }
+void window(float x, float y, float w, float h) {
+  x += now.e; y += now.f;
+  minX = (int)fmaxf(0, x); maxX = (int)fminf(width, x + w); minY = (int)fmaxf(0, y); maxY = (int)fminf(height, y + h);
+}
+void noWindow() { minX = minY = 0; maxX = width; maxY = height; }
+
+const Glyph& glyph(char c) { return FONT[c < 32 || c > 126 ? '?' - 32 : c - 32]; }
+float textWidth(const char* s, float size) {
+  float w = 0;
+  for (; *s; s++) w += glyph(*s).advance;
+  return w * size / FONT_SIZE;
+}
+void text(float x, float y, const char* s, float size, uint32_t rgb, Align align) {
+  float k = size / FONT_SIZE, back = 1 / k;  // back: how many stored pixels make one on screen
+  x += now.e - (align == LEFT ? 0 : textWidth(s, size) * (align == CENTER ? .5f : 1));
+  y = roundf(y + now.f) + FONT_TOP * k;
+  uint32_t r = rgb >> 16, g = rgb >> 8 & 255, b = rgb & 255;
+  for (; *s; s++) {
+    const Glyph& c = glyph(*s);
+    const uint8_t* shades = FONT_SHADES + c.start;
+    float gx = x + c.left * k;
+    x += c.advance * k;
+    int x0 = (int)fmaxf(minX, floorf(gx)), x1 = (int)fminf(maxX, ceilf(gx + c.width * k));
+    int y0 = (int)fmaxf(minY, floorf(y)), y1 = (int)fminf(maxY, ceilf(y + FONT_ROWS * k));
+    for (int py = y0; py < y1; py++) for (int px = x0; px < x1; px++) {
+      // average the stored pixels that this one covers
+      float u0 = (px - gx) * back, v0 = (py - y) * back, u1 = u0 + back, v1 = v0 + back, sum = 0;
+      for (int v = (int)fmaxf(0, floorf(v0)); v < FONT_ROWS && v < v1; v++) {
+        float tall = fminf(v1, v + 1) - fmaxf(v0, v);
+        for (int u = (int)fmaxf(0, floorf(u0)); u < c.width && u < u1; u++) {
+          int i = v * c.width + u;
+          sum += (i & 1 ? shades[i / 2] & 15 : shades[i / 2] >> 4) * tall * (fminf(u1, u + 1) - fmaxf(u0, u));
+        }
+      }
+      int cover = (int)(sum * k * k / 15 * opacity * 256);
+      if (cover > 0) blend(out[py * width + px], r, g, b, cover > 256 ? 256 : cover);
+    }
+  }
+}
 void fill(uint32_t rgb) { raster(shape, rgb); }
 void stroke(uint32_t rgb, float w, bool flat) {
   shape.start[shape.parts] = shape.points;

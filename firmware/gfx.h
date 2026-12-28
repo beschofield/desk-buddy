@@ -30,6 +30,14 @@ void path(const char* steps, const float* numbers);
 // Keep drawing inside a circle until unclip.
 void clip(float x, float y, float radius);
 void unclip();
+// Keep drawing inside a rectangle until noWindow. Only for an origin that hasn't been turned or scaled.
+void window(float x, float y, float w, float h);
+void noWindow();
+
+// Text in the letters from font.h. The y is the middle of the line. Not turned or scaled with the origin.
+enum Align { LEFT, CENTER, RIGHT };
+void text(float x, float y, const char* words, float size, uint32_t rgb, Align align = LEFT);
+float textWidth(const char* words, float size);
 
 void ellipse(float x, float y, float rx, float ry, uint32_t rgb, float angle = 0);
 void box(float x, float y, float w, float h, float corner, uint32_t rgb);

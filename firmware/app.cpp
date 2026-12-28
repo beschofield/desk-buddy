@@ -1,15 +1,18 @@
 // The desk buddy: moods, movement and touch. How each buddy looks is in characters.cpp.
-// Tap for a hello, tap 5 times quickly or shake for dizzy, hold for rain, swipe to switch.
+// Tap for a hello, tap 5 times quickly or shake for dizzy, hold for rain, swipe to switch,
+// swipe down to pick.
 #include "board.h"
 #include "characters.h"
 #include "gfx.h"
+#include "picker.h"
+#include "roster.h"
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
 namespace {
-constexpr uint32_t THIRSTY_AFTER = 4 * 60 * 60 * 1000;  // since the last rain, or since it was plugged in
+constexpr uint32_t THIRSTY_AFTER = 4 * 60 * 60 * 1000;  // since the last rain, or since this buddy came on screen
 constexpr float SLEEPY_AFTER = 45;                      // seconds without a touch
 constexpr float HAPPY_FOR = 1.8f, DIZZY_FOR = 3, HELLO_FOR = 2.4f, SOAKED_IN = 2.4f;
 constexpr float TIME_WRAP = 3141.5927f;  // a whole number of every sway, so nothing jumps when time starts over
@@ -18,6 +21,9 @@ struct Buddy {
   int which;
   Mood mood; Pose p;
   float t, x, y, vx, vy, hop, wait, left, idle, squash, bounce;
+  bool named;  // saying its own name
+  bool thirsty;
+  float wet;  // 0 to 1, how much of a thirst has been rained away
 };
 struct Drop { float x, y, end; bool on; };
 struct Piece { Bit kind; uint32_t rgb; float x, y, vx, vy, turn, life; };
@@ -36,22 +42,19 @@ uint32_t touchedAt, taps[5];
 float offset, goal, cloud;
 int side;  // 1 brings the next buddy in from the right, -1 from the left, 0 none
 bool settling;
-// water: all the buddies share it
-bool thirsty;
-float wet;  // 0 to 1, how much of a thirst has been rained away
-uint32_t watered;
+uint32_t watered;  // when the buddy on screen last had water, or arrived
 
 float chance() { return (board_random() & 0xffff) / 65536.f; }
 const Character& looks(const Buddy& s) { return characters[s.which]; }
 float ground(const Buddy& s) { return SCREEN_H - 9 - looks(s).foot; }
-Mood resting() { return thirsty ? THIRSTY : CONTENT; }
+Mood resting(const Buddy& s) { return s.thirsty ? THIRSTY : CONTENT; }
 
 void drop(const Piece& piece) {
   for (Piece& q : pieces) if (q.life <= 0) { q = piece; return; }
 }
 
 void setMood(Buddy& s, Mood m, float seconds = 0) {
-  s.mood = m; s.left = seconds; s.idle = 0;
+  s.mood = m; s.left = seconds; s.idle = 0; s.named = false;
   if (m == SURPRISED) {
     const Character& c = looks(s);
     s.bounce -= 4;
@@ -64,9 +67,10 @@ void setMood(Buddy& s, Mood m, float seconds = 0) {
   if (m == HAPPY) for (int i = -1; i <= 1; i++) drop({HEART, 0xff8fb0, s.x + i * 30, s.y - 30, i * 14.f, -55, 0, 1.1f});
 }
 
+// Everyone arrives fresh: whatever state they were in last time is gone.
 void arrive(Buddy& s, int which) {
   s = {};
-  s.which = which; s.mood = resting(); s.p = POSES[s.mood];
+  s.which = which; s.mood = CONTENT; s.p = POSES[s.mood];
   s.x = SCREEN_W / 2; s.y = ground(s); s.vx = 42; s.vy = -42;
   s.t = which * .7f;
 }
@@ -92,12 +96,12 @@ void step(Buddy& s, float d, bool rained) {
   const Character& c = looks(s);
   s.t += d; if (s.t > TIME_WRAP) s.t -= TIME_WRAP;
   s.idle = rained ? 0 : s.idle + d;
-  if (s.left > 0 && (s.left -= d) <= 0) { if (s.mood == SURPRISED) setMood(s, HAPPY, 1.2f); else setMood(s, resting()); }
-  if (!rained && thirsty && (s.mood == CONTENT || s.mood == SLEEPY)) setMood(s, THIRSTY);
+  if (s.left > 0 && (s.left -= d) <= 0) { if (s.mood == SURPRISED) setMood(s, HAPPY, 1.2f); else setMood(s, resting(s)); }
+  if (!rained && s.thirsty && (s.mood == CONTENT || s.mood == SLEEPY)) setMood(s, THIRSTY);
   if (s.mood == CONTENT && s.idle > SLEEPY_AFTER) setMood(s, SLEEPY);
 
   Pose to = POSES[s.mood];
-  if (s.mood == THIRSTY || (rained && thirsty)) to = blend(to, POSES[HAPPY], wet);
+  if (s.mood == THIRSTY || (rained && s.thirsty)) to = blend(to, POSES[HAPPY], s.wet);
   if (s.mood == SURPRISED) to.pop = s.idle < .6f;
   to.look = s.vx > 0 ? 2.5f : -2.5f;
   s.p = blend(s.p, to, 1 - expf(-d * (s.mood == SURPRISED ? 22 : 6)));
@@ -150,6 +154,35 @@ void drawPieces(float shift) {
   gfx::restore();
 }
 
+// Large words beside the buddy, on whichever side has room, shrunk until they fit.
+void say(const Buddy& s, const char* words) {
+  bool right = s.x < SCREEN_W / 2;
+  float gap = looks(s).wide ? 82 : 64, x = s.x + (right ? gap : -gap), room = (right ? SCREEN_W - x : x) - 10;
+  char text[80];
+  const char* rows[8];
+  int count = 0;
+  float size = 28;
+  for (; size >= 13; size--) {  // break into rows at the spaces
+    snprintf(text, sizeof text, "%s", words);
+    bool fits = true;
+    count = 0;
+    for (char* word = strtok(text, " "); word; word = strtok(nullptr, " ")) {
+      if (count) {
+        char* gapBefore = word - 1;
+        *gapBefore = ' ';
+        if (gfx::textWidth(rows[count - 1], size) <= room) continue;
+        *gapBefore = 0;
+      }
+      if (count == 8) { fits = false; break; }
+      rows[count++] = word;
+      if (gfx::textWidth(word, size) > room) fits = false;
+    }
+    if (fits && count * size * 1.18f <= SCREEN_H - 16) break;
+  }
+  float tall = size * 1.18f, half = count * tall / 2, middle = fmaxf(8 + half, fminf(SCREEN_H - 8 - half, count > 1 ? SCREEN_H / 2 : s.y - 14));
+  for (int i = 0; i < count; i++) gfx::text(x, middle + (i - (count - 1) / 2.f) * tall, rows[i], size, 0xffffff, right ? gfx::LEFT : gfx::RIGHT);
+}
+
 void drawRain(const Buddy& s, float d) {
   cloud += ((raining ? 1 : 0) - cloud) * (1 - expf(-d * 8));
   for (Drop& r : drops) {
@@ -168,28 +201,30 @@ void drawRain(const Buddy& s, float d) {
 }
 
 void water(uint32_t ms, float d) {
-  if (ms - watered > THIRSTY_AFTER && !thirsty) { thirsty = true; wet = 0; board_log("Thirsty"); }
-  if (!raining) { wet = fmaxf(0, wet - d * .5f); return; }
-  if (!thirsty) { watered = ms; return; }
-  wet += d / SOAKED_IN;
-  now.mood = wet > .5f ? HAPPY : THIRSTY;
-  if (wet >= 1) { thirsty = false; wet = 0; watered = ms; now.mood = HAPPY; board_log("Watered"); }
+  if (ms - watered > THIRSTY_AFTER && !now.thirsty) { now.thirsty = true; now.wet = 0; board_log("Thirsty"); }
+  if (!raining) { now.wet = fmaxf(0, now.wet - d * .5f); return; }
+  if (!now.thirsty) { watered = ms; return; }
+  now.wet += d / SOAKED_IN;
+  now.mood = now.wet > .5f ? HAPPY : THIRSTY;
+  if (now.wet >= 1) { now.thirsty = false; now.wet = 0; watered = ms; now.mood = HAPPY; board_log("Watered"); }
 }
 
-void aim(int way) { side = way; arrive(next, (now.which + way + CHARACTERS) % CHARACTERS); }
+void aim(int way) { side = way; arrive(next, roster::at((roster::placeOf(now.which) + way + roster::count()) % roster::count())); }
 void stay() { offset = 0; side = 0; settling = false; }
 
-void land() {
-  now = next;
-  stay();
+void meet() {  // says hello by name, and is remembered
+  watered = last;  // not a newer reading, which would be ahead of the rest of this loop
+  memset(taps, 0, sizeof taps);
   for (Piece& q : pieces) q.life = 0;
   setMood(now, HAPPY, HAPPY_FOR);
+  now.named = true;
   const char* name = looks(now).name;
   board_save("buddy", name, strlen(name));
   char text[48];
   snprintf(text, sizeof text, "Now showing: %s", name);
   board_log(text);
 }
+void land() { now = next; stay(); meet(); }
 
 void tapped(uint32_t ms) {
   for (int i = 0; i < 4; i++) taps[i] = taps[i + 1];
@@ -207,14 +242,15 @@ void readTouch(uint32_t ms) {
   } else if (f.down) {
     int dx = f.x - startX, dy = f.y - startY;
     if (!sliding && !raining && !ignoring) {
-      if (abs(dy) > 10 && abs(dy) > abs(dx)) ignoring = true;  // up and down does nothing
+      if (dy > 10 && dy > abs(dx)) { touching = false; picker::open(now.which, {true, startX, startY}, ms); return; }
+      if (abs(dy) > 10 && abs(dy) > abs(dx)) ignoring = true;  // swiping up does nothing
       else if (abs(dx) > 10) sliding = true;
-      else if (ms - touchedAt > 380) { raining = true; now.left = 0; if (!thirsty) now.mood = HAPPY; board_log("Rain on"); }
+      else if (ms - touchedAt > 380) { raining = true; now.left = 0; if (!now.thirsty) now.mood = HAPPY; board_log("Rain on"); }
     }
     if (sliding && dx) { int way = dx < 0 ? 1 : -1; if (way != side) aim(way); offset = dx; }
   } else if (touching) {
     touching = false;
-    if (raining) { raining = false; if (thirsty) setMood(now, THIRSTY); else setMood(now, HAPPY, HAPPY_FOR); board_log("Rain off"); }
+    if (raining) { raining = false; if (now.thirsty) setMood(now, THIRSTY); else setMood(now, HAPPY, HAPPY_FOR); board_log("Rain off"); }
     else if (sliding) {
       float far = fabsf(offset), speed = far / (ms - touchedAt + 1);
       goal = side && (far > SCREEN_W / 4 || (far > 16 && speed > .35f)) ? -side * SCREEN_W : 0;
@@ -232,9 +268,9 @@ void readMotion() {
 
 void app_setup() {
   char saved[24] = {};
-  int which = 0;
-  if (board_load("buddy", saved, sizeof saved - 1) > 0)
-    for (int i = 0; i < CHARACTERS; i++) if (!strcmp(saved, characters[i].name)) { which = i; board_log("Remembered the last buddy"); }
+  roster::load();
+  int which = roster::at(0);
+  if (board_load("buddy", saved, sizeof saved - 1) > 0 && roster::placeOf(roster::find(saved)) >= 0) { which = roster::find(saved); board_log("Remembered the last buddy"); }
   arrive(now, which);
   board_backlight(100);
   last = watered = board_millis();
@@ -244,8 +280,13 @@ void app_loop() {
   uint32_t ms = board_millis();
   float d = fminf(.04f, (ms - last) / 1000.f);
   last = ms;
-  readTouch(ms);
-  readMotion();
+  if (picker::wanted()) picker::touch(board_touch(), ms); else readTouch(ms);
+  if (picker::showing()) {
+    picker::step(d);
+    int which = picker::chosen();
+    if (which >= 0 && which != now.which) { arrive(now, which); meet(); }
+    else if (!picker::wanted() && roster::placeOf(now.which) < 0) { arrive(now, roster::at(0)); meet(); }
+  } else readMotion();
   water(ms, d);
   if (settling) {
     offset += (goal - offset) * (1 - expf(-d * 14));
@@ -256,10 +297,18 @@ void app_loop() {
   movePieces(d);
 
   gfx::target(frame, SCREEN_W, SCREEN_H);
-  gfx::clear(0);
-  draw(now, offset);
-  drawPieces(offset);
-  if (side) draw(next, offset + side * SCREEN_W);
-  drawRain(now, d);
+  if (!picker::covering()) {
+    gfx::clear(0);
+    draw(now, offset);
+    drawPieces(offset);
+    if (now.named) {
+      char name[32];
+      snprintf(name, sizeof name, "%s!", looks(now).name);
+      gfx::save(); gfx::translate(offset, 0); say(now, name); gfx::restore();
+    }
+    if (side) draw(next, offset + side * SCREEN_W);
+    drawRain(now, d);
+  }
+  if (picker::showing()) picker::draw();
   board_draw(0, 0, SCREEN_W, SCREEN_H, frame);
 }
