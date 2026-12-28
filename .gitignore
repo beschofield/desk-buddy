@@ -5,3 +5,4 @@ board/build/
 board/sdkconfig
 board/sdkconfig.old
 board/managed_components/
+site/out/

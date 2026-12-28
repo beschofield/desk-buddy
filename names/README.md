@@ -6,6 +6,7 @@
 
 That's it. Do one or all of them, and change your mind as often as you like. New names show up on the buddy the next time its software is installed.
 
+- A name chosen on the [choosing page](../site/README.md) is kept on the buddy itself, and wins over the one here.
 - Leave a line empty to keep the name it has.
 - Names can have up to 16 letters, and short ones look best. A single word can have up to 11. Anything longer is skipped, and the buddy keeps its old name.
 - The little screen knows plain letters, numbers and punctuation. Accents are left off, and emoji don't show.

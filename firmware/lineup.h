@@ -1,4 +1,4 @@
-// Who you meet when you swipe, in this order, until someone chooses for themselves on the device.
+// Who you meet when you swipe, in this order, until someone chooses for themselves on the page (site/).
 // Changing this list replaces what was chosen there.
 //
 // To bring a buddy back, delete the // in front of its name. To give one a rest, put // back.

@@ -6,6 +6,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <unistd.h>
 #include "driver/gpio.h"
 #include "driver/i2c_master.h"
 #include "driver/ledc.h"
@@ -17,6 +18,7 @@
 #include "esp_random.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/stream_buffer.h"
 #include "freertos/task.h"
 #include "nvs.h"
 #include "nvs_flash.h"
@@ -154,8 +156,20 @@ void readMotion() {
   taskEXIT_CRITICAL(&guard);
 }
 
+// ---- The USB cable. Log messages go out the same way, and it is read alongside the senses because the chip only holds 64 bytes ----
+
+StreamBufferHandle_t heard;
+
+void readCable() {
+  char data[64];
+  size_t room = xStreamBufferSpacesAvailable(heard);  // when it's full, the computer waits
+  if (room > sizeof data) room = sizeof data;
+  int n = room ? read(fileno(stdin), data, room) : 0;
+  if (n > 0) xStreamBufferSend(heard, data, n, 0);
+}
+
 void senses(void*) {
-  for (;;) { readFinger(); readMotion(); wait(10); }
+  for (;;) { readFinger(); readMotion(); readCable(); wait(10); }
 }
 
 void startSenses() {
@@ -187,6 +201,8 @@ void startSenses() {
     ESP_LOGW(TAG, "The motion chip isn't answering, so shaking won't do anything");
     motionChip = nullptr;
   }
+  heard = xStreamBufferCreate(1024, 1);
+  ESP_ERROR_CHECK(heard ? ESP_OK : ESP_ERR_NO_MEM);
   ESP_ERROR_CHECK(xTaskCreate(senses, "senses", 4096, nullptr, 5, nullptr) == pdPASS ? ESP_OK : ESP_ERR_NO_MEM);
 }
 
@@ -209,6 +225,8 @@ void startFlash() {
 uint32_t board_millis() { return uint32_t(esp_timer_get_time() / 1000); }
 void board_sleep(uint32_t ms) { wait(ms); }
 uint32_t board_random() { return esp_random(); }
+int board_usb_read(char* data, int size) { return xStreamBufferReceive(heard, data, size, 0); }
+void board_usb_write(const char* text) { fputs(text, stdout); fflush(stdout); }
 void board_log(const char* text) { ESP_LOGI(TAG, "%s", text); }
 
 void board_draw(int x, int y, int w, int h, const uint16_t* pixels) {

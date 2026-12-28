@@ -7,5 +7,6 @@ int count();
 int at(int place);
 int placeOf(int which);  // -1 if asleep
 int find(const char* name);  // -1 if there's no such buddy
-bool toggle(int which);  // wakes or puts to sleep, and saves. False if it's the last one awake.
+int usualPlace(int which);  // the same, going by lineup.h
+bool choose(const int* who, int count);  // everyone awake, in order. False if it couldn't be saved
 }

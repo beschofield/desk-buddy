@@ -8,7 +8,7 @@ Needs Emscripten (https://emscripten.org). Results go in simulator/out:
     simulator.html  double-click to open, on any computer
     firmware.wasm   just the firmware, to load into a simulator you already have open
 """
-import base64, functools, http.server, os, shutil, socketserver, subprocess, sys, threading, time, webbrowser
+import base64, functools, http.server, importlib.util, os, shutil, socketserver, subprocess, sys, threading, time, webbrowser
 from datetime import datetime
 from pathlib import Path
 
@@ -58,13 +58,22 @@ def build():
         return False
     page = (HERE / "page.html").read_text(encoding="utf-8")
     code = base64.b64encode(wasm.read_bytes()).decode()
-    (OUT / "simulator.html").write_text(page.replace("/*FIRMWARE*/", code), encoding="utf-8")
+    site = base64.b64encode(choosing_page().encode()).decode()
+    (OUT / "simulator.html").write_text(page.replace("/*FIRMWARE*/", code).replace("/*SITE*/", site), encoding="utf-8")
     print(f"Built simulator/out/simulator.html ({wasm.stat().st_size // 1024} KB of firmware)")
     return True
 
 
+def choosing_page():
+    """The page from site/, to put on the simulator's pretend computer."""
+    spec = importlib.util.spec_from_file_location("site_build", ROOT / "site" / "build.py")
+    site = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(site)
+    return site.page(simulator=True)
+
+
 def stamp():
-    files = [*(ROOT / "firmware").iterdir(), *(ROOT / "names").iterdir(), HERE / "board_sim.cpp", HERE / "page.html"]
+    files = [*(ROOT / "firmware").iterdir(), *(ROOT / "names").iterdir(), HERE / "board_sim.cpp", HERE / "page.html", ROOT / "index.html", *(ROOT / "site").iterdir()]
     return tuple(f.stat().st_mtime_ns for f in files if f.is_file())
 
 
