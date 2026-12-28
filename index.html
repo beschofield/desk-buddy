@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Desk buddy lineup</title>
-<meta name="claude:search" content="Twenty-nine animated cartoon characters, plants and animals both ordinary and strange, for a tiny rectangular touchscreen desk toy. Tap one for a friendly hello, press and hold to rain on it, and type your own affirmations for it to say. Pick a mood to change them all or switch to the All moods tab to see six moods side by side for each. Leaf-green page with small black device screens. A virtual pet character sheet.">
+<meta name="claude:search" content="Thirty-seven animated cartoon characters, plants and animals both ordinary and strange, for a tiny touchscreen desk toy. The Picker tab opens first: a mockup screen that slides down to jump to a character or choose who is awake. All moods shows six moods for each, with Cut and Keep. On the Play tab, tap one for a hello, hold to rain on it, and type affirmations for it to say. The Swipe tab previews one screen. Leaf-green page with small black device screens. A virtual pet character sheet.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
 <style>
@@ -33,6 +33,8 @@ canvas{display:block;width:100%;aspect-ratio:320/172;border-radius:13px;backgrou
 .card p{margin:0 4px}
 #top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 12px;margin:14px 0 18px;border-bottom:2px solid var(--ink)}
 #tabs{display:flex;gap:6px;align-self:flex-end}
+#fav{min-height:44px;padding:0 18px;margin-bottom:6px;border:2px solid var(--ink);border-radius:22px;background:none;font-weight:500;font-size:16px}
+.nofav #grid section:first-of-type,.nofav #rows section:first-of-type{display:none}
 #tabs button{min-height:46px;padding:0 20px;border:0;border-radius:14px 14px 0 0;background:none;font-weight:500;font-size:18px}
 #tabs [aria-selected=true]{background:var(--ink);color:var(--bg)}
 [hidden]{display:none!important}
@@ -41,6 +43,17 @@ canvas{display:block;width:100%;aspect-ratio:320/172;border-radius:13px;backgrou
 #rows h2{margin:26px 0 12px;font-size:24px}#rows section:first-child h2{margin-top:8px}
 .six{background:var(--shell);border-radius:20px;box-shadow:0 5px 0 var(--edge);padding:8px;margin-bottom:16px;scroll-margin-top:64px}
 .six h3{font-size:18px;line-height:1.15;padding-left:8px}
+.nm{display:grid;gap:8px;justify-items:start}.cut{min-height:44px;margin-left:8px;padding:0 16px;border:2px solid var(--ink);border-radius:22px;background:none;font-weight:500}
+.six.out{box-shadow:none;background:none;outline:2px dashed var(--edge);outline-offset:-2px}.six.out figure{opacity:.32}.six.out h3{opacity:.7}.six.out h3{text-decoration:line-through}.six.out .cut{background:var(--ink);color:var(--bg)}
+#pk{display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:28px 40px;align-items:start;margin-top:20px}
+#pkbig{padding:clamp(14px,3.4vw,24px);border-radius:38px}#pkbig canvas{border-radius:20px}
+#pkbig,#pkreal{cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#pkbig canvas,#pkreal canvas{pointer-events:none}
+#pkgo{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+#pk h2{font-size:22px}#pkreal{display:grid;place-items:center;aspect-ratio:44.5/24.55;padding:0;margin:12px 0 10px;border:0;border-radius:12.9%/23.4%;background:#0b0c0d}
+#pkreal canvas{width:74%;border-radius:4px}#pk ul{margin:8px 0 24px;padding-left:20px}#pk li{margin:4px 0}
+#tally{position:sticky;bottom:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 -8px;padding:12px 16px;border-radius:20px 20px 0 0;background:var(--ink);color:var(--bg)}
+#count{flex:1 1 180px;font-size:20px;font-weight:600}#tally button{min-height:44px;padding:0 16px;border:2px solid currentColor;border-radius:22px;background:none;font-weight:500}#tally #copy{background:var(--hot);border-color:var(--hot);color:#fff}
+#tally #list{flex-basis:100%;color:var(--ink)}
 .six canvas{aspect-ratio:1;border-radius:12px}
 figure{margin:0}figcaption{display:none}
 #dev{max-width:640px;margin:26px auto 0}
@@ -52,10 +65,11 @@ figure{margin:0}figcaption{display:none}
 #how{max-width:640px;margin:30px auto 0;padding:0;border:0}#how legend{font-weight:600;font-size:20px;padding:0;margin-bottom:4px}
 #how label{display:flex;align-items:center;gap:10px;min-height:44px;margin:0;font-weight:400}#how input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--hot)}
 #hownote{font-size:14px}
-@media(max-width:600px){#bar{position:static}#top{gap:0 4px}#tabs{gap:0}#tabs button{padding:0 12px;font-size:16px}#head{display:none}.six{grid-template-columns:repeat(3,minmax(0,1fr))}.six h3{grid-column:1/-1;padding:4px 6px 0;font-size:20px}figcaption{display:block;text-align:center;font-size:14px;font-weight:500;margin-top:3px}}
+@media(max-width:900px){#pk{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#bar{position:static}#top{gap:0 4px}#tabs{gap:0}#tabs button{padding:0 12px;font-size:16px}#fav{padding:0 12px;font-size:14px}#head{display:none}.six{grid-template-columns:repeat(3,minmax(0,1fr))}.nm{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}.six h3{padding:4px 6px 0;font-size:20px}figcaption{display:block;text-align:center;font-size:14px;font-weight:500;margin-top:3px}}
 </style></head><body><main>
 <h1>Desk buddy lineup</h1>
-<div id="top"><div id="tabs" role="tablist" aria-label="Views"><button role="tab" id="t-play" aria-controls="pane-play" data-v="play">Play</button><button role="tab" id="t-moods" aria-controls="pane-moods" data-v="moods">All moods</button><button role="tab" id="t-swipe" aria-controls="pane-swipe" data-v="swipe">Swipe</button></div></div>
+<div id="top"><div id="tabs" role="tablist" aria-label="Views"><button role="tab" id="t-play" aria-controls="pane-play" data-v="play">Play</button><button role="tab" id="t-moods" aria-controls="pane-moods" data-v="moods">All moods</button><button role="tab" id="t-swipe" aria-controls="pane-swipe" data-v="swipe">Swipe</button><button role="tab" id="t-picker" aria-controls="pane-picker" data-v="picker">Picker</button></div><button id="fav" type="button">Hide favorites</button></div>
 <div id="pane-play" role="tabpanel" aria-labelledby="t-play">
 <p>Tap a buddy to say hello. Press and hold to make it rain. Every so often they stop bouncing to tell you something kind.</p>
 <div id="words"><div><label for="aff">Affirmations, one per line</label><textarea id="aff" rows="4" aria-describedby="hint"></textarea></div>
@@ -64,7 +78,7 @@ figure{margin:0}figcaption{display:none}
 <div id="bar" role="group" aria-label="Mood for every buddy"></div>
 <div id="grid"></div>
 </div>
-<div id="pane-moods" role="tabpanel" aria-labelledby="t-moods" hidden><div id="head" aria-hidden="true"></div><div id="rows"></div></div>
+<div id="pane-moods" role="tabpanel" aria-labelledby="t-moods" hidden><p>Press Cut on anyone you can live without. Nothing is deleted, and you can bring them back any time.</p><div id="head" aria-hidden="true"></div><div id="rows"></div><div id="tally"><div id="count" aria-live="polite"></div><button id="all29">Keep everyone</button><button id="copy">Copy my list</button><textarea id="list" rows="4" readonly hidden aria-label="Your list"></textarea></div></div>
 <div id="pane-swipe" role="tabpanel" aria-labelledby="t-swipe" hidden>
 <p>One screen, like the real thing. Swipe sideways to switch buddies, tap to say hello, press and hold to make it rain.</p>
 <div id="dev"><button id="screen" class="scr" aria-describedby="who"><canvas id="lcd"></canvas></button>
@@ -73,6 +87,13 @@ figure{margin:0}figcaption{display:none}
 <label><input type="radio" name="how" value="swipe" checked> Only when I swipe</label>
 <label><input type="radio" name="how" value="auto"> When I swipe, and by itself now and then</label>
 <p id="hownote">Here it changes every 12 seconds so you can see it. On the real one it could be every hour, or a new buddy each morning.</p></fieldset>
+</div>
+<div id="pane-picker" role="tabpanel" aria-labelledby="t-picker" hidden>
+<p>A mockup of how someone could choose their own buddies, right on the device. Swipe down on the screen to open it, and swipe up to put it away.</p>
+<div id="pk"><div><button id="pkbig" class="scr" aria-label="Mockup of the device screen. The buttons below open each view."><canvas></canvas></button>
+<div id="pkgo" role="group" aria-label="Show a view"><button class="m" data-k="home">Normal screen</button><button class="m" data-k="jump">Jump to someone</button><button class="m" data-k="edit">Choose who's in</button></div></div>
+<div><h2>How it works</h2><ul><li><b>Jump to someone:</b> tap a buddy to go straight there.</li><li><b>Choose who's in:</b> tap Edit, then tap to wake a buddy up or send it to sleep. Sleeping ones are skipped when you swipe.</li><li>Swipe sideways for more.</li></ul>
+<h2>About real size</h2><button id="pkreal" aria-label="The same mockup at about real size"><canvas></canvas></button><p>This one works too. Try tapping a buddy with your finger to see if they're big enough.</p></div></div>
 </div>
 </main>
 <script>
@@ -244,7 +265,38 @@ const B=[
   const b=Math.sin(t*(mood==='happy'?7:2.4))*2,y=(mood==='sleepy'?11:6*p.droop)-9*p.pop,Y=c('#ffd23d'),arc=(a,z,f,w)=>{g.strokeStyle=f;g.lineWidth=w;g.lineCap='butt';g.beginPath();g.ellipse(2,17+b,37,10,0,a,z);g.stroke()};arc(Math.PI,TAU,c('#e0ab1c'),14);
   at(3,-3+y+b,sway(1.4,.04),()=>hippoHead(c('#7fa6b8'),c('#a1c3d1'),'#172f3b'),.8);arc(-.05,Math.PI+.05,Y,16);for(const a of[.5,1.35,2.2])arc(a,a+.3,c('#fff6d6'),16);
   at(-42,4+b-4*p.pop+5*p.droop,sway(2.2,.08)-.15*p.perk,()=>{line('M2 12L1 2',Y,13);ell(0,-5,12,11,Y);path('M-9 -6Q-20 -7 -20 -2Q-15 2 -8 0Z',c('#ff8a2b'));ell(-4,-8,2,2.6,'#3a2a08')});
-  path(`M-56 30Q-46 ${25+b} -34 29T-10 29T14 29T38 29Q50 26 56 31Q40 38 0 38T-56 30`,c('#4aa8e0','#7f9aa0'));line('M-34 33q8 -2 14 0M8 33q8 -2 14 0',c('#a5dcfa'),2.4)}}
+  path(`M-56 30Q-46 ${25+b} -34 29T-10 29T14 29T38 29Q50 26 56 31Q40 38 0 38T-56 30`,c('#4aa8e0','#7f9aa0'));line('M-34 33q8 -2 14 0M8 33q8 -2 14 0',c('#a5dcfa'),2.4)}},
+{g:1,n:'Scoop',move:'hop',foot:42,bit:['dot','#ff9fc6',7],note:'A seal that is also a scoop of ice cream. The cherry jumps at hello, and it melts a little when thirsty.',d(){
+  const m=p.droop,y=-9*p.pop+1*m;for(const k of[-1])line(`M22 ${-8+y}L36 ${-34+y}`,c('#e0a55a'),8);line(`M24 ${-15+y}l6 3M28 ${-23+y}l6 3`,c('#b87b36'),2);
+  at(0,16+y,0,()=>{const K=c('#c3cdf2');path('M-31 0C-36 -52 36 -52 31 0Z',K);for(let i=0;i<7;i++)ell(-28+i*9.3,1+(i%2)*3,6.5,6+(i%3)*3*m+(i%2)*2,K);const P=['#ff7fa8','#ffe45c','#7fe0c0','#ffffff'];[[-20,-27],[-10,-34],[20,-26],[11,-35],[-26,-14],[27,-13]].forEach(([a,b],i)=>line(`M${a} ${b}l${i%2?4:-3} 3`,c(P[i%4]),3));at(0,-20,0,()=>sealFace(c('#e6ebff'),'#1f2450'),.88)},1+.12*m,1-.16*m);
+  at(sway(2,1),-27+y*1.1-17*p.pop+5*m-(mood==='happy'?Math.abs(Math.sin(t*9))*7:0),.1,()=>{line('M0 -4Q2 -13 9 -15',c('#6fa84a'),2.4);ell(0,0,7.5,7.5,c('#e8354f'));ell(-2.5,-2.5,2,1.5,c('#ff9fae'))});
+  path('M-37 14L37 14C35 30 18 34 8 35L-8 35C-18 34 -35 30 -37 14',c('#79cbd6'));line('M-37 14L37 14',c('#b8edf3'),5);line('M-22 20Q-20 27 -12 30',c('#b8edf3'),3);ell(0,40,19,4,c('#79cbd6'));line('M0 34L0 39',c('#79cbd6'),8)}},
+{g:1,n:'Approval',move:'float',foot:46,bit:['dot','#ffe08a',9],note:'The official seal of approval. Its gold ruffle spins when it is proud of you, so give it your best affirmations.',d(){
+  for(const k of[-1,1])at(k*11,20,-k*(.28-.2*p.droop+.25*p.pop)+sway(2+k*.3,.07),()=>path('M-9 0L9 0L9 32L0 25L-9 32Z',c(k>0?'#e5485f':'#c9364d')));const R=1+.1*p.pop-.05*p.droop;at(0,-4,mood==='happy'?t*1.8:sway(.8,.12),()=>{for(let i=0;i<16;i++){const a=i*TAU/16;ell(Math.cos(a)*32,Math.sin(a)*32,7.5,7.5,c(i%2?'#ffc83d':'#ffd96b'))}},R);
+  ell(0,-4,33,33,c('#ffc83d'));ell(0,-4,29,29,c('#fff1c9'));ell(0,-4,26.5,26.5,c('#9db6d2'));at(0,-4,0,()=>sealFace(c('#dce6ef')),.88)}},
+{g:1,n:'Sea cow',move:'float',foot:34,wide:1,bit:['petal','#ffffff',4],note:'Somebody took the nickname literally. Spots, horns, a bell and a paddle tail.',d(){
+  const w=mood==='happy'?Math.sin(t*8):Math.sin(t*2)*.5,W1=c('#f8f5ee'),X=c('#4d4658');path(`M20 -16C40 -14 46 -2 50 ${2+w*5}L50 ${12+w*5}C40 14 32 20 18 24Z`,W1);ell(56,6+w*7-8*p.perk+6*p.droop,10,15,X,.5-w*.25);
+  for(const k of[-1,1]){at(-5+k*17,-22,k*.35,()=>path('M-5 4Q-4 -8 2 -13Q6 -6 5 4Z',c('#f0d9a0')));at(-5+k*30,-16,k*(.95-.45*p.pop+.8*p.droop)+flick(k),()=>{ell(0,-9,6.5,12,k<0?X:W1);ell(0,-8,3,7.5,c('#ffb3c4'))})}
+  const d=new Path2D();d.ellipse(0,2,43,28,0,0,TAU);g.save();g.fillStyle=W1;g.fill(d);g.clip(d);ell(-28,-15,15,12,X,.4);ell(33,2,12,17,X,.2);ell(14,-26,11,8,X);ell(-37,20,11,8,X);g.restore();for(const k of[-1,1])at(k*29-3,21,-k*(.15+.9*p.pop+(mood==='happy'?.5+Math.sin(t*9)*.4:0)),()=>ell(k*3,6,7.5,12,k>0?W1:X,-k*.3));
+  at(-5,0,0,()=>{ell(-18,-9,9,9,mood==='surprised'||mood==='happy'?c('#7b7288'):c('#7b7288'));manaFace(c('#ffb9c8'),'#2d2433')});at(-5,27,mood==='happy'?Math.sin(t*13)*.4:sway(2,.1),()=>{path('M-7 9Q-7 -2 0 -3Q7 -2 7 9Z',c('#ffc83d'));ell(0,10,2.6,2.6,c('#b98316'))})}},
+{g:1,n:'Blimp',move:'float',foot:48,wide:1,bit:['dot','#ffffff',6],note:'A manatee that got into air travel. It lifts off at hello and slowly deflates when thirsty.',d(){
+  const y=-7*p.pop-(mood==='happy'?Math.abs(Math.sin(t*5))*5:0)+6*p.droop,z=1-.16*p.droop+.06*p.pop,sw=sway(1.7,3);for(const k of[-1,1])line(`M${k*20} ${4+y}L${k*10+sw} 30`,c('#c9b48e'),2.6);
+  at(0,-13+y,mood==='happy'?Math.sin(t*5)*.07:sway(1.2,.03),()=>{at(40,0,Math.sin(t*3)*.12,()=>{path('M-6 -4L14 -20Q20 -10 13 0Q20 10 14 20L-6 5Z',c('#e5654f'))});const d=new Path2D();d.ellipse(0,0,44,28,0,0,TAU);g.save();g.fillStyle=c('#8fb7c9');g.fill(d);g.clip(d);for(const x of[-41,25,41])path(`M${x-5} -30Q${x+(x>0?9:-9)} 0 ${x-5} 30L${x+5} 30Q${x+(x>0?19:1)} 0 ${x+5} -30Z`,c('#fff1d6'));g.restore();at(-5,0,0,()=>manaFace(c('#b7d5e2'),'#17303d'))},1+.05*p.droop,z);
+  at(sw,30,sw*.015,()=>{path('M-13 0L13 0L10 15Q0 18 -10 15Z',c('#b9803f'));line('M-14 0L14 0',c('#e0ad69'),4.5);line('M-6 5L-5 12M0 5L0 13M6 5L5 12',c('#8f5e2a'),2)})}},
+{g:1,n:'Flapjack',move:'hop',foot:38,wide:1,bit:['dot','#ffc45c',6],note:'A stingray at the top of a pancake stack. Its floppy edges flap, and the butter jumps at hello.',d(){
+  const f=flap()*.8,y=-9*p.pop-(mood==='happy'?Math.abs(Math.sin(t*7))*5:0)+3*p.droop;ell(0,34,48,5,c('#dfe8f2'));for(const[q,w]of[[26,37],[15,39]]){g.fillStyle=c('#c47a32');g.beginPath();g.roundRect(-w,q-6,w*2,13,6.5);g.fill();line(`M${-w+6} ${q-3}L${w-6} ${q-3}`,c('#efb768'),4.5)}
+  at(0,-3+y,0,()=>{line(`M34 6Q48 ${10+sway(3,5)} 54 ${-3+sway(2.5,7)}`,c('#b56c28'),4.5);path(`M-30 -14C-12 -25 12 -25 30 -14C40 -10 48 ${-4+f} 53 ${6+f}C44 ${11+f*.5} 36 12 28 14C12 21 -12 21 -28 14C-36 12 -44 ${11+f*.5} -53 ${6+f}C-48 ${-4+f} -40 -10 -30 -14`,c('#c47a32'));path(`M-28 -13C-12 -22 12 -22 28 -13C38 -7 38 6 27 11C12 17 -12 17 -27 11C-38 6 -38 -7 -28 -13`,c('#f3c078'));
+   path('M-20 -17C-8 -23 10 -23 21 -17Q28 -13 25 -6Q21 -3 19 -10Q10 -15 0 -14T-17 -10Q-19 0 -23 -3Q-27 -12 -20 -17',c('#9c4f16'));face(0,1,.9,'#4a2408',{e:13,cheek:'#ff8f6f'})});
+  at(sway(1.4,2),-24+y-17*p.pop+2*p.droop,-.1+.3*p.pop,()=>{g.fillStyle=c('#fff0a0');g.beginPath();g.roundRect(-9,-6,18,11,3);g.fill();line('M-6 -3L4 -3',c('#fffbe0'),2.6)})}},
+{g:1,n:'Magic carpet',move:'float',foot:52,wide:1,bit:['dot','#ffe45c',9],note:'A stingray woven from the finest wool. Tassels, gold trim and a little trail of stardust.',d(){
+  const f=flap();if(mood!=='thirsty')for(let i=0;i<5;i++){const q=(t*.5+i*.2)%1;g.globalAlpha=(1-q)*.9;const x=Math.sin(i*2.4+seed)*42,y=26+q*22,r=2.6*(1-q)+.8;line(`M${x-r*1.6} ${y}L${x+r*1.6} ${y}M${x} ${y-r*1.6}L${x} ${y+r*1.6}`,'#ffe45c',1.8)}g.globalAlpha=1;
+  const A=c('#ffcf4d');for(const k of[-1,1])for(const q of[-1,0,1])line(`M${k*50} ${f}l${k*7+q*2} ${8+q*k*1.5+sway(4,2)}`,A,2.6);line(`M0 26Q${sway(3,8)} 34 ${sway(2.4,11)} 41`,c('#8b2f7a'),4.5);at(sway(2.4,11),42,0,()=>line('M0 0l-4 9M0 0l0 10M0 0l4 9',A,2.6));
+  path(rayPath(f),A);path(rayPath(f*.92,46,26.5),c('#a83a92'));path(rayPath(f*.7,38,22),c('#d95aa8'));for(const k of[-1,1]){at(k*32,f*.5,k*.1,()=>{path('M0 -6L6 0L0 6L-6 0Z',A);path('M0 -2.6L2.6 0L0 2.6L-2.6 0Z',c('#a83a92'))})}path('M0 -21L4.5 -17L0 -13L-4.5 -17Z',A);path('M0 14.500L4 18L0 21.5L-4 18Z',A);face(0,-2,.95,'#3d0d35',{e:12.5,cheek:'#ffc0dc'})}},
+{g:1,n:'Hippo',move:'hop',foot:36,wide:1,bit:['dot','#a6e6ff',5],note:'The classic. Tiny ears, enormous smile, two very good teeth.',d(){
+  const K=c('#a48dbb'),D=c('#8770a0');for(const x of[-22,22])ell(x,31,10,6,D);ell(0,16,37,19,D);const y=-5*p.pop+4*p.droop-(mood==='happy'?Math.abs(Math.sin(t*8))*3:0);at(0,-2+y,sway(1.3,.03),()=>hippoHead(K,c('#bda8d1')))}},
+{g:1,n:'Hippotted',move:'hop',foot:42,bit:['petal','#ff9fc6',4],note:'A hippo-potted-mus. It grew from a very large seed, and its flower opens up for you.',d(){
+  const y=(mood==='sleepy'?8:5*p.droop)-9*p.pop-(mood==='happy'?Math.abs(Math.sin(t*8))*4:0);at(0,-7+y,0,()=>{const a=.15+1.15*p.droop+sway(1.6,.08)+(mood==='happy'?Math.sin(t*9)*.2:0);at(0,-25,a,()=>{line('M0 2L0 -12',c('#5aa83c'),3.6);leaf(0,-2,13,8,1-a*.4,c('#7cc64a'));at(0,-17,mood==='happy'?t*2:0,()=>{for(let i=0;i<6;i++)at(0,0,i*TAU/6,()=>ell(0,-6.5,4.2,6.5,c('#ff9fc6')));ell(0,0,4.2,4.2,c('#ffe06a'))},.55+.55*p.bloom+.1*p.pop-.1*p.droop)});hippoHead(c('#93b77f'),c('#b2d19d'),'#22361a')},.86);
+  path('M-31 14L31 14L23 37Q22 41 18 41L-18 41Q-22 41 -23 37Z',c('#df7446','#a08a78'));g.fillStyle=c('#f2905f','#a99686');g.beginPath();g.roundRect(-36,8,72,12,5);g.fill();for(const k of[-1,1])ell(k*20,8+y*.1,8.5,5.5,c('#93b77f'))}}
 ];
 function pose(m){const q=POSE[m];return{perk:q[0],bloom:q[1],pop:q[2],droop:q[3],fade:q[4],lx:0}}
 function bitDraw(b){g.globalAlpha=Math.min(1,b.a);const[k,f]=b.k;
@@ -308,11 +360,20 @@ function dryUp(s){if(!s.rain)return;s.rain=false;if(s.dry){s.mood='thirsty';s.wo
 const mk=(cv,b,i)=>{cv.width=W*2;cv.height=H*2;const x=cv.getContext('2d');x.scale(2,2);return{cv,g:x,b,i,t:i*.7,x:90+(i*53)%150,y:H-9-b.foot,vx:(i%2?-1:1)*(40+i%4*5),vy:-42,hv:0,wait:i*.13,sq:0,sv:0,mood:'content',hold:'content',left:0,idle:0,taps:[],bits:[],word:'',aff:'',affLeft:0,next:4+(i*5)%13,rain:false,held:false,dry:false,wet:0,cl:0,drops:[],p:pose('content'),on:true}};
 const $=i=>document.getElementById(i);
 $('bar').innerHTML=MOODS.map(m=>`<button class="m" id="m-${m}" data-m="${m}" aria-pressed="${m==='content'}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')+'<button class="m" id="say">Say an affirmation</button>';
-const G=[['The buddies','Twenty-nine favorites.']];
+const G=[['Your favorites','The twenty-nine you picked.'],['Not picked','The rest of the last batch, in case you change your mind.']];
 $('grid').innerHTML=G.map(([h,q],k)=>`<section><h2>${h}</h2><p>${q}</p><div class="cards">`+B.map((b,i)=>b.g!==k?'':`<div class="card"><button class="scr" data-i="${i}" aria-label="${b.n}: tap to say hello, hold to rain"><canvas></canvas></button><div class="row"><h3>${b.n}</h3><button class="all" data-i="${i}">All moods</button></div><p>${b.note}</p></div>`).join('')+'</div></section>').join('');
 const cap=m=>m[0].toUpperCase()+m.slice(1);
 $('head').innerHTML='<span></span>'+MOODS.map(m=>`<span>${cap(m)}</span>`).join('');
-$('rows').innerHTML=G.map(([h],k)=>`<section><h2>${h}</h2>`+B.map((b,i)=>b.g!==k?'':`<div class="six" id="row-${i}"><h3>${b.n}</h3>${MOODS.map(m=>`<figure><canvas role="img" aria-label="${b.n}, ${m}"></canvas><figcaption>${cap(m)}</figcaption></figure>`).join('')}</div>`).join('')+'</section>').join('');
+$('rows').innerHTML=G.map(([h],k)=>`<section><h2>${h}</h2>`+B.map((b,i)=>b.g!==k?'':`<div class="six" id="row-${i}"><div class="nm"><h3>${b.n}</h3>${k?'':`<button class="cut" data-n="${b.n}">Cut</button>`}</div>${MOODS.map(m=>`<figure><canvas role="img" aria-label="${b.n}, ${m}"></canvas><figcaption>${cap(m)}</figcaption></figure>`).join('')}</div>`).join('')+'</section>').join('');
+// trimming the lineup: which favorites are marked to go, remembered in this browser
+let cuts=[];try{cuts=JSON.parse(localStorage.getItem('buddy-cut'))||[]}catch{}
+const FAV=B.filter(b=>b.g===0).map(b=>b.n);cuts=FAV.filter(n=>cuts.includes(n));
+function trim(){document.querySelectorAll('.cut').forEach(k=>{const out=cuts.includes(k.dataset.n);k.closest('.six').classList.toggle('out',out);k.textContent=out?'Keep':'Cut';k.setAttribute('aria-label',(out?'Keep ':'Cut ')+k.dataset.n)});
+  $('count').textContent=`${FAV.length-cuts.length} staying, ${cuts.length} cut`;$('all29').hidden=!cuts.length;$('list').hidden=true;$('copy').textContent='Copy my list';try{localStorage.setItem('buddy-cut',JSON.stringify(cuts))}catch{}}
+$('rows').onclick=e=>{const n=e.target.dataset.n;if(!n)return;cuts=cuts.includes(n)?cuts.filter(x=>x!==n):[...cuts,n];trim()};
+$('all29').onclick=()=>{cuts=[];trim();$('copy').focus()};
+$('copy').onclick=async()=>{const w=`Staying: ${FAV.filter(n=>!cuts.includes(n)).join(', ')||'nobody'}\nCut: ${cuts.join(', ')||'nobody'}`;try{await navigator.clipboard.writeText(w);$('copy').textContent='Copied'}catch{$('list').hidden=false;$('list').value=w;$('list').select()}};
+trim();
 const A=[...document.querySelectorAll('#grid canvas')].map((v,i)=>mk(v,B[i],i));
 // one still-in-place cell per mood, no words, so all six can be compared
 const C=160,Z=[...document.querySelectorAll('.six')].flatMap((row,k)=>{const i=+row.id.slice(4),b=B[i];return[...row.querySelectorAll('canvas')].map((cv,j)=>{cv.width=cv.height=C*2;const x=cv.getContext('2d');x.scale(2,2);return{cv,g:x,b,i,mood:MOODS[j],p:pose(MOODS[j]),t:i*.7,on:false}})});
@@ -333,6 +394,9 @@ $('grid').addEventListener('pointerdown',press);for(const v of['pointerup','poin
 $('grid').addEventListener('keydown',e=>{if(e.key===' '&&!e.repeat)press(e)});addEventListener('keyup',lift);
 $('grid').addEventListener('contextmenu',e=>{if(e.target.closest('.scr'))e.preventDefault()});
 const io=new IntersectionObserver(es=>es.forEach(e=>{const s=[...A,...Z].find(s=>s.cv===e.target);s.on=e.isIntersecting}),{rootMargin:'60px'});[...A,...Z].forEach(s=>io.observe(s.cv));
+const favs=h=>{document.body.classList.toggle('nofav',h);$('fav').textContent=h?'Show favorites':'Hide favorites';try{localStorage.setItem('buddy-nofav2',h?'1':'')}catch(e){}};
+$('fav').onclick=()=>{favs(!document.body.classList.contains('nofav'));pos.play=pos.moods=0};
+try{favs(!!localStorage.getItem('buddy-nofav2'))}catch(e){}
 // the single-screen preview: two hidden screens slide past each other on one display
 const lcd=$('lcd'),lx=lcd.getContext('2d'),F=B.filter(b=>b.g===0),N=F.length;lcd.width=W*2;lcd.height=H*2;
 const buf=[0,1].map(()=>{const v=document.createElement('canvas');v.width=W*2;v.height=H*2;const x=v.getContext('2d');x.scale(2,2);return x});
@@ -369,13 +433,70 @@ scr.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault
 $('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
 $('how').onchange=e=>{auto=e.target.value==='auto';quiet=0};
 name();
-const VIEWS=['play','moods','swipe'],pos={play:0,moods:0,swipe:0};let view='';
-function show(v,y){if(view)pos[view]=scrollY;view=v;for(const k of VIEWS){$('pane-'+k).hidden=k!==v;const b=$('t-'+k);b.setAttribute('aria-selected',k===v);b.tabIndex=k===v?0:-1}history.replaceState(null,'','#'+v);scrollTo(0,y??pos[v])}
+// the picker mockup: a sheet that slides down over the current buddy
+const PK=(()=>{
+  const cvs=[$('pkbig').firstElementChild,$('pkreal').firstElementChild],o=cvs[0].getContext('2d'),small=cvs[1].getContext('2d');for(const v of cvs){v.width=W*2;v.height=H*2}
+  // Browsers can't measure a screen, so known ones are listed: pixels per inch
+  $('pkreal').style.width=44.5/25.4*({'1512x982':127.5,'1728x1117':127,'1470x956':128,'1710x1107':128}[screen.width+'x'+screen.height]??96)+'px';
+  const START=['Pea trio','Seedling','Dandelion','Kelp','Frog','Chick','Puffer','Octopus','Jelly','Teacup crab','Slowpoke','Tubs','Walkies','Manatee','Floatie'];
+  let picks=START;try{const v=JSON.parse(localStorage.getItem('buddy-picker'));if(v&&v.length)picks=v.filter(n=>F.some(b=>b.n===n))}catch{}
+  const inn=new Set(picks),list=()=>F.map((b,i)=>i).filter(i=>inn.has(F[i].n));
+  const who=i=>{const s=mk(document.createElement('canvas'),F[i],i);s.cv.width=s.cv.height=1;s.x=W/2;return s};
+  let me=who(list()[0]),you=null,mode='home',page=0,sheet=0,want=0,ox=0,goalX=null,side=0,note='',noteFor=0,d0=null,clock=0,hop={};
+  const items=()=>mode==='edit'?[...F.keys(),'done']:[...list(),'edit'],pages=()=>Math.ceil(items().length/8);
+  const text=(w,x,y,size,al='left',f='#fff')=>{g.font=`600 ${size}px Fredoka,sans-serif`;g.textAlign=al;g.textBaseline='middle';g.fillStyle=f;g.fillText(w,x,y)};
+  const box=(x,y,w,h,q,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,q);g.fill()};
+  function tile(k,x,y){const w=74,h=69;
+    if(typeof k==='string'){box(x,y,w,h,14,k==='done'?'#8fdc7a':'#ffd95a');text(k==='done'?'Done':'Edit',x+w/2,y+h/2+1,24,'center','#17351f');return}
+    const b=F[k],on=mode==='jump'||inn.has(b.n),here=mode==='jump'&&k===me.i;box(x,y,w,h,14,on?'#2f5b40':'#1b211d');
+    g.save();g.beginPath();g.roundRect(x,y,w,h,14);g.clip();mood=on?'content':'sleepy';p=pose(mood);p.lx=0;t=k*.7+1+(on?0:clock*.6);seed=k*1.3;
+    const z=(b.wide?.47:.5)*(1+.22*Math.max(0,1-(clock-(hop[k]??-9))*3)),m=b.move==='hop'||mood==='sleepy'?0:4;at(x+w/2,y+h-7-m-b.foot*z,0,()=>b.d(),z);g.globalAlpha=1;
+    if(!on){g.fillStyle='#0d1410a0';g.fillRect(x,y,w,h)}g.restore();
+    if(mode==='edit'&&on){ell(x+w-12,y+12,9,9,'#8fdc7a');line(`M${x+w-16} ${y+12}l3 3.500l6 -7`,'#17351f',2.6)}
+    if(here){g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.roundRect(x+1.5,y+1.5,w-3,h-3,13);g.stroke()}}
+  function draw(){
+    const s=me;s.g=buf[0];paint(s);o.setTransform(1,0,0,1,0,0);o.drawImage(buf[0].canvas,Math.round((sheet?0:ox)*2),0);
+    if(!sheet&&you&&ox){you.g=buf[1];paint(you);o.drawImage(buf[1].canvas,Math.round((ox+side*W)*2),0)}
+    if(sheet>0){g=o;o.setTransform(2,0,0,2,0,(sheet-1)*H*2);g.globalAlpha=1;g.fillStyle='#0d1410';g.fillRect(0,0,W,H);const a=items(),n=pages();
+      for(let q=Math.max(0,page-1);q<=Math.min(n-1,page+1);q++)for(let j=0;j<8;j++){const k=a[q*8+j];if(k!==undefined)tile(k,(q-page)*W+ox+4+(j%4)*79.300,4+Math.floor(j/4)*73)}
+      g.fillStyle='#0d1410';g.fillRect(0,148,W,24);text(note||(mode==='edit'?`${inn.size} awake`:'Who do you want?'),9,160,18);for(let q=0;q<n;q++)ell(W-12-(n-1-q)*14,160,q===page?5:3.5,q===page?5:3.5,q===page?'#ffffff':'#7d8a80')}
+    small.drawImage(cvs[0],0,0);
+    document.querySelectorAll('#pkgo .m').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===(want?mode:'home')))}
+  const say=w=>{note=w;noteFor=1.6};
+  function open(m){mode=m;page=m==='jump'?Math.floor(Math.max(0,list().indexOf(me.i))/8):0;want=1;ox=0;goalX=null;note=''}
+  function shut(){want=0;ox=0;goalX=null;if(!inn.has(F[me.i].n))me=who(list()[0])}
+  function hi(i){me=who(i);set(me,'happy');me.word=F[i].n+'!';me.left=1.8}
+  function tap(x,y){if(!want){poke(me);return}if(y>150)return;const k=items()[page*8+Math.floor(y/75)*4+Math.min(3,Math.floor(x/80))];if(k===undefined)return;
+    if(k==='edit'){open('edit');return}if(k==='done'){shut();return}if(mode==='jump'){hi(k);shut();return}
+    const n=F[k].n;if(inn.has(n)){if(inn.size===1){say('Someone has to stay!');return}inn.delete(n);say(n+' is asleep')}else{inn.add(n);say(n+' is awake!')}hop[k]=clock;try{localStorage.setItem('buddy-picker',JSON.stringify([...inn]))}catch{}}
+  const next=v=>{const l=list();you=who(l[(l.indexOf(me.i)+v+l.length)%l.length]);side=v};
+  function settle(){if(goalX&&sheet){page-=Math.sign(goalX)}else if(goalX&&you)hi(you.i);ox=0;goalX=null;you=null}
+  function tickP(d){clock+=d;if(noteFor>0&&(noteFor-=d)<=0)note='';if(sheet<1)step(me,d);if(you)step(you,d);
+    if(!d0||d0.axis!=='y'){sheet+=(want-sheet)*(1-Math.exp(-d*14));if(Math.abs(want-sheet)<.004)sheet=want}
+    if(goalX!==null){ox+=(goalX-ox)*(1-Math.exp(-d*14));if(Math.abs(goalX-ox)<1.5)settle()}draw()}
+  const flat=()=>{if(still){sheet=want;if(goalX!==null)settle();if(!d0)me.p=pose(me.mood);draw()}};
+  for(const e0 of[$('pkbig'),$('pkreal')]){const cv=e0.firstElementChild,xy=e=>{const q=cv.getBoundingClientRect();return[(e.clientX-q.x)*W/q.width,(e.clientY-q.y)*H/q.height]};
+    e0.onpointerdown=e=>{if(e.button>0||d0)return;if(goalX!==null)settle();e0.setPointerCapture(e.pointerId);const[x,y]=xy(e);d0={id:e.pointerId,x,y,at:performance.now(),axis:'',open:want}};
+    e0.onpointermove=e=>{if(!d0||e.pointerId!==d0.id)return;const[x,y]=xy(e),dx=x-d0.x,dy=y-d0.y;if(!d0.axis){if(Math.max(Math.abs(dx),Math.abs(dy))<9)return;d0.axis=Math.abs(dx)>Math.abs(dy)?'x':'y';if(d0.axis==='y'&&!d0.open&&dy>0)open('jump')}
+      if(d0.axis==='y')sheet=Math.max(0,Math.min(1,d0.open+dy/H));
+      else if(want){ox=dx>0&&page===0||dx<0&&page===pages()-1?dx*.25:dx}
+      else{const v=dx<0?1:-1;if(!you||v!==side)next(v);ox=Math.max(-W,Math.min(W,dx))}if(still)draw()};
+    const up=(e,ok)=>{if(!d0||e.pointerId!==d0.id)return;const q=d0,[x,y]=xy(e),fast=performance.now()-q.at<350;d0=null;
+      if(!q.axis){if(ok)tap(q.x,q.y)}
+      else if(q.axis==='y'){const dy=y-q.y,far=Math.abs(dy)>(fast?16:50);if(q.open?far&&dy<0:!(far&&dy>0))shut()}
+      else{const far=Math.abs(ox)>(fast?16:W/4),edge=want&&(ox>0&&page===0||ox<0&&page===pages()-1);goalX=ok&&far&&!edge?Math.sign(ox)*W:0}flat()};
+    e0.onpointerup=e=>up(e,true);e0.onpointercancel=e=>up(e,false);e0.oncontextmenu=e=>e.preventDefault()}
+  $('pkgo').onclick=e=>{const k=e.target.dataset.k;if(!k)return;k==='home'?shut():open(k);flat()};
+  addEventListener('keydown',e=>{if(view!=='picker'||!want||e.target.role==='tab')return;const v=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(v&&page+v>=0&&page+v<pages()){page+=v;flat()}});
+  return{tick:tickP,draw}
+})();
+const VIEWS=['play','moods','swipe','picker'],pos={play:0,moods:0,swipe:0,picker:0};let view='';
+function show(v,y){$('fav').hidden=v==='swipe'||v==='picker';if(view)pos[view]=scrollY;view=v;for(const k of VIEWS){$('pane-'+k).hidden=k!==v;const b=$('t-'+k);b.setAttribute('aria-selected',k===v);b.tabIndex=k===v?0:-1}history.replaceState(null,'','#'+v);scrollTo(0,y??pos[v])}
 $('tabs').onclick=e=>{const v=e.target.dataset.v;if(v&&v!==view)show(v)};
-$('tabs').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const v=VIEWS[(VIEWS.indexOf(view)+(e.key==='ArrowRight'?1:2))%3];show(v);$('t-'+v).focus()}};
+$('tabs').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){const v=VIEWS[(VIEWS.indexOf(view)+(e.key==='ArrowRight'?1:3))%4];show(v);$('t-'+v).focus()}};
 addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(VIEWS.includes(v)&&v!==view)show(v)});
-show(VIEWS.find(v=>'#'+v===location.hash)||'play',0);A.forEach(paint);frame();Z.forEach(cell);
-let last=0;function loop(ms){const d=Math.min(.04,(ms-last)/1000);last=ms;A.forEach(s=>{if(s.on){step(s,d);paint(s)}});Z.forEach(s=>{if(s.on){s.t+=d;cell(s)}});if(view==='swipe')tick(d);requestAnimationFrame(loop)}
+show(VIEWS.find(v=>'#'+v===location.hash)||'picker',0);A.forEach(paint);frame();PK.draw();Z.forEach(cell);
+let last=0;function loop(ms){const d=Math.min(.04,(ms-last)/1000);last=ms;A.forEach(s=>{if(s.on){step(s,d);paint(s)}});Z.forEach(s=>{if(s.on){s.t+=d;cell(s)}});if(view==='swipe')tick(d);if(view==='picker')PK.tick(d);requestAnimationFrame(loop)}
 if(!still)requestAnimationFrame(loop);
 if(document.fonts)document.fonts.ready.then(()=>{A.forEach(paint)});
 }
