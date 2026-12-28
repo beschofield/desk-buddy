@@ -22,6 +22,12 @@ const char* const LINEUP[] = {
   "Walkies",
   "Manatee",
   "Floatie",
+  "Just a face",
+  "Snapper",
+  "Radish",
+  "Narwhal",
+  "Capybara",
+  "Lantern",
 
   // Resting
   // "Cactus",

@@ -1,4 +1,4 @@
-// The 29 buddies: how each one looks and moves. The designs come from index.html.
+// The 35 buddies: how each one looks and moves. The designs come from index.html.
 #pragma once
 #include <cstdint>
 
@@ -21,7 +21,7 @@ struct Character {
   int bits;
   void (*draw)();
 };
-constexpr int CHARACTERS = 29;
+constexpr int CHARACTERS = 35;
 extern const Character characters[CHARACTERS];
 const char* nameOf(int which);  // the one from names/names.txt, if it has one
 

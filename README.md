@@ -5,7 +5,7 @@ A tiny touchscreen desk toy. An animated character bounces around the screen, re
 | Folder or file | What it is |
 | --- | --- |
 | `index.html` | The character designs, as a browser preview |
-| `firmware/` | The code for the board. All 29 buddies, without words so far |
+| `firmware/` | The code for the board. All 35 buddies, without words so far |
 | `firmware/lineup.h` | Who is awake to begin with. You can also choose on the device: swipe down, then tap Edit |
 | `board/` | Runs that firmware on the real board. Not tried on one yet. See [its instructions](board/README.md) |
 | `names/` | What the buddies are called. [Rename them here](names/README.md), no code needed |
@@ -16,7 +16,7 @@ A tiny touchscreen desk toy. An animated character bounces around the screen, re
 
 Open `index.html` in a browser. It is one file with nothing to install. It loads the Fredoka font from Google Fonts, and falls back to a system font offline.
 
-- **Play** shows every character on its own little screen: the 29 favorites first, then everyone who wasn't picked, round by round. Press Hide favorites to skip to those.
+- **Play** shows every character on its own little screen: the 35 favorites first, then everyone who wasn't picked, round by round. Press Hide favorites to skip to those.
 - **All moods** shows each character's six moods side by side. Press Cut or Keep to try out a smaller lineup. Your choices stay in your browser.
 - **Swipe** is one screen you can swipe through, like the real thing.
 - **Picker** shows how to choose buddies on the device. It has the same layout as the real one in `firmware/picker.cpp`.
@@ -37,9 +37,9 @@ The affirmations and hellos in the file are samples. Edits made on the page are 
 
 ## Characters
 
-- **Plants:** Pea trio, Seedling, Dandelion, Cactus, Stinky, Mandrake, Tumbleweed, Kelp
-- **Animals:** Frog, Chick, Penguin, Axolotl, Puffer, Octopus, Jelly, Noodle, Moth, Roly-poly, Slowpoke, Urchin, Seal, Manatee, Stingray
-- **Mashups and oddballs:** Teacup crab, Puddle, Pom-pom, Tubs, Walkies, Floatie
+- **Plants:** Pea trio, Seedling, Dandelion, Cactus, Stinky, Mandrake, Tumbleweed, Kelp, Snapper, Radish
+- **Animals:** Frog, Chick, Penguin, Axolotl, Puffer, Octopus, Jelly, Noodle, Moth, Roly-poly, Slowpoke, Urchin, Seal, Manatee, Stingray, Narwhal, Capybara, Lantern
+- **Mashups and oddballs:** Teacup crab, Puddle, Pom-pom, Tubs, Walkies, Floatie, Just a face
 
 Everyone who wasn't picked, from the first sketch on, is on the Play tab of `index.html` and in [earlier rounds](rounds/README.md). They aren't in the firmware.
 

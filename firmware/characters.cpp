@@ -49,7 +49,7 @@ void beak(float y, uint32_t rgb) {
   path("MQLZ", c(rgb), -9, y, 0, y - 8, 9, y, 0, y + 7);
 }
 
-struct Look { uint32_t cheek = 0; float gap = 14; bool noeyes = false, nomouth = false; };  // gap: middle to each eye
+struct Look { uint32_t cheek = 0; float gap = 14; bool noeyes = false, nomouth = false, flat = false; };  // gap: middle to each eye. Flat eyes have no shine
 void face(float x, float y, float s, uint32_t ink, Look o = {}) {
   at(x, y, 0, [&] {
     if (o.cheek) {
@@ -68,7 +68,7 @@ void face(float x, float y, float s, uint32_t ink, Look o = {}) {
       });
       else if (mood == THIRSTY) { ell(e, 1, 4.6f, 5, ink); line("ML", ink, 3, k * (o.gap - 6), -10, k * (o.gap + 6), -5); }
       else if (fmodf(t + seed * 1.7f, 3.6f) < .13f) line("ML", ink, 3.4f, e - 5, 0, e + 5, 0);
-      else { ell(e + p.look, -1, 5.2f, 7.4f, ink); ell(e + p.look + 1.7f, -4, 1.9f, 1.9f, 0xffffff); }
+      else { ell(e + p.look, -1, 5.2f, 7.4f, ink); if (!o.flat) ell(e + p.look + 1.7f, -4, 1.9f, 1.9f, 0xffffff); }
     }
     if (o.nomouth) return;
     if (glad()) path("MQZ", ink, -8, 8, 0, 23, 8, 8);
@@ -99,7 +99,7 @@ void hippoHead(uint32_t skin, uint32_t muzzle, uint32_t ink) {
   face(0, -13, .95f, ink, {.nomouth = true});
   ell(-11, 1, 3, 2.3f, ink); ell(11, 1, 3, 2.3f, ink);
   if (!glad()) { face(0, 8, 1.1f, ink, {.cheek = 0xff9fb0, .gap = 16, .noeyes = true}); return; }
-  path("MQQQQ", ink, -22, 9, 0, 13, 22, 9, 20, 29, 0, 29, -20, 29, -22, 9);
+  path("MQQQ", ink, -22, 9, 0, 13, 22, 9, 20, 29, 0, 29, -20, 29, -22, 9);
   ell(0, 24, 11, 4.5f, 0xff8fa3);
   for (int k : {-1, 1}) { box(k * 12 - 3.5f, 10, 7, 7, 2, 0xffffff); ell(k * 28, 8, 4.5f, 3, 0xff9fb0); }
 }
@@ -607,6 +607,95 @@ void floatie() {
   path("MQTTTQQT", c(0x4aa8e0, 0x7f9aa0), -56, 30, -46, 25+b, -34, 29, -10, 29, 14, 29, 38, 29, 50, 26, 56, 31, 40, 38, 0, 38, -56, 30);
   line("MqMq", c(0xa5dcfa), 2.4f, -34, 33, 8, -2, 14, 0, 8, 33, 8, -2, 14, 0);
 }
+
+void justAFace() { face(0, -6, 2, c(0x85b7eb), {.gap = 13, .flat = true}); }
+
+void snapper() {
+  auto o = mood == HAPPY ? 3+fabsf(sinf(t*8))*13 : mood == SLEEPY ? 0 : mood == THIRSTY ? 7 : 4+3*sinf(t*2)+5*p.pop;
+  line("ML", c(0x4ea348), 7, 0, 18, 0, 42);
+  for (int k : {-1, 1}) leaf(0, 43, 29, 13, lang(k, 1.15f), c(0x6dc158));
+  at(0, -4, p.droop*.22f+sway(1.4f, .05f), [&] {
+    ell(0, 2, 37, 8+o, c(0xe23d6d));
+    path("MQCZ", c(0x7ed462), -42, 2+o, 0, 12+o, 42, 2+o, 38, 32+o, -38, 32+o, -42, 2+o);
+    path("MQCZ", c(0x8fe070), -42, -o, 0, 8-o, 42, -o, 40, -48-o, -40, -48-o, -42, -o);
+    for (int i = 0; i < 6; i++) {
+      auto x = -30+i*12.f;
+      auto b = (1-x*x/1764)*5;
+      path("MLLZ", 0xfffbe6, x-4, -o+b-1, x+4, -o+b-1, x, -o+b+9);
+      if (i < 5) path("MLLZ", 0xfffbe6, x+2, 3+o+b, x+10, 3+o+b, x+6, o+b-6);
+    }
+    face(0, -18-o, .95f, 0x123c14, {.nomouth = true});
+  });
+}
+
+void radish() {
+  auto w = sinf(t*(mood == HAPPY ? 16 : 3))*(mood == HAPPY ? 13 : 4);
+  line("MQ", c(0xffe3ee), 5, 0, 22, 0, 36, w, 46);
+  path("MCCC", c(0xf4508a), -36, -4, -36, -36, 36, -36, 36, -4, 36, 18, 12, 24, 0, 38, -12, 24, -36, 18, -36, -4);
+  // The pale tip follows the body's edge, with a rounded top
+  gfx::begin();
+  gfx::move(15.78f, 24.99f);
+  gfx::cubic(10.08f, 29.03f, 4.28f, 33.01f, 0, 38);
+  gfx::cubic(-4.28f, 33.01f, -10.08f, 29.03f, -15.78f, 24.99f);
+  for (int i = 1; i < 12; i++) { float a = PI+1.017f+i*(PI-2.034f)/12; gfx::line(cosf(a)*30, 42+sinf(a)*20); }
+  gfx::fill(c(0xffe3ee));
+  for (int i = 0; i < 3; i++) {
+    auto a = (i-1)*.75f;
+    leaf(0, -24, (i == 1 ? 38 : 32)*grow(), 17, a*(.8f+.35f*p.bloom+2*p.droop)+(i == 1 ? p.droop*.9f : 0)+(mood == HAPPY ? sinf(t*12+i)*.18f : 0)+sway(2+i*.3f, .1f), c(i == 1 ? 0x7fd067 : 0x57b84f));
+  }
+  face(0, -6, 1, 0x4a0a26, {.cheek = 0xffb0cb});
+}
+
+void narwhal() {
+  at(36, 14, -.3f+sway(3, .2f)+.5f*p.droop+(mood == HAPPY ? sinf(t*12)*.3f : 0), [&] {
+    path("MQQQQQQZ", c(0x5c9fd0), -8, 8, 6, 2, 8, -8, 0, -22, -4, -20, 6, -20, 11, -10, 18, -20, 27, -17, 20, -6, 13, -4, 10, 14, -8, 14);
+  });
+  at(0, -24, .1f+p.droop*.35f, [&] {
+    path("MLLZ", c(0xffeec4), -6, 4, 0, -36, 6, 4);
+    line("MLMLML", c(0xe0b866), 2.4f, -5, -3, 4, -7, -4, -12, 3, -16, -2, -21, 2, -24);
+    auto y = -11-25*p.pop-(mood == HAPPY ? fabsf(sinf(t*6))*13 : 0);
+    at(0, y, mood == HAPPY ? sinf(t*6)*.5f : 0, [&] { ring(0, 0, 10, 5, 0, TAU, c(0xff86b3), 6); });
+    for (int q : {-9, -2, 6}) ell(q, y+(q == -2 ? 5 : 2), 1.2f, 1.2f, 0xffffff);
+  });
+  path("MCCC", c(0x74b6e3), 0, -28, 32, -28, 44, 0, 38, 16, 28, 38, -28, 38, -36, 16, -42, 0, -32, -28, 0, -28);
+  path("MQC", c(0xe6f5ff), -35, 14, 0, 24, 37, 14, 28, 38, -28, 38, -35, 14);
+  ell(-34, 14, 8, 5, c(0x5c9fd0), -.6f);
+  face(0, 0, 1, 0x0f2f4a, {.cheek = 0xff9db5});
+}
+
+void capybara() {
+  const uint32_t ink = 0x2f190a;
+  for (int k : {-1, 1}) ell(k*27, -22, 8, 8+2*p.pop, c(0x8f5f36));
+  box(-36, -24, 72, 60, 24, c(0xb9824f));
+  box(-19, 2, 38, 25, 12, c(0xa06d3e));
+  face(0, -6, .95f, ink, {.cheek = 0xef8a63, .gap = 23, .nomouth = true});
+  for (int k : {-1, 1}) ell(k*6, 8, 2.4f, 3, ink);
+  face(0, 7, .8f, ink, {.noeyes = true});
+  for (int k : {-1, 1}) ell(k*15, 35, 10, 4, c(0x8f5f36));
+  at(sway(1.5f, 2)+(mood == HAPPY ? sinf(t*7)*6 : 0), -35-24*p.pop+(mood == SLEEPY ? 2 : 0), sway(1.5f, .1f)+p.droop*.3f, [&] {
+    ell(0, 0, 13, 12.5f, c(0xff9d2e));
+    ell(-4, -4, 3, 2, c(0xffc982));
+    leaf(1, -11, 13, 8, 1+sway(), c(0x6fbb3c));
+  });
+}
+
+void lantern() {
+  auto b = .25f+.75f*p.bloom-.2f*p.droop;
+  auto x = 30+sway(2, 4);
+  auto y = -40+22*p.droop-5*p.pop+(mood == HAPPY ? sinf(t*9)*4 : 0);
+  line("MQ", c(0x4a7f94), 3.6f, 2, -26, 6, -52, x, y);
+  gfx::alpha(.35f*b);
+  ell(x, y, 20, 20, 0xfff3a0);
+  gfx::alpha(1);
+  ell(x, y, 7, 7, mix(0x6b6a4a, 0xfff3a0, b+.15f));
+  at(-34, 2, sway(5, .3f), [&] { path("MLQZ", c(0x356b80), 6, 0, -16, -15, -10, 0, -16, 15); });
+  at(34, 8, sinf(t*8)*.3f, [&] { path("MQQZ", c(0x356b80), -4, -5, 14, -10, 13, 3, 10, 12, -4, 7); });
+  path("MCCC", c(0x4a8ea8), 0, -29, 34, -29, 42, 2, 34, 16, 24, 36, -24, 36, -34, 16, -42, 2, -34, -29, 0, -29);
+  face(0, -5, 1, 0x0a2530, {.cheek = 0xff9a94, .nomouth = true});
+  auto o = glad() ? 7 : 0;
+  path("MQQQ", 0x12303c, -18, 10, 0, 15, 18, 10, 12, 22+o, 0, 22+o, -12, 22+o, -18, 10);
+  for (int q : {-11, -1, 9}) path("MLLZ", 0xfdfbe8, q-3, 20+o*.7f, q+4, 20+o*.7f, q+.5f, 12+o*.3f);
+}
 }  // namespace
 
 const Character characters[CHARACTERS] = {
@@ -639,6 +728,12 @@ const Character characters[CHARACTERS] = {
   {"Manatee", FLOAT, 32, true, DOT, 0xa6e6ff, 6, manatee},
   {"Stingray", FLOAT, 52, true, DOT, 0xa6e6ff, 6, stingray},
   {"Floatie", HOP, 36, true, DOT, 0x8fd6ff, 8, floatie},
+  {"Just a face", BOUNCE, 32, false, HEART, 0xed93b1, 3, justAFace},
+  {"Snapper", HOP, 44, false, HEART, 0xff8fb0, 2, snapper},
+  {"Radish", BOUNCE, 44, false, LEAF, 0x57b84f, 1, radish},
+  {"Narwhal", FLOAT, 34, false, HEART, 0xff8fb0, 2, narwhal},
+  {"Capybara", HOP, 36, false, LEAF, 0x6fbb3c, 1, capybara},
+  {"Lantern", FLOAT, 36, false, DOT, 0xfff3a0, 7, lantern},
 };
 
 void drawCharacter(int which, Mood m, const Pose& pose, float time) {

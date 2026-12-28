@@ -19,6 +19,12 @@ Tubs =
 Walkies =
 Manatee =
 Floatie =
+Just a face =
+Snapper =
+Radish =
+Narwhal =
+Capybara =
+Lantern =
 
 # These ones are resting, but they can have names too.
 

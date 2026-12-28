@@ -266,6 +266,29 @@ const B=[
   at(3,-3+y+b,sway(1.4,.04),()=>hippoHead(c('#7fa6b8'),c('#a1c3d1'),'#172f3b'),.8);arc(-.05,Math.PI+.05,Y,16);for(const a of[.5,1.35,2.2])arc(a,a+.3,c('#fff6d6'),16);
   at(-42,4+b-4*p.pop+5*p.droop,sway(2.2,.08)-.15*p.perk,()=>{line('M2 12L1 2',Y,13);ell(0,-5,12,11,Y);path('M-9 -6Q-20 -7 -20 -2Q-15 2 -8 0Z',c('#ff8a2b'));ell(-4,-8,2,2.6,'#3a2a08')});
   path(`M-56 30Q-46 ${25+b} -34 29T-10 29T14 29T38 29Q50 26 56 31Q40 38 0 38T-56 30`,c('#4aa8e0','#7f9aa0'));line('M-34 33q8 -2 14 0M8 33q8 -2 14 0',c('#a5dcfa'),2.4)}},
+{g:0,n:'Just a face',move:'bounce',foot:32,bit:['heart','#ed93b1',3],note:'No body at all. The screen itself is the buddy.',d(){face(0,-6,2,c('#85b7eb'),{e:13,flat:1})}},
+{g:0,n:'Snapper',move:'hop',foot:44,bit:['heart','#ff8fb0',2],note:'A friendly flytrap. Chomps when happy and perks up when you tap.',d(){
+  const o=mood==='happy'?3+Math.abs(Math.sin(t*8))*13:mood==='sleepy'?0:mood==='thirsty'?7:4+3*Math.sin(t*2)+5*p.pop;
+  line('M0 18L0 42',c('#4ea348'),7);leaf(0,43,29,13,lang(-1,1.15),c('#6dc158'));leaf(0,43,29,13,lang(1,1.15),c('#6dc158'));
+  at(0,-4,p.droop*.22+sway(1.4,.05),()=>{ell(0,2,37,8+o,c('#e23d6d'));
+   path(`M-42 ${2+o}Q0 ${12+o} 42 ${2+o}C38 ${32+o} -38 ${32+o} -42 ${2+o}`,c('#7ed462'));path(`M-42 ${-o}Q0 ${8-o} 42 ${-o}C40 ${-48-o} -40 ${-48-o} -42 ${-o}`,c('#8fe070'));
+   for(let i=0;i<6;i++){const x=-30+i*12,b=(1-(x*x)/1764)*5;path(`M${x-4} ${-o+b-1}L${x+4} ${-o+b-1}L${x} ${-o+b+9}Z`,'#fffbe6');if(i<5)path(`M${x+2} ${3+o+b}L${x+10} ${3+o+b}L${x+6} ${o+b-6}Z`,'#fffbe6')}
+   face(0,-18-o,.95,'#123c14',{e:14,nomouth:1})})}},
+{g:0,n:'Radish',move:'bounce',foot:44,bit:['leaf','#57b84f',1],note:'Wags its root like a tail. Big floppy hair shows every mood.',d(){
+  const w=Math.sin(t*(mood==='happy'?16:3))*(mood==='happy'?13:4);line(`M0 22Q0 36 ${w} 46`,c('#ffe3ee'),5);
+  g.save();const d=new Path2D('M-36 -4C-36 -36 36 -36 36 -4C36 18 12 24 0 38C-12 24 -36 18 -36 -4');g.fillStyle=c('#f4508a');g.fill(d);g.clip(d);ell(0,42,30,20,c('#ffe3ee'));g.restore();[-.75,0,.75].forEach((a,i)=>leaf(0,-24,[32,38,32][i]*grow(),17,a*(.8+.35*p.bloom+2*p.droop)+(i===1?p.droop*.9:0)+(mood==='happy'?Math.sin(t*12+i)*.18:0)+sway(2+i*.3,.1),c(i===1?'#7fd067':'#57b84f')));face(0,-6,1,'#4a0a26',{cheek:'#ffb0cb'})}},
+{g:0,n:'Narwhal',move:'float',foot:34,bit:['heart','#ff8fb0',2],note:'Collects one donut at a time on its tusk and tosses it in the air to say hi.',d(){
+  at(36,14,-.3+sway(3,.2)+.5*p.droop+(mood==='happy'?Math.sin(t*12)*.3:0),()=>path('M-8 8Q6 2 8 -8Q0 -22 -4 -20Q6 -20 11 -10Q18 -20 27 -17Q20 -6 13 -4Q10 14 -8 14Z',c('#5c9fd0')));at(0,-24,.1+p.droop*.35,()=>{path('M-6 4L0 -36L6 4Z',c('#ffeec4'));line('M-5 -3L4 -7M-4 -12L3 -16M-2 -21L2 -24',c('#e0b866'),2.4);
+   const y=-11-25*p.pop-(mood==='happy'?Math.abs(Math.sin(t*6))*13:0);g.strokeStyle=c('#ff86b3');g.lineWidth=6;g.beginPath();g.ellipse(0,y,10,5,mood==='happy'?Math.sin(t*6)*.5:0,0,TAU);g.stroke();for(const q of[-9,-2,6])ell(q,y+(q===-2?5:2),1.2,1.2,'#ffffff')});
+  path('M0 -28C32 -28 44 0 38 16C28 38 -28 38 -36 16C-42 0 -32 -28 0 -28',c('#74b6e3'));path('M-35 14Q0 24 37 14C28 38 -28 38 -35 14',c('#e6f5ff'));ell(-34,14,8,5,c('#5c9fd0'),-.6);face(0,0,1,'#0f2f4a',{cheek:'#ff9db5'})}},
+{g:0,n:'Capybara',move:'hop',foot:36,bit:['leaf','#6fbb3c',1],note:'Unbothered. Balances an orange at all times, even when you startle it.',d(){
+  const K=c('#b9824f');for(const k of[-1,1])ell(k*27,-22,8,8+2*p.pop,c('#8f5f36'));g.fillStyle=K;g.beginPath();g.roundRect(-36,-24,72,60,24);g.fill();g.fillStyle=c('#a06d3e');g.beginPath();g.roundRect(-19,2,38,25,12);g.fill();
+  face(0,-6,.95,'#2f190a',{e:23,cheek:'#ef8a63',nomouth:1});ell(-6,8,2.4,3,'#2f190a');ell(6,8,2.4,3,'#2f190a');face(0,7,.8,'#2f190a',{noeyes:1});ell(-15,35,10,4,c('#8f5f36'));ell(15,35,10,4,c('#8f5f36'));
+  at(sway(1.5,2)+(mood==='happy'?Math.sin(t*7)*6:0),-35-24*p.pop+(mood==='sleepy'?2:0),sway(1.5,.1)+p.droop*.3,()=>{ell(0,0,13,12.5,c('#ff9d2e'));ell(-4,-4,3,2,c('#ffc982'));leaf(1,-11,13,8,1+sway(),c('#6fbb3c'))})}},
+{g:0,n:'Lantern',move:'float',foot:36,bit:['dot','#fff3a0',7],note:'A shy anglerfish. Its light gets brighter the happier it is.',d(){
+  const b=.25+.75*p.bloom-.2*p.droop,x=30+sway(2,4),y=-40+22*p.droop-5*p.pop+(mood==='happy'?Math.sin(t*9)*4:0);line(`M2 -26Q6 -52 ${x} ${y}`,c('#4a7f94'),3.6);g.globalAlpha=.35*b;ell(x,y,20,20,'#fff3a0');g.globalAlpha=1;ell(x,y,7,7,mix('#6b6a4a','#fff3a0',b+.15));
+  at(-34,2,sway(5,.3),()=>path('M6 0L-16 -15Q-10 0 -16 15Z',c('#356b80')));at(34,8,Math.sin(t*8)*.3,()=>path('M-4 -5Q14 -10 13 3Q10 12 -4 7Z',c('#356b80')));path('M0 -29C34 -29 42 2 34 16C24 36 -24 36 -34 16C-42 2 -34 -29 0 -29',c('#4a8ea8'));
+  face(0,-5,1,'#0a2530',{cheek:'#ff9a94',nomouth:1});const o=mood==='happy'||mood==='surprised'?7:0;path(`M-18 10Q0 ${15} 18 10Q12 ${22+o} 0 ${22+o}Q-12 ${22+o} -18 10`,'#12303c');for(const q of[-11,-1,9])path(`M${q-3} ${20+o*.7}L${q+4} ${20+o*.7}L${q+.5} ${12+o*.3}Z`,'#fdfbe8')}},
 {g:1,n:'Scoop',move:'hop',foot:42,bit:['dot','#ff9fc6',7],note:'A seal that is also a scoop of ice cream. The cherry jumps at hello, and it melts a little when thirsty.',d(){
   const m=p.droop,y=-9*p.pop+1*m;for(const k of[-1])line(`M22 ${-8+y}L36 ${-34+y}`,c('#e0a55a'),8);line(`M24 ${-15+y}l6 3M28 ${-23+y}l6 3`,c('#b87b36'),2);
   at(0,16+y,0,()=>{const K=c('#c3cdf2');path('M-31 0C-36 -52 36 -52 31 0Z',K);for(let i=0;i<7;i++)ell(-28+i*9.3,1+(i%2)*3,6.5,6+(i%3)*3*m+(i%2)*2,K);const P=['#ff7fa8','#ffe45c','#7fe0c0','#ffffff'];[[-20,-27],[-10,-34],[20,-26],[11,-35],[-26,-14],[27,-13]].forEach(([a,b],i)=>line(`M${a} ${b}l${i%2?4:-3} 3`,c(P[i%4]),3));at(0,-20,0,()=>sealFace(c('#e6ebff'),'#1f2450'),.88)},1+.12*m,1-.16*m);
@@ -401,22 +424,10 @@ const B=[
 {g:3,n:'Water bear',move:'bounce',foot:32,bit:['dot','#a6e6ff',4],note:'A microscopic tardigrade, scaled up. Shrivels when thirsty and plumps right back.',d(){
   const z=1-.2*p.droop*p.fade;at(0,0,0,()=>{const K=c('#a9c7a0'),D=c('#7fa37a');for(const[i,x]of[-32,-12,12,32].entries()){const w=Math.sin(t*(mood==='happy'?14:4)+i*1.6)*3-6*p.pop;ell(x,22+w,9,10,D);line(`M${x-4} ${30+w}l-1 4M${x+1} ${31+w}l0 4M${x+5} ${30+w}l1 4`,c('#e8f0d6'),2)}
    ell(0,0,44,28,K);line('M-28 -20Q-34 0 -28 20M28 -20Q34 0 28 20M-14 -26Q-17 -21 -15 -16M14 -26Q17 -21 15 -16',D,3);ell(0,10,13,9,c('#c9dfbf'));face(0,-2,.95,'#1e3a22',{e:15,cheek:'#f5a08a',nomouth:1});const o=mood==='happy'||mood==='surprised';ell(0,10,o?5.5:3.4,o?5:3,'#1e3a22')},z*(1+.08*p.pop),1)}},
-{g:3,n:'Capybara',move:'hop',foot:36,bit:['leaf','#6fbb3c',1],note:'Unbothered. Balances an orange at all times, even when you startle it.',d(){
-  const K=c('#b9824f');for(const k of[-1,1])ell(k*27,-22,8,8+2*p.pop,c('#8f5f36'));g.fillStyle=K;g.beginPath();g.roundRect(-36,-24,72,60,24);g.fill();g.fillStyle=c('#a06d3e');g.beginPath();g.roundRect(-19,2,38,25,12);g.fill();
-  face(0,-6,.95,'#2f190a',{e:23,cheek:'#ef8a63',nomouth:1});ell(-6,8,2.4,3,'#2f190a');ell(6,8,2.4,3,'#2f190a');face(0,7,.8,'#2f190a',{noeyes:1});ell(-15,35,10,4,c('#8f5f36'));ell(15,35,10,4,c('#8f5f36'));
-  at(sway(1.5,2)+(mood==='happy'?Math.sin(t*7)*6:0),-35-24*p.pop+(mood==='sleepy'?2:0),sway(1.5,.1)+p.droop*.3,()=>{ell(0,0,13,12.5,c('#ff9d2e'));ell(-4,-4,3,2,c('#ffc982'));leaf(1,-11,13,8,1+sway(),c('#6fbb3c'))})}},
 {g:3,n:'Platypus',move:'hop',foot:34,bit:['dot','#a6e6ff',5],note:'Nature could not decide, so it got everything. Slaps its tail when pleased.',d(){
   at(28,20,.95-.8*p.perk-.4*p.pop+.5*p.droop+(mood==='happy'?Math.sin(t*14)*.4:0),()=>{ell(12,-8,11,20,c('#7a4f38'),.8);line('M4 -10L18 -12M8 -2L20 -4M10 -18L20 -10',c('#a87558'),2)});
   g.fillStyle=c('#3f9c98');g.beginPath();g.roundRect(-34,-32,68,66,31);g.fill();ell(-15,33,12,5,c('#ffa03d'));ell(15,33,12,5,c('#ffa03d'));face(0,-10,1,'#08302f',{cheek:'#ffa08a',nomouth:1});
   const o=mood==='happy'||mood==='surprised'?6:0;if(o)ell(0,13,20,7+o*.5,'#a8431c');ell(0,7,26,8.5,c('#ffa03d'));ell(-5,4,1.8,1.4,c('#a8541c'));ell(5,4,1.8,1.4,c('#a8541c'))}},
-{g:3,n:'Lantern',move:'float',foot:36,bit:['dot','#fff3a0',7],note:'A shy anglerfish. Its light gets brighter the happier it is.',d(){
-  const b=.25+.75*p.bloom-.2*p.droop,x=30+sway(2,4),y=-40+22*p.droop-5*p.pop+(mood==='happy'?Math.sin(t*9)*4:0);line(`M2 -26Q6 -52 ${x} ${y}`,c('#4a7f94'),3.6);g.globalAlpha=.35*b;ell(x,y,20,20,'#fff3a0');g.globalAlpha=1;ell(x,y,7,7,mix('#6b6a4a','#fff3a0',b+.15));
-  at(-34,2,sway(5,.3),()=>path('M6 0L-16 -15Q-10 0 -16 15Z',c('#356b80')));at(34,8,Math.sin(t*8)*.3,()=>path('M-4 -5Q14 -10 13 3Q10 12 -4 7Z',c('#356b80')));path('M0 -29C34 -29 42 2 34 16C24 36 -24 36 -34 16C-42 2 -34 -29 0 -29',c('#4a8ea8'));
-  face(0,-5,1,'#0a2530',{cheek:'#ff9a94',nomouth:1});const o=mood==='happy'||mood==='surprised'?7:0;path(`M-18 10Q0 ${15} 18 10Q12 ${22+o} 0 ${22+o}Q-12 ${22+o} -18 10`,'#12303c');for(const q of[-11,-1,9])path(`M${q-3} ${20+o*.7}L${q+4} ${20+o*.7}L${q+.5} ${12+o*.3}Z`,'#fdfbe8')}},
-{g:3,n:'Narwhal',move:'float',foot:34,bit:['heart','#ff8fb0',2],note:'Collects one donut at a time on its tusk and tosses it in the air to say hi.',d(){
-  at(36,14,-.3+sway(3,.2)+.5*p.droop+(mood==='happy'?Math.sin(t*12)*.3:0),()=>path('M-8 8Q6 2 8 -8Q0 -22 -4 -20Q6 -20 11 -10Q18 -20 27 -17Q20 -6 13 -4Q10 14 -8 14Z',c('#5c9fd0')));at(0,-24,.1+p.droop*.35,()=>{path('M-6 4L0 -36L6 4Z',c('#ffeec4'));line('M-5 -3L4 -7M-4 -12L3 -16M-2 -21L2 -24',c('#e0b866'),2.4);
-   const y=-11-25*p.pop-(mood==='happy'?Math.abs(Math.sin(t*6))*13:0);g.strokeStyle=c('#ff86b3');g.lineWidth=6;g.beginPath();g.ellipse(0,y,10,5,mood==='happy'?Math.sin(t*6)*.5:0,0,TAU);g.stroke();for(const q of[-9,-2,6])ell(q,y+(q===-2?5:2),1.2,1.2,'#ffffff')});
-  path('M0 -28C32 -28 44 0 38 16C28 38 -28 38 -36 16C-42 0 -32 -28 0 -28',c('#74b6e3'));path('M-35 14Q0 24 37 14C28 38 -28 38 -35 14',c('#e6f5ff'));ell(-34,14,8,5,c('#5c9fd0'),-.6);face(0,0,1,'#0f2f4a',{cheek:'#ff9db5'})}},
 {g:3,n:'Cloud sheep',move:'float',foot:38,bit:['dot','#ffffff',8],note:'Half sheep, half weather. Goes poof at hello and turns stormy grey when thirsty.',d(){
   for(const k of[-1,1])for(const x of[10,22])line(`M${k*x} 20L${k*x+Math.sin(t*(mood==='happy'?14:3)+x*k)*4} 36`,c('#5a4a5e'),5.5);const r=1+.16*p.pop+.08*p.bloom-.14*p.droop,W1=mix('#f2f7ff','#8d97a8',p.fade);at(0,0,0,()=>{for(let i=0;i<11;i++){const a=i*TAU/11+Math.sin(t+i)*.04;ell(Math.cos(a)*30,Math.sin(a)*20-2,14,13,i%2?W1:mix(W1,'#a9c4ea',.28))}ell(0,-2,32,22,W1)},r);
   for(const k of[-1,1])at(k*19,-4,-k*(.95-.9*p.droop+.4*p.pop)+flick(k),()=>ell(0,8,5,10,c('#7b667f')));ell(0,2,20,20,c('#ffe2cb'));face(0,2,.85,'#3f2d42',{e:9.5,cheek:'#ff9f9a'});for(const[x,y]of[[-9,-17],[0,-20],[9,-17]])ell(x,y,8,7,W1)}},
@@ -437,27 +448,16 @@ const B=[
 {g:4,n:'Bean',move:'bounce',foot:36,bit:['heart','#ff8fb0',1],note:'A wonky bean. Its curly tendril springs straight up when you appear.',d(){
   const s=1-p.pop,k=1-p.droop*.45;line(`M4 -30C4 ${-44*k} ${20*s} ${-62*k-6*p.pop} ${22*s} ${-46*k-22*p.pop}C${22*s} ${-38*k-32*p.pop} ${10*s} ${-42*k-28*p.pop} ${12*s} ${-49*k-26*p.pop}`,c('#6cbf4b'),4.5);
   at(0,0,mood==='happy'?Math.sin(t*9)*.2:-.06,()=>{path('M-38 -8C-38 -38 6 -44 28 -28C50 -10 42 34 14 36C-6 37 -5 19 -15 17C-30 15 -38 8 -38 -8',c('#b58be8'));at(-22,-22,-.6,()=>ell(0,0,9,3.6,c('#d5baf7')));face(5,-3,1,'#2e1457',{cheek:'#ff9ecb'})})}},
-{g:4,n:'Radish',move:'bounce',foot:44,bit:['leaf','#57b84f',1],note:'Wags its root like a tail. Big floppy hair shows every mood.',d(){
-  const w=Math.sin(t*(mood==='happy'?16:3))*(mood==='happy'?13:4);line(`M0 22Q0 36 ${w} 46`,c('#ffe3ee'),5);
-  g.save();const d=new Path2D('M-36 -4C-36 -36 36 -36 36 -4C36 18 12 24 0 38C-12 24 -36 18 -36 -4');g.fillStyle=c('#f4508a');g.fill(d);g.clip(d);ell(0,42,30,20,c('#ffe3ee'));g.restore();[-.75,0,.75].forEach((a,i)=>leaf(0,-24,[32,38,32][i]*grow(),17,a*(.8+.35*p.bloom+2*p.droop)+(i===1?p.droop*.9:0)+(mood==='happy'?Math.sin(t*12+i)*.18:0)+sway(2+i*.3,.1),c(i===1?'#7fd067':'#57b84f')));face(0,-6,1,'#4a0a26',{cheek:'#ffb0cb'})}},
 {g:4,n:'Acorn',move:'hop',foot:38,bit:['leaf','#e39a3b',1],note:'Tosses its hat in the air to greet you and hides under it to nap.',d(){
   path('M-30 -12C-32 22 -10 30 0 39C10 30 32 22 30 -12Z',c('#e2a45c'));face(0,7,.95,'#46230a',{e:12,cheek:'#ee7f4e'});
   const tip=mood==='happy'?Math.sin(t*6)*.16-.12:0;at(0,-10-28*p.pop+(mood==='sleepy'?12:0),tip-p.pop*.35,()=>{line('M0 -24Q2 -34 8 -36',c('#7a4a26'),5);path('M-37 0C-38 -34 38 -34 37 0Q0 9 -37 0',c('#8f5930'));line('M-22 -9q6 -5 12 0t12 0t12 0M-13 -18q6 -5 12 0t12 0',c('#b57a48'),2.4);leaf(6,-32,19,11,.95+p.droop*.9+sway(),c('#8ccf55'))})}},
 {g:4,n:'Leaflet',move:'float',foot:46,bit:['dot','#c9f2a0',3],note:'One drifting leaf. It curls up to sleep and turns autumn orange when thirsty.',d(){
   const K=mix(mood==='happy'?'#7be05a':'#5ec653','#e8772e',p.fade),L=mix('#a4ec83','#ffb163',p.fade);
   at(0,0,sway(1.6,.16)+p.droop*.5,()=>{line('M0 36Q2 46 -5 54',L,5);path('M0 40C-46 26 -44 -18 0 -52C44 -18 46 26 0 40',K);line('M0 36L0 24M0 -44L0 -24M0 -26l-9 -7M0 -26l9 -7M-24 18l8 7M24 18l-8 7',L,3);face(0,2,1,'#123c14',{cheek:'#ff9d7a'})},(1-.3*p.droop*(1-p.fade*.5))*(1+.06*p.pop),1)}},
-{g:4,n:'Snapper',move:'hop',foot:44,bit:['heart','#ff8fb0',2],note:'A friendly flytrap. Chomps when happy and perks up when you tap.',d(){
-  const o=mood==='happy'?3+Math.abs(Math.sin(t*8))*13:mood==='sleepy'?0:mood==='thirsty'?7:4+3*Math.sin(t*2)+5*p.pop;
-  line('M0 18L0 42',c('#4ea348'),7);leaf(0,43,29,13,lang(-1,1.15),c('#6dc158'));leaf(0,43,29,13,lang(1,1.15),c('#6dc158'));
-  at(0,-4,p.droop*.22+sway(1.4,.05),()=>{ell(0,2,37,8+o,c('#e23d6d'));
-   path(`M-42 ${2+o}Q0 ${12+o} 42 ${2+o}C38 ${32+o} -38 ${32+o} -42 ${2+o}`,c('#7ed462'));path(`M-42 ${-o}Q0 ${8-o} 42 ${-o}C40 ${-48-o} -40 ${-48-o} -42 ${-o}`,c('#8fe070'));
-   for(let i=0;i<6;i++){const x=-30+i*12,b=(1-(x*x)/1764)*5;path(`M${x-4} ${-o+b-1}L${x+4} ${-o+b-1}L${x} ${-o+b+9}Z`,'#fffbe6');if(i<5)path(`M${x+2} ${3+o+b}L${x+10} ${3+o+b}L${x+6} ${o+b-6}Z`,'#fffbe6')}
-   face(0,-18-o,.95,'#123c14',{e:14,nomouth:1})})}},
 // ---- the first sketch, redrawn with today's faces ----
 {g:5,n:'Blob',move:'bounce',foot:37,bit:['heart','#ed93b1',3],note:'The very first buddy. A round green friend, and nothing more to it.',d(){ell(0,0,40,37,c('#5dcaa5'));face(0,-3,1,'#04342c',{e:15,cheek:'#f0997b'})}},
 {g:5,n:'Sprout',move:'bounce',foot:37,bit:['heart','#ed93b1',3],note:'Two little leaves on a ball. This one grew up to be Seedling.',d(){line('M0 -34L0 -46','#639922',4);for(const k of[-1,1])at(0,-46,k*(.25*p.perk-.9*p.droop)*-1+sway(3,.1),()=>ell(k*10,-3,11,6,c('#97c459'),-k*.45));ell(0,0,40,37,c('#fac775'));face(0,-3,1,'#412402',{e:15,cheek:'#f0997b'})}},
 {g:5,n:'Cat',move:'bounce',foot:37,bit:['heart','#ed93b1',3],note:'A purple ball with ears. Round 2 has a cat with paws and a tail.',d(){for(const k of[-1,1])at(k*20,-22,k*.5*p.droop,()=>path(`M${k*16} 10L${k*13} -30L${-k*13} -14Z`,c('#afa9ec')));ell(0,0,40,37,c('#afa9ec'));face(0,-3,1,'#26215c',{e:15,cheek:'#f0997b'})}},
-{g:5,n:'Just a face',move:'bounce',foot:32,bit:['heart','#ed93b1',3],note:'No body at all. The screen itself is the buddy.',d(){face(0,-6,2,c('#85b7eb'),{e:13,flat:1})}},
 ];
 function pose(m){const q=POSE[m];return{perk:q[0],bloom:q[1],pop:q[2],droop:q[3],fade:q[4],lx:0}}
 function bitDraw(b){g.globalAlpha=Math.min(1,b.a);const[k,f]=b.k;
@@ -521,7 +521,7 @@ function dryUp(s){if(!s.rain)return;s.rain=false;if(s.dry){s.mood='thirsty';s.wo
 const mk=(cv,b,i)=>{cv.width=W*2;cv.height=H*2;const x=cv.getContext('2d');x.scale(2,2);return{cv,g:x,b,i,t:i*.7,x:90+(i*53)%150,y:H-9-b.foot,vx:(i%2?-1:1)*(40+i%4*5),vy:-42,hv:0,wait:i*.13,sq:0,sv:0,mood:'content',hold:'content',left:0,idle:0,taps:[],bits:[],word:'',aff:'',affLeft:0,next:4+(i*5)%13,rain:false,held:false,dry:false,wet:0,cl:0,drops:[],p:pose('content'),on:true}};
 const $=i=>document.getElementById(i);
 $('bar').innerHTML=MOODS.map(m=>`<button class="m" id="m-${m}" data-m="${m}" aria-pressed="${m==='content'}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')+'<button class="m" id="say">Say an affirmation</button>';
-const G=[['Your favorites','The twenty-nine you picked.'],['Round 4, not picked','Seals, manatees, stingrays and hippos.'],['Round 3, not picked','Half animal, half something else, plus some odd creatures.'],['Round 2, not picked','Weirder plants, classic animals and strange animals.'],['Round 1, not picked','All plants.'],['The first sketch','The very first idea, before the rounds began.']];
+const G=[['Your favorites','The thirty-five you picked.'],['Round 4, not picked','Seals, manatees, stingrays and hippos.'],['Round 3, not picked','Half animal, half something else, plus some odd creatures.'],['Round 2, not picked','Weirder plants, classic animals and strange animals.'],['Round 1, not picked','All plants.'],['The first sketch','The very first idea, before the rounds began.']];
 $('grid').innerHTML=G.map(([h,q],k)=>`<section><h2>${h}</h2><p>${q}</p><div class="cards">`+B.map((b,i)=>b.g!==k?'':`<div class="card"><button class="scr" data-i="${i}" aria-label="${b.n}: tap to say hello, hold to rain"><canvas></canvas></button><div class="row"><h3>${b.n}</h3>${k<2?`<button class="all" data-i="${i}">All moods</button>`:''}</div><p>${b.note}</p></div>`).join('')+'</div></section>').join('');
 const cap=m=>m[0].toUpperCase()+m.slice(1);
 $('head').innerHTML='<span></span>'+MOODS.map(m=>`<span>${cap(m)}</span>`).join('');
@@ -600,8 +600,8 @@ const PK=(()=>{
   const cvs=[$('pkbig').firstElementChild,$('pkreal').firstElementChild],o=cvs[0].getContext('2d'),small=cvs[1].getContext('2d');for(const v of cvs){v.width=W*2;v.height=H*2}
   // Browsers can't measure a screen, so known ones are listed: pixels per inch
   $('pkreal').style.width=44.5/25.4*({'1512x982':127.5,'1728x1117':127,'1470x956':128,'1710x1107':128}[screen.width+'x'+screen.height]??96)+'px';
-  const START=['Pea trio','Seedling','Dandelion','Kelp','Frog','Chick','Puffer','Octopus','Jelly','Teacup crab','Slowpoke','Tubs','Walkies','Manatee','Floatie'];
-  let picks=START;try{const v=JSON.parse(localStorage.getItem('buddy-picker'));if(v&&v.length)picks=v.filter(n=>F.some(b=>b.n===n))}catch{}
+  const START=['Pea trio','Seedling','Dandelion','Kelp','Frog','Chick','Puffer','Octopus','Jelly','Teacup crab','Slowpoke','Tubs','Walkies','Manatee','Floatie','Just a face','Snapper','Radish','Narwhal','Capybara','Lantern'];
+  let picks=START;try{const v=JSON.parse(localStorage.getItem('buddy-picker2'));if(v&&v.length)picks=v.filter(n=>F.some(b=>b.n===n))}catch{}
   const inn=new Set(picks),list=()=>F.map((b,i)=>i).filter(i=>inn.has(F[i].n));
   const who=i=>{const s=mk(document.createElement('canvas'),F[i],i);s.cv.width=s.cv.height=1;s.x=W/2;return s};
   let me=who(list()[0]),you=null,mode='home',page=0,sheet=0,want=0,ox=0,goalX=null,side=0,note='',noteTop=false,noteFor=0,d0=null,clock=0,hop={};
@@ -630,7 +630,7 @@ const PK=(()=>{
   function hi(i){me=who(i);set(me,'happy');me.word=F[i].n+'!';me.left=1.8}
   function tap(x,y){if(!want){poke(me);return}const row=y*2<H?0:1,k=items()[page*6+row*3+Math.max(0,Math.min(2,Math.floor(x*3/W)))];if(k===undefined)return;
     if(k==='edit'){open('edit');return}if(k==='done'){shut();return}if(mode==='jump'){hi(k);shut();return}
-    const n=F[k].n;noteTop=row===1;if(inn.has(n)){if(inn.size===1){say('Someone has to stay!');return}inn.delete(n);say(n+' is asleep')}else{inn.add(n);say(n+' is awake!')}hop[k]=clock;try{localStorage.setItem('buddy-picker',JSON.stringify([...inn]))}catch{}}
+    const n=F[k].n;noteTop=row===1;if(inn.has(n)){if(inn.size===1){say('Someone has to stay!');return}inn.delete(n);say(n+' is asleep')}else{inn.add(n);say(n+' is awake!')}hop[k]=clock;try{localStorage.setItem('buddy-picker2',JSON.stringify([...inn]))}catch{}}
   const next=v=>{const l=list();you=who(l[(l.indexOf(me.i)+v+l.length)%l.length]);side=v};
   function settle(){if(goalX&&sheet){page-=Math.sign(goalX)}else if(goalX&&you)hi(you.i);ox=0;goalX=null;you=null}
   function tickP(d){clock+=d;if(noteFor>0&&(noteFor-=d)<=0)note='';if(sheet<1)step(me,d);if(you)step(you,d);

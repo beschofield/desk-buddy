@@ -12,4 +12,4 @@ That's it. Do one or all of them, and change your mind as often as you like. New
 
 ## Who is who
 
-![All 29 buddies with the names they started with](buddies.png)
+![All 35 buddies with the names they started with](buddies.png)
