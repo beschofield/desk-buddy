@@ -58,7 +58,11 @@ def build():
         return False
     page = (HERE / "page.html").read_text(encoding="utf-8")
     code = base64.b64encode(wasm.read_bytes()).decode()
-    site = base64.b64encode(choosing_page().encode()).decode()
+    try:
+        site = base64.b64encode(choosing_page().encode()).decode()
+    except Exception as problem:  # a half-finished edit shouldn't stop --watch
+        print(f"Couldn't build the page from site/ and index.html: {problem!r}")
+        return False
     (OUT / "simulator.html").write_text(page.replace("/*FIRMWARE*/", code).replace("/*SITE*/", site), encoding="utf-8")
     print(f"Built simulator/out/simulator.html ({wasm.stat().st_size // 1024} KB of firmware)")
     return True
