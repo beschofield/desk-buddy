@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Desk buddy simulator</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d3ebae,#14261a);--ink:light-dark(#17351f,#e6f5d6);--panel:light-dark(#fffdf6,#1f3526);--hot:light-dark(#b3204f,#ff8fb0)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Fredoka,"Trebuchet MS","Segoe UI",sans-serif}
+main{max-width:1080px;margin:auto;padding:28px max(4vw,16px) 48px}
+h1{font-size:30px;line-height:1.1;margin:0}h2{font-size:18px;margin:0 0 8px}p{margin:0}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 20px;margin-bottom:24px}
+button,.file{font:inherit;color:inherit;font-weight:600;min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:22px;background:none;cursor:pointer;display:inline-flex;align-items:center}
+button:active{transform:translateY(1px)}
+:focus-visible,.file:focus-within{outline:3px solid var(--hot);outline-offset:3px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+/* proportions from the board's drawing: 44.5 x 24.55 mm outside, 32.93 x 17.75 mm of screen */
+#stage{display:grid;grid-template-columns:minmax(0,1fr);place-items:center;padding:24px 0}
+#board{width:var(--w);max-width:100%;aspect-ratio:44.5/24.55;background:#0b0c0d;border-radius:12.9%/23.4%;display:grid;place-items:center;box-shadow:0 10px 24px #0004}
+#lcd{width:74%;aspect-ratio:320/172;background:#000;border-radius:3.5%/6.5%;touch-action:none;cursor:pointer;display:block;user-select:none;-webkit-user-select:none}
+#crash{color:var(--hot);font-weight:600;text-align:center;margin-top:14px;min-height:24px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0 30px}
+#panels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+section{background:var(--panel);border-radius:18px;padding:18px}
+select{font:inherit;color:inherit;background:var(--bg);width:100%;min-height:44px;border:2px solid var(--ink);border-radius:12px;padding:0 10px;margin-bottom:12px}
+label{display:block}label+label{margin-top:10px}.check{display:flex;gap:10px;align-items:center;min-height:44px}.check input{width:20px;height:20px;accent-color:var(--hot)}
+#log{font:14px/1.5 ui-monospace,Consolas,monospace;height:190px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+#fps{font-variant-numeric:tabular-nums}
+</style></head><body><main>
+<header><h1>Desk buddy simulator</h1><p id="fps"></p></header>
+<div id="stage"><div id="board"><canvas id="lcd" width="320" height="172" role="img" aria-label="The buddy's touchscreen. Use a mouse, trackpad or finger."></canvas></div></div>
+<p id="crash" role="alert"></p>
+<div class="bar"><button id="shake">Shake it</button><button id="restart">Unplug and replug</button><button id="erase">Erase its memory</button></div>
+<div id="panels">
+<section><h2>Firmware</h2><select id="builds" aria-label="Firmware to run"></select>
+<span class="file"><label for="load">Load a firmware.wasm</label><input id="load" type="file" accept=".wasm" multiple></span></section>
+<section><h2>Screen</h2><p>Shown at the real board's size, 44.5 mm wide.</p>
+<label class="check"><input id="limit" type="checkbox" checked> Keep to the real screen's speed</label></section>
+<section><h2>Messages</h2><pre id="log" tabindex="0" aria-label="Messages from the firmware"></pre></section>
+</div></main>
+<script>
+{
+const $=id=>document.getElementById(id),W=320,H=172,SPI_HZ=80e6; // clock from Waveshare's own example for this board
+const lcd=$('lcd'),ctx=lcd.getContext('2d'),shot=ctx.createImageData(W,H),dots=new Uint32Array(shot.data.buffer);
+const store={get(k){try{return localStorage.getItem(k)}catch{return mem[k]??null}},set(k,v){mem[k]=v;try{localStorage.setItem(k,v)}catch{}},del(k){delete mem[k];try{localStorage.removeItem(k)}catch{}}},mem={};
+const FLASH='buddy-flash:',utf=new TextDecoder();
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const say=(s,kind)=>{const l=$('log'),end=l.scrollHeight-l.scrollTop-l.clientHeight<30;l.append(`${(clock()/1000).toFixed(1).padStart(6)}  ${s}\n`);while(l.childNodes.length>400)l.firstChild.remove();if(end)l.scrollTop=l.scrollHeight};
+
+// Time. The board can't run ahead of the wire to its screen, so sending pixels takes as long as it really would.
+let born=0,ahead=0;
+const real=()=>performance.now()-born,clock=()=>Math.max(real(),ahead);
+const spend=(ms,from=clock())=>{ahead=from+ms};
+
+let chip=null,run=0,drawn=0,dirty=false,finger={down:false,x:0,y:0},moves=[],shaking=0;
+// A mouse click can be over before the firmware next looks. A finger can't, so each touch waits to be seen.
+const feel=n=>{if(moves.length>1&&n.down&&moves.at(-1).down)moves.pop();moves.push(n)};
+const view=(T,p,n)=>new T(chip.memory.buffer,p,n);
+const board={
+  millis:()=>Math.floor(clock()),sleep:ms=>spend(ms>>>0),random:()=>crypto.getRandomValues(new Uint32Array(1))[0],
+  draw(x,y,w,h,p){if(x<0||y<0||w<1||h<1||x+w>W||y+h>H)throw Error(`Drew outside the screen: ${w} by ${h} at ${x}, ${y}`);
+    const px=view(Uint16Array,p,w*h);
+    for(let j=0,i=0;j<h;j++)for(let k=(y+j)*W+x,e=k+w;k<e;k++,i++){const v=px[i],r=v>>11,g=v>>5&63,b=v&31;dots[k]=0xff000000|(b<<3|b>>2)<<16|(g<<2|g>>4)<<8|(r<<3|r>>2)}
+    dirty=true;drawn++;if($('limit').checked)spend(w*h*16/SPI_HZ*1000,Math.max(ahead,real()-12))}, // may catch up by one display refresh, so the pace averages out right
+  backlight(p){lcd.style.filter=`brightness(${Math.max(0,Math.min(100,p))}%)`},
+  touch(p){if(moves.length)finger=moves.shift();const v=view(Int32Array,p,2);v[0]=finger.x;v[1]=finger.y;return finger.down?1:0},
+  motion(p){const v=view(Float32Array,p,3),k=real()<shaking?3:0;v[0]=k*Math.sin(real()/22);v[1]=k*Math.cos(real()/31);v[2]=1},
+  load(k,n,p,size){const v=store.get(FLASH+utf.decode(view(Uint8Array,k,n)));if(v===null)return 0;const b=bytes(v).subarray(0,size);view(Uint8Array,p,b.length).set(b);return b.length},
+  save(k,n,p,size){store.set(FLASH+utf.decode(view(Uint8Array,k,n)),btoa(String.fromCharCode(...view(Uint8Array,p,size))));return 1},
+  log(p,n){say(utf.decode(view(Uint8Array,p,n)))}};
+const wasi=new Proxy({},{get:(_,name)=>()=>{throw Error('Firmware stopped ('+String(name)+')')}});
+
+function crash(e){chip=null;console.error(e);say('CRASH: '+e.message);$('crash').textContent='The firmware crashed: '+e.message+'. Press "Unplug and replug" to start again.'}
+const builds=[];let picked=0;
+async function boot(){const id=++run;chip=null;$('crash').textContent='';dots.fill(0xff000000);dirty=true;moves=[];finger={...finger,down:false};shaking=0;born=performance.now();ahead=0;drawn=0;
+  try{const {instance}=await WebAssembly.instantiate(builds[picked].code,{board,wasi_snapshot_preview1:wasi,env:wasi});if(id!==run)return;
+    chip=instance.exports;born=performance.now();chip._initialize?.();chip.setup()}catch(e){if(id===run)crash(e)}}
+async function add(code,name){const {instance}=await WebAssembly.instantiate(code,{board,wasi_snapshot_preview1:wasi,env:wasi});
+  const e=instance.exports;if(!e.setup||!e.loop||!e.label)throw Error('not a desk buddy firmware');
+  const m=new Uint8Array(e.memory.buffer),p=e.label();return{code,name:name+': '+utf.decode(m.subarray(p,m.indexOf(0,p)))}}
+function list(){$('builds').replaceChildren(...builds.map((b,i)=>new Option(b.name,i,false,i===picked)))}
+
+let tickAt=0,shown=0,since=0;
+function frame(now){requestAnimationFrame(frame);
+  if(now-tickAt>250){const gap=now-tickAt;if(tickAt){born+=gap;}}tickAt=now; // hidden tab: pause rather than jump
+  if(chip)try{for(let n=0;n<4&&ahead<=real();n++){const was=ahead;chip.loop();if(ahead===was)break}}catch(e){crash(e)}
+  if(dirty){ctx.putImageData(shot,0,0);dirty=false;shown++}
+  if(now-since>1000){$('fps').textContent=chip?`${Math.round(shown*1000/(now-since))} frames a second`:'Stopped';shown=0;since=now}}
+
+const place=e=>{const r=lcd.getBoundingClientRect(),x=Math.floor((e.clientX-r.x)*W/r.width),y=Math.floor((e.clientY-r.y)*H/r.height),on=x>=0&&y>=0&&x<W&&y<H;if(on)spot={x,y};feel({...spot,down:on})};
+let id=null,spot={x:0,y:0};const lift=()=>{id=null;feel({...spot,down:false})};
+lcd.onpointerdown=e=>{if(e.button||id!==null)return;id=e.pointerId;place(e);lcd.setPointerCapture(id)};
+lcd.onpointermove=e=>{if(e.pointerId===id)place(e)};
+lcd.onpointerup=lcd.onpointercancel=e=>{if(e.pointerId===id)lift()};
+addEventListener('blur',()=>{if(id!==null)lift()});lcd.oncontextmenu=e=>e.preventDefault();
+
+$('shake').onclick=()=>{shaking=real()+500};
+$('restart').onclick=()=>{say('Unplugged');boot()};
+$('erase').onclick=()=>{let ks=Object.keys(mem);try{ks=ks.concat(Object.keys(localStorage))}catch{}ks.filter(k=>k.startsWith(FLASH)).forEach(k=>store.del(k));say('Memory erased');boot()};
+$('builds').onchange=e=>{picked=+e.target.value;say('Running '+builds[picked].name);boot()};
+$('load').onchange=async e=>{const files=[...e.target.files];e.target.value='';for(const f of files)try{builds.push(await add(await f.arrayBuffer(),f.name));picked=builds.length-1}catch(x){say(`Couldn't load ${f.name}: ${x.message}`)}list();boot()};
+// Life size. Browsers don't know how big a screen's pixels are, so known screens are listed here
+// (width x height as the browser reports them: pixels per inch). Others get the usual 96.
+const SCREENS={'1512x982':127.5,'1728x1117':127,'1470x956':128,'1710x1107':128};
+$('board').style.setProperty('--w',44.5/25.4*(SCREENS[screen.width+'x'+screen.height]??96)+'px');
+
+(async()=>{const packed=bytes('/*FIRMWARE*/').buffer;builds.push(await add(packed,'Built in'));list();await boot();requestAnimationFrame(frame);
+  // while build.py --watch is running, pick up each new build
+  if(['127.0.0.1','localhost'].includes(location.hostname)){let had=null;setInterval(async()=>{try{const r=await fetch('firmware.wasm',{method:'HEAD'}),v=r.headers.get('last-modified')+r.headers.get('content-length');if(had&&v!==had){const b=await(await fetch('firmware.wasm')).arrayBuffer();builds[0]=await add(b,'Built in');picked=0;list();say('New build');boot()}had=v}catch{}},700)}
+})().catch(crash);
+}
+</script></body></html>

@@ -2,7 +2,13 @@
 
 A tiny touchscreen desk toy. An animated character bounces around the screen, reacts when you touch it, and every so often stops to say something kind.
 
-This repository holds the character designs as a browser preview. There is no code for the board yet.
+| Folder or file | What it is |
+| --- | --- |
+| `index.html` | The character designs, as a browser preview |
+| `firmware/` | The code for the board. So far a small starter with two buddies |
+| `simulator/` | Runs that firmware in a browser. See [its instructions](simulator/README.md) |
+
+The firmware can't be put on the board yet: the part that talks to the real chips isn't written.
 
 ## Try it
 
@@ -10,6 +16,7 @@ Open `index.html` in a browser. It is one file with nothing to install. It loads
 
 - **Play** shows every character on its own little screen.
 - **All moods** shows each character's six moods side by side.
+- **Swipe** is one screen you can swipe through, like the real thing.
 
 ## How it behaves
 
@@ -42,5 +49,6 @@ Each one is an entry in the `B` list in `index.html`, drawn with flat shapes on 
 ## Still to do
 
 - Decide how to switch between characters
-- Write the code for the board
+- Move all the characters and the affirmations into the firmware
+- Write the part of the firmware that talks to the real chips
 - Design the case
