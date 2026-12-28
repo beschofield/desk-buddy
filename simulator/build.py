@@ -49,7 +49,7 @@ def build():
     wasm = OUT / "firmware.wasm"
     done = subprocess.run([
         compiler, *map(str, sources()), "-include", str(OUT / "label.h"), "-o", str(wasm),
-        "-std=c++17", "-O2", "-Wall", "-Wextra", "-fno-exceptions", "-fno-rtti",
+        "-std=c++20", "-O2", "-Wall", "-Wextra", "-fno-exceptions", "-fno-rtti",
         "-sSTANDALONE_WASM", "--no-entry", "-sSTACK_SIZE=16384",
         f"-sINITIAL_MEMORY={MEMORY_KB * 1024}", "-sALLOW_MEMORY_GROWTH=0"])
     if done.returncode:

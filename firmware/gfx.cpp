@@ -3,7 +3,7 @@
 
 namespace gfx {
 namespace {
-constexpr int MAX_POINTS = 1600, MAX_PARTS = 160, MAX_WIDTH = 320, MAX_CROSS = 64, SUB = 4;
+constexpr int MAX_POINTS = 1600, MAX_PARTS = 256, MAX_WIDTH = 320, MAX_CROSS = 256, SUB = 4;
 constexpr float TAU = 6.2831853f;
 
 struct Matrix { float a, b, c, d, e, f; };
@@ -22,6 +22,7 @@ Matrix now = {1, 0, 0, 1, 0, 0}, stack[12];
 int depth;
 float opacity = 1;
 Shape shape, outline;
+struct { bool on; Matrix from; float x, y, r, size; } hole;  // the clip circle, and how to get back to its space
 
 // Scan the shape a row at a time, four thin slices per row, exact at the sides.
 void raster(Shape& s, uint32_t rgb) {
@@ -34,6 +35,11 @@ void raster(Shape& s, uint32_t rgb) {
   }
   float top = 1e9f, bottom = -1e9f, west = 1e9f, east = -1e9f;
   for (int i = 0; i < s.points; i++) { top = fminf(top, s.y[i]); bottom = fmaxf(bottom, s.y[i]); west = fminf(west, s.x[i]); east = fmaxf(east, s.x[i]); }
+  static float high[MAX_PARTS], low[MAX_PARTS];  // lets each row skip the parts it doesn't touch
+  for (int p = 0; p < s.parts; p++) {
+    high[p] = 1e9f; low[p] = -1e9f;
+    for (int i = s.start[p]; i < s.start[p + 1]; i++) { high[p] = fminf(high[p], s.y[i]); low[p] = fmaxf(low[p], s.y[i]); }
+  }
   int y0 = top < 0 ? 0 : (int)top, y1 = bottom > height ? height : (int)ceilf(bottom);
   int left = west < 0 ? 0 : (int)west, right = east > width ? width : (int)ceilf(east);
   uint32_t r = rgb >> 16, g = rgb >> 8 & 255, b = rgb & 255;
@@ -45,6 +51,7 @@ void raster(Shape& s, uint32_t rgb) {
       int8_t wind[MAX_CROSS];
       int n = 0;
       for (int p = 0; p < s.parts; p++) {
+        if (high[p] > sy || low[p] < sy) continue;
         int from = s.start[p], to = s.start[p + 1];
         for (int i = from, j = to - 1; i < to; j = i++) {
           bool down = s.y[j] <= sy;
@@ -69,7 +76,13 @@ void raster(Shape& s, uint32_t rgb) {
     }
     uint16_t* row = out + y * width;
     for (int x = left; x < right; x++) {
-      int k = (int)(fminf(1, cover[x]) * opacity * 256);
+      float amount = fminf(1, cover[x]) * opacity;
+      if (hole.on && amount > 0) {
+        float px = x + .5f, py = y + .5f;
+        float dx = hole.from.a * px + hole.from.c * py + hole.from.e - hole.x, dy = hole.from.b * px + hole.from.d * py + hole.from.f - hole.y;
+        amount *= fmaxf(0, fminf(1, (hole.r - sqrtf(dx * dx + dy * dy)) * hole.size + .5f));
+      }
+      int k = (int)(amount * 256);
       if (k <= 0) continue;
       uint32_t old = row[x], or_ = (old >> 11) * 255 / 31, og = (old >> 5 & 63) * 255 / 63, ob = (old & 31) * 255 / 31;
       uint32_t nr = (or_ * (256 - k) + r * k) >> 8, ng = (og * (256 - k) + g * k) >> 8, nb = (ob * (256 - k) + b * k) >> 8;
@@ -79,7 +92,7 @@ void raster(Shape& s, uint32_t rgb) {
 }
 }  // namespace
 
-void target(uint16_t* pixels, int w, int h) { out = pixels; width = w; height = h; now = {1, 0, 0, 1, 0, 0}; depth = 0; opacity = 1; }
+void target(uint16_t* pixels, int w, int h) { out = pixels; width = w; height = h; now = {1, 0, 0, 1, 0, 0}; depth = 0; opacity = 1; hole.on = false; }
 void clear(uint32_t c) {
   uint16_t v = (c >> 19 & 31) << 11 | (c >> 10 & 63) << 5 | (c >> 3 & 31);
   for (int i = 0; i < width * height; i++) out[i] = v;
@@ -110,11 +123,51 @@ void cubic(float ax, float ay, float bx, float by, float x, float y) {
     shape.add(p * x0 + q * ax + r * bx + s * x, p * y0 + q * ay + r * by + s * y);
   }
 }
+void close() { if (shape.parts) { int i = shape.start[shape.parts - 1]; if (i < shape.points) shape.add(shape.x[i], shape.y[i]); } }
+void path(const char* steps, const float* n) {
+  begin();
+  float x = 0, y = 0, cx = 0, cy = 0, sx = 0, sy = 0;
+  for (const char* p = steps; *p; p++) {
+    bool near = *p >= 'a';
+    float ox = near ? x : 0, oy = near ? y : 0;
+    char step = near ? *p - 32 : *p;
+    if (step == 'Z') { close(); x = sx; y = sy; continue; }
+    if (step == 'C') { cubic(ox + n[0], oy + n[1], ox + n[2], oy + n[3], ox + n[4], oy + n[5]); n += 4; }
+    if (step == 'Q') { cx = ox + n[0]; cy = oy + n[1]; n += 2; }
+    if (step == 'T') { cx = 2 * x - cx; cy = 2 * y - cy; }
+    x = ox + n[0]; y = oy + n[1]; n += 2;
+    if (step == 'M') { move(x, y); sx = x; sy = y; }
+    if (step == 'L') line(x, y);
+    if (step == 'Q' || step == 'T') quad(cx, cy, x, y); else { cx = x; cy = y; }
+  }
+}
+void clip(float x, float y, float r) {
+  float det = now.a * now.d - now.b * now.c;
+  if (fabsf(det) < 1e-6f) return;
+  Matrix m = {now.d / det, -now.b / det, -now.c / det, now.a / det, 0, 0};
+  m.e = -(m.a * now.e + m.c * now.f); m.f = -(m.b * now.e + m.d * now.f);
+  hole = {true, m, x, y, r, sqrtf(fabsf(det))};
+}
+void unclip() { hole.on = false; }
 void fill(uint32_t rgb) { raster(shape, rgb); }
-void stroke(uint32_t rgb, float w) {
+void stroke(uint32_t rgb, float w, bool flat) {
   shape.start[shape.parts] = shape.points;
   outline.reset();
   float h = w / 2;
+  if (flat) {  // one ribbon: down one side and back up the other
+    for (int p = 0; p < shape.parts; p++) {
+      int from = shape.start[p], to = shape.start[p + 1] - 1;
+      outline.part();
+      for (int side = 1; side >= -1; side -= 2)
+        for (int i = side > 0 ? from : to; i >= from && i <= to; i += side) {
+          int a = i > from ? i - 1 : i, z = i < to ? i + 1 : i;
+          float dx = shape.x[z] - shape.x[a], dy = shape.y[z] - shape.y[a], len = fmaxf(.001f, sqrtf(dx * dx + dy * dy));
+          outline.add(shape.x[i] - dy / len * h * side, shape.y[i] + dx / len * h * side);
+        }
+    }
+    raster(outline, rgb);
+    return;
+  }
   for (int p = 0; p < shape.parts; p++)
     for (int i = shape.start[p]; i < shape.start[p + 1]; i++) {
       float x = shape.x[i], y = shape.y[i];
@@ -134,6 +187,20 @@ void ellipse(float x, float y, float rx, float ry, uint32_t rgb, float angle) {
   float c = cosf(angle), s = sinf(angle);
   int n = rx > 20 || ry > 20 ? 40 : 24;
   for (int i = 0; i < n; i++) { float px = cosf(i * TAU / n) * rx, py = sinf(i * TAU / n) * ry; shape.add(x + px * c - py * s, y + px * s + py * c); }
+  fill(rgb);
+}
+void arc(float x, float y, float rx, float ry, float from, float to) {
+  int n = 4 + (int)(fabsf(to - from) * 6);
+  shape.part();
+  for (int i = 0; i <= n; i++) { float a = from + (to - from) * i / n; shape.add(x + cosf(a) * rx, y + sinf(a) * ry); }
+}
+void box(float x, float y, float w, float h, float r, uint32_t rgb) {
+  r = fminf(r, fminf(w, h) / 2);
+  begin(); shape.part();
+  for (int c = 0; c < 4; c++) {
+    float ox = c == 0 || c == 3 ? x + w - r : x + r, oy = c < 2 ? y + h - r : y + r;
+    for (int i = 0; i <= 6; i++) { float a = (c + i / 6.f) * TAU / 4; shape.add(ox + cosf(a) * r, oy + sinf(a) * r); }
+  }
   fill(rgb);
 }
 uint32_t mix(uint32_t a, uint32_t b, float k) {

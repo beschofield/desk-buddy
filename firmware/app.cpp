@@ -1,152 +1,156 @@
-// Starter firmware: two buddies, enough to prove the screen, touch, motion and storage.
-// Tap for a hello, press and hold for rain, swipe to switch, shake to make them dizzy.
+// The desk buddy: moods, movement and touch. How each buddy looks is in characters.cpp.
+// Tap for a hello, tap 5 times quickly or shake for dizzy, hold for rain, swipe to switch.
 #include "board.h"
+#include "characters.h"
 #include "gfx.h"
 #include <cmath>
+#include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
 namespace {
-enum Mood { CONTENT, HAPPY, SURPRISED, DIZZY, SLEEPY };
-struct Pose { float perk, bloom, pop, droop; };
-const Pose POSES[] = {{.35f, .35f, 0, 0}, {1, 1, 0, 0}, {1, 1, 1, 0}, {.2f, .3f, 0, .25f}, {0, 0, 0, .55f}};
+constexpr uint32_t THIRSTY_AFTER = 4 * 60 * 60 * 1000;  // since the last rain, or since it was plugged in
+constexpr float SLEEPY_AFTER = 45;                      // seconds without a touch
+constexpr float HAPPY_FOR = 1.8f, DIZZY_FOR = 3, HELLO_FOR = 2.4f, SOAKED_IN = 2.4f;
+constexpr float TIME_WRAP = 3141.5927f;  // a whole number of every sway, so nothing jumps when time starts over
 
 struct Buddy {
+  int which;
   Mood mood; Pose p;
-  float t, x, y, vx, hop, wait, left, idle, squash, bounce, look;
+  float t, x, y, vx, vy, hop, wait, left, idle, squash, bounce;
 };
 struct Drop { float x, y, end; bool on; };
+struct Piece { Bit kind; uint32_t rgb; float x, y, vx, vy, turn, life; };
 
 uint16_t frame[SCREEN_W * SCREEN_H];
-Buddy buddies[2];
+Buddy now, next;  // next is only used while sliding
 Drop drops[24];
-const int COUNT = 2;
-const float FOOT[COUNT] = {32, 30};
-int current, other;
+Piece pieces[28];
 uint32_t last;
 
 // touch
-bool touching, sliding, raining;
-int startX, startY, lastX;
-uint32_t touchedAt;
+bool touching, sliding, ignoring, raining;
+int startX, startY;
+uint32_t touchedAt, taps[5];
 // sliding between buddies
 float offset, goal, cloud;
 int side;  // 1 brings the next buddy in from the right, -1 from the left, 0 none
 bool settling;
-
-Buddy* b;  // the one being drawn
+// water: all the buddies share it
+bool thirsty;
+float wet;  // 0 to 1, how much of a thirst has been rained away
+uint32_t watered;
 
 float chance() { return (board_random() & 0xffff) / 65536.f; }
-float sway(float speed, float amount) { return sinf(b->t * speed) * amount; }
-bool glad() { return b->mood == HAPPY || b->mood == SURPRISED; }
-void at(float x, float y, float r = 0, float sx = 1, float sy = 1) { gfx::save(); gfx::translate(x, y); gfx::rotate(r); gfx::scale(sx, sy); }
+const Character& looks(const Buddy& s) { return characters[s.which]; }
+float ground(const Buddy& s) { return SCREEN_H - 9 - looks(s).foot; }
+Mood resting() { return thirsty ? THIRSTY : CONTENT; }
 
-void curve(float x, float y, float cx, float cy, float x2, float y2, uint32_t ink, float w) {
-  gfx::begin(); gfx::move(x, y); gfx::quad(cx, cy, x2, y2); gfx::stroke(ink, w);
-}
-
-void face(float x, float y, float s, uint32_t ink, float gap, uint32_t cheek, bool eyes, bool mouth) {
-  at(x, y, 0, s, s);
-  if (cheek) {
-    gfx::alpha(glad() ? 1 : .55f);
-    for (int k = -1; k <= 1; k += 2) gfx::ellipse(k * (gap + 10), 9, 5.5f, 3.6f, cheek);
-    gfx::alpha(1);
-  }
-  if (eyes) for (int k = -1; k <= 1; k += 2) {
-    float e = k * gap;
-    if (glad()) curve(e - 6, 2, e, -9, e + 6, 2, ink, 3.8f);
-    else if (b->mood == SLEEPY) curve(e - 6, -1, e, 5, e + 6, -1, ink, 3.4f);
-    else if (b->mood == DIZZY) {
-      at(e, -1, b->t * 5 * k);
-      gfx::begin(); gfx::move(0, 0);
-      for (int i = 1; i < 15; i++) gfx::line(cosf(i * .75f) * i * .56f, sinf(i * .75f) * i * .56f);
-      gfx::stroke(ink, 2.4f); gfx::restore();
-    } else if (fmodf(b->t, 3.6f) < .13f) curve(e - 5, 0, e, 0, e + 5, 0, ink, 3.4f);
-    else { gfx::ellipse(e + b->look, -1, 5.2f, 7.4f, ink); gfx::ellipse(e + b->look + 1.7f, -4, 1.9f, 1.9f, 0xffffff); }
-  }
-  if (mouth) {
-    if (glad()) { gfx::begin(); gfx::move(-8, 8); gfx::quad(0, 23, 8, 8); gfx::fill(ink); }
-    else if (b->mood == DIZZY) { gfx::begin(); gfx::move(-9, 13); gfx::quad(-4.5f, 7, 0, 13); gfx::quad(4.5f, 19, 9, 13); gfx::stroke(ink, 3); }
-    else if (b->mood == SLEEPY) gfx::ellipse(0, 11, 2.6f, 2 + sinf(b->t * 2) * 1.2f, ink);
-    else curve(-5 + b->look, 9, b->look, 14, 5 + b->look, 9, ink, 3.2f);
-  }
-  gfx::restore();
-}
-
-void leaf(float x, float y, float len, float w, float r, uint32_t rgb) {
-  at(x, y, r);
-  gfx::begin(); gfx::move(0, 0); gfx::quad(w, -len / 2, 0, -len); gfx::quad(-w, -len / 2, 0, 0); gfx::fill(rgb);
-  gfx::restore();
-}
-
-void seedling() {
-  float grow = .88f + .42f * b->p.bloom;
-  curve(0, -32, sway(2, 3), -44, 0, -50, 0x5a9e35, 4.5f);
-  gfx::begin(); gfx::move(0, -38); gfx::cubic(12, -24, 36, -10, 36, 10); gfx::cubic(36, 40, -36, 40, -36, 10); gfx::cubic(-36, -10, -12, -24, 0, -38);
-  gfx::fill(0xffcf6b);
-  for (int k = -1; k <= 1; k += 2)
-    leaf(0, -49, 29 * grow, 17 * grow, k * (.95f - .12f * b->p.perk + 1.5f * b->p.droop + (b->mood == HAPPY ? sinf(b->t * 13) * .22f : 0)) + sway(2, .1f), k < 0 ? 0x8fd14f : 0x6fbb3c);
-  face(0, 8, 1, 0x4a2c05, 14, 0xf58b63, true, true);
-}
-
-void frog() {
-  float eyes = -22 + 4 * b->p.droop;
-  for (int k = -1; k <= 1; k += 2) gfx::ellipse(k * 30, 20, 15, 10, 0x4dac45);
-  for (int k = -1; k <= 1; k += 2) gfx::ellipse(k * 20, eyes, 14, 14, 0x67c95b);
-  gfx::ellipse(0, 4, 40, 27, 0x67c95b);
-  gfx::ellipse(0, 17, 23 + 4 * b->p.pop, 12 + 8 * b->p.pop, 0xd6f5a8);
-  for (int k = -1; k <= 1; k += 2) gfx::ellipse(k * 22, 28, 11, 4, 0x8ee07c);
-  face(0, eyes, .95f, 0x0f3a12, 21, 0, true, false);
-  face(0, -8, 1.25f, 0x0f3a12, 16, 0xff9f7f, false, true);
+void drop(const Piece& piece) {
+  for (Piece& q : pieces) if (q.life <= 0) { q = piece; return; }
 }
 
 void setMood(Buddy& s, Mood m, float seconds = 0) {
   s.mood = m; s.left = seconds; s.idle = 0;
-  if (m == SURPRISED) { s.bounce -= 4; s.hop = -150; }
+  if (m == SURPRISED) {
+    const Character& c = looks(s);
+    s.bounce -= 4;
+    if (c.move == HOP) s.hop = -150;
+    for (int i = 0; i < c.bits; i++) {
+      float a = -3.14159f * (c.bits == 1 ? .3f : (i + .5f) / c.bits);
+      drop({c.bit, c.bitColor, s.x + cosf(a) * 28, s.y - 18 + sinf(a) * 24, cosf(a) * (60 + chance() * 50), sinf(a) * 70 - 20, chance() * 2 - 1, 1.6f});
+    }
+  }
+  if (m == HAPPY) for (int i = -1; i <= 1; i++) drop({HEART, 0xff8fb0, s.x + i * 30, s.y - 30, i * 14.f, -55, 0, 1.1f});
 }
 
 void arrive(Buddy& s, int which) {
-  s = {}; s.p = POSES[CONTENT]; s.x = SCREEN_W / 2; s.y = SCREEN_H - 9 - FOOT[which]; s.vx = 42;
+  s = {};
+  s.which = which; s.mood = resting(); s.p = POSES[s.mood];
+  s.x = SCREEN_W / 2; s.y = ground(s); s.vx = 42; s.vy = -42;
+  s.t = which * .7f;
 }
 
-void step(Buddy& s, int which, float d, bool wet) {
-  s.t += d; s.idle += d;
-  if (s.left > 0 && (s.left -= d) <= 0) { if (s.mood == SURPRISED) setMood(s, HAPPY, 1.2f); else setMood(s, CONTENT); }
-  if (s.mood == CONTENT && s.idle > 45) setMood(s, SLEEPY);
-  Pose to = POSES[s.mood];
-  if (s.mood == SURPRISED) to.pop = s.idle < .6f;
-  float k = 1 - expf(-d * (s.mood == SURPRISED ? 22 : 6));
-  s.p.perk += (to.perk - s.p.perk) * k; s.p.bloom += (to.bloom - s.p.bloom) * k;
-  s.p.pop += (to.pop - s.p.pop) * k; s.p.droop += (to.droop - s.p.droop) * k;
-  s.look += ((s.vx > 0 ? 2.5f : -2.5f) - s.look) * k;
-
-  const float speed[] = {1, 1.35f, 0, .35f, 0};
-  float go = wet ? 0 : speed[s.mood], ground = SCREEN_H - 9 - FOOT[which];
-  bool hit = false;
-  if (s.y < ground - 1) s.x += s.vx * d * go * 1.5f;
-  s.hop += 560 * d; s.y += s.hop * d;
-  if (s.y >= ground) {
-    hit = s.hop > 90; s.y = ground; s.hop = 0; s.wait -= d;
-    if (s.wait < 0 && go > .1f) { s.hop = s.mood == HAPPY ? -175 : s.mood == CONTENT ? -125 : -50; s.wait = s.mood == HAPPY ? .08f : .45f + chance() * .5f; }
+void movePieces(float d) {
+  for (Piece& q : pieces) {
+    if (q.life <= 0) continue;
+    q.life -= d * (q.kind == SEED ? .6f : .8f);
+    if (q.kind == HEART) q.vy *= .98f;
+    else if (q.kind == SEED) { q.vy *= .985f; q.vx *= .99f; }
+    else if (q.kind == DOT) q.vy += 200 * d;
+    else { q.vy += 90 * d; q.vx = sinf(q.life * 7) * 45; q.turn = sinf(q.life * 7) * .9f; }
+    q.x += q.vx * d; q.y += q.vy * d;
   }
-  if (s.x < 54) { s.x = 54; s.vx = fabsf(s.vx); }
-  if (s.x > SCREEN_W - 54) { s.x = SCREEN_W - 54; s.vx = -fabsf(s.vx); }
+}
+
+Pose blend(const Pose& a, const Pose& b, float k) {
+  return {a.perk + (b.perk - a.perk) * k, a.bloom + (b.bloom - a.bloom) * k, a.pop + (b.pop - a.pop) * k,
+          a.droop + (b.droop - a.droop) * k, a.fade + (b.fade - a.fade) * k, a.look + (b.look - a.look) * k};
+}
+
+void step(Buddy& s, float d, bool rained) {
+  const Character& c = looks(s);
+  s.t += d; if (s.t > TIME_WRAP) s.t -= TIME_WRAP;
+  s.idle = rained ? 0 : s.idle + d;
+  if (s.left > 0 && (s.left -= d) <= 0) { if (s.mood == SURPRISED) setMood(s, HAPPY, 1.2f); else setMood(s, resting()); }
+  if (!rained && thirsty && (s.mood == CONTENT || s.mood == SLEEPY)) setMood(s, THIRSTY);
+  if (s.mood == CONTENT && s.idle > SLEEPY_AFTER) setMood(s, SLEEPY);
+
+  Pose to = POSES[s.mood];
+  if (s.mood == THIRSTY || (rained && thirsty)) to = blend(to, POSES[HAPPY], wet);
+  if (s.mood == SURPRISED) to.pop = s.idle < .6f;
+  to.look = s.vx > 0 ? 2.5f : -2.5f;
+  s.p = blend(s.p, to, 1 - expf(-d * (s.mood == SURPRISED ? 22 : 6)));
+
+  const float speed[MOODS] = {1, 1.35f, 0, .35f, 0, .2f};
+  float go = rained ? 0 : speed[s.mood], floor = ground(s), wall = c.wide ? 72 : 54;
+  bool hit = false;
+  if (c.move == HOP) {
+    if (s.y < floor - 1) s.x += s.vx * d * go * 1.5f;
+    s.hop += 560 * d; s.y += s.hop * d;
+    if (s.y >= floor) {
+      hit = s.hop > 90; s.y = floor; s.hop = 0; s.wait -= d;
+      if (s.wait < 0 && go > .1f) { s.hop = s.mood == HAPPY ? -175 : s.mood == CONTENT ? -125 : -50; s.wait = s.mood == HAPPY ? .08f : .45f + chance() * .5f; }
+    }
+  } else {
+    s.x += s.vx * d * go;
+    if (s.mood == THIRSTY || s.mood == SLEEPY) s.y += (floor - s.y) * (1 - expf(-d * 3));
+    else if (go < .1f) {}  // stays where it is for a hello, or under the rain
+    else if (c.move == FLOAT) { s.y += (94 + sinf(s.t * 1.1f + s.which) * 16 - s.y) * (1 - expf(-d * 3)); s.x += sinf(s.t * 1.6f) * 14 * d; }
+    else {
+      s.y += s.vy * d * go;
+      if (s.y < 66) { s.y = 66; s.vy = fabsf(s.vy); hit = true; }
+      if (s.y > floor) { s.y = floor; s.vy = -fabsf(s.vy); hit = true; }
+    }
+  }
+  if (s.x < wall) { hit |= s.vx < 0; s.x = wall; s.vx = fabsf(s.vx); }
+  if (s.x > SCREEN_W - wall) { hit |= s.vx > 0; s.x = SCREEN_W - wall; s.vx = -fabsf(s.vx); }
   if (hit) s.bounce += 2.4f;
   s.bounce += (-190 * s.squash - 9 * s.bounce) * d; s.squash += s.bounce * d;
 }
 
-void draw(Buddy& s, int which, float shift) {
-  b = &s;
+void draw(const Buddy& s, float shift) {
+  const Character& c = looks(s);
   gfx::save(); gfx::translate(shift, 0);
-  gfx::begin(); gfx::move(s.x - 26, SCREEN_H - 7); gfx::line(s.x + 26, SCREEN_H - 7); gfx::stroke(0x2b2f2b, 4);
+  if (c.move == HOP) { gfx::begin(); gfx::move(s.x - 26, SCREEN_H - 7); gfx::line(s.x + 26, SCREEN_H - 7); gfx::stroke(0x2b2f2b, 4); }
   float q = fmaxf(-.22f, fminf(.22f, s.squash));
   if (s.mood == SLEEPY) q += .05f + sinf(s.t * 2) * .035f;
-  at(s.x, s.y + FOOT[which], s.mood == DIZZY ? sinf(s.t * 5) * .2f : 0, 1 + q, 1 - q);
-  gfx::translate(0, -FOOT[which]);
-  which ? frog() : seedling();
-  gfx::restore(); gfx::restore();
+  if (s.mood == THIRSTY) q += .07f;
+  gfx::translate(s.x, s.y + c.foot);
+  if (s.mood == DIZZY) gfx::rotate(sinf(s.t * 5) * .2f);
+  gfx::scale(1 + q, 1 - q);
+  gfx::translate(0, -c.foot);
+  drawCharacter(s.which, s.mood, s.p, s.t);
+  gfx::restore();
 }
 
-void drawRain(Buddy& s, float d) {
+void drawPieces(float shift) {
+  gfx::save(); gfx::translate(shift, 0);
+  for (const Piece& q : pieces) if (q.life > 0) drawBit(q.kind, q.rgb, q.x, q.y, q.turn, q.life);
+  gfx::restore();
+}
+
+void drawRain(const Buddy& s, float d) {
   cloud += ((raining ? 1 : 0) - cloud) * (1 - expf(-d * 8));
   for (Drop& r : drops) {
     if (!r.on) { if (raining && chance() < d * 1.8f) r = {s.x + chance() * 60 - 30, 34, s.y - 22 + chance() * 30, true}; else continue; }
@@ -156,80 +160,106 @@ void drawRain(Buddy& s, float d) {
   }
   if (cloud < .02f) return;
   float x = s.x, y = 20 - 26 * (1 - cloud) + sinf(s.t * 2) * 1.5f;
-  const float puffs[][3] = {{-24, 5, 13}, {24, 5, 13}, {-9, -3, 17}, {12, -1, 15}, {0, 9, 26}};
-  for (auto& p : puffs) gfx::ellipse(x + p[0], y + p[1], p[2], p[2] == 26 ? 9 : p[2] * .92f, 0xdcebfb);
+  const float puffs[][3] = {{-24, 5, 13}, {24, 5, 13}, {-9, -3, 17}, {12, -1, 15}};
+  for (auto& p : puffs) gfx::ellipse(x + p[0], y + p[1], p[2], p[2] * .92f, 0xdcebfb);
+  gfx::box(x - 36, y + 2, 72, 16, 8, 0xdcebfb);
   gfx::ellipse(x - 7, y + 4, 2.2f, 2.8f, 0x3a5878); gfx::ellipse(x + 7, y + 4, 2.2f, 2.8f, 0x3a5878);
-  curve(x - 3.5f, y + 9, x, y + 12.5f, x + 3.5f, y + 9, 0x3a5878, 2);
+  gfx::begin(); gfx::move(x - 3.5f, y + 9); gfx::quad(x, y + 12.5f, x + 3.5f, y + 9); gfx::stroke(0x3a5878, 2);
 }
 
-void aim(int way) { side = way; other = (current + way + COUNT) % COUNT; arrive(buddies[other], other); }
+void water(uint32_t ms, float d) {
+  if (ms - watered > THIRSTY_AFTER && !thirsty) { thirsty = true; wet = 0; board_log("Thirsty"); }
+  if (!raining) { wet = fmaxf(0, wet - d * .5f); return; }
+  if (!thirsty) { watered = ms; return; }
+  wet += d / SOAKED_IN;
+  now.mood = wet > .5f ? HAPPY : THIRSTY;
+  if (wet >= 1) { thirsty = false; wet = 0; watered = ms; now.mood = HAPPY; board_log("Watered"); }
+}
+
+void aim(int way) { side = way; arrive(next, (now.which + way + CHARACTERS) % CHARACTERS); }
+void stay() { offset = 0; side = 0; settling = false; }
 
 void land() {
-  current = other; offset = 0; side = 0; settling = false;
-  setMood(buddies[current], HAPPY, 1.8f);
-  uint8_t v = current;
-  board_save("buddy", &v, 1);
-  board_log(current ? "Now showing: Frog" : "Now showing: Seedling");
+  now = next;
+  stay();
+  for (Piece& q : pieces) q.life = 0;
+  setMood(now, HAPPY, HAPPY_FOR);
+  const char* name = looks(now).name;
+  board_save("buddy", name, strlen(name));
+  char text[48];
+  snprintf(text, sizeof text, "Now showing: %s", name);
+  board_log(text);
 }
 
-void readTouch(uint32_t now) {
+void tapped(uint32_t ms) {
+  for (int i = 0; i < 4; i++) taps[i] = taps[i + 1];
+  taps[4] = ms;
+  if (now.mood == DIZZY) return;
+  if (taps[0] && ms - taps[0] < 2200) { memset(taps, 0, sizeof taps); setMood(now, DIZZY, DIZZY_FOR); board_log("Dizzy"); }
+  else { setMood(now, SURPRISED, HELLO_FOR); board_log("Hello"); }
+}
+
+void readTouch(uint32_t ms) {
   Touch f = board_touch();
-  Buddy& s = buddies[current];
   if (f.down && !touching) {
-    if (settling) { if (goal != 0) land(); offset = 0; side = 0; settling = false; }
-    touching = true; sliding = false; startX = lastX = f.x; startY = f.y; touchedAt = now;
+    if (settling) { if (goal != 0) land(); else stay(); }
+    touching = true; sliding = ignoring = false; startX = f.x; startY = f.y; touchedAt = ms;
   } else if (f.down) {
-    lastX = f.x;
     int dx = f.x - startX, dy = f.y - startY;
-    if (!sliding && !raining) {
-      if (abs(dx) > 10 && abs(dx) > abs(dy)) sliding = true;
-      else if (now - touchedAt > 380) { raining = true; setMood(s, HAPPY); board_log("Rain on"); }
+    if (!sliding && !raining && !ignoring) {
+      if (abs(dy) > 10 && abs(dy) > abs(dx)) ignoring = true;  // up and down does nothing
+      else if (abs(dx) > 10) sliding = true;
+      else if (ms - touchedAt > 380) { raining = true; now.left = 0; if (!thirsty) now.mood = HAPPY; board_log("Rain on"); }
     }
     if (sliding && dx) { int way = dx < 0 ? 1 : -1; if (way != side) aim(way); offset = dx; }
   } else if (touching) {
     touching = false;
-    if (raining) { raining = false; setMood(buddies[current], HAPPY, 1.8f); board_log("Rain off"); }
+    if (raining) { raining = false; if (thirsty) setMood(now, THIRSTY); else setMood(now, HAPPY, HAPPY_FOR); board_log("Rain off"); }
     else if (sliding) {
-      float far = fabsf(offset), speed = far / (now - touchedAt + 1);
+      float far = fabsf(offset), speed = far / (ms - touchedAt + 1);
       goal = side && (far > SCREEN_W / 4 || (far > 16 && speed > .35f)) ? -side * SCREEN_W : 0;
       settling = true;
-    } else if (s.mood != DIZZY) { setMood(s, SURPRISED, 2.4f); board_log("Hello"); }
+    } else if (!ignoring) tapped(ms);
   }
 }
 
 void readMotion() {
   Motion m = board_motion();
   float g = sqrtf(m.x * m.x + m.y * m.y + m.z * m.z);
-  Buddy& s = buddies[current];
-  if (g > 2 && s.mood != DIZZY && !raining) { setMood(s, DIZZY, 3); board_log("Shaken"); }
+  if (g > 2 && now.mood != DIZZY && !raining) { setMood(now, DIZZY, DIZZY_FOR); board_log("Shaken"); }
 }
 }  // namespace
 
 void app_setup() {
-  uint8_t saved = 0;
-  if (board_load("buddy", &saved, 1) == 1 && saved < COUNT) { current = saved; board_log("Remembered the last buddy"); }
-  arrive(buddies[current], current);
+  char saved[24] = {};
+  int which = 0;
+  if (board_load("buddy", saved, sizeof saved - 1) > 0)
+    for (int i = 0; i < CHARACTERS; i++) if (!strcmp(saved, characters[i].name)) { which = i; board_log("Remembered the last buddy"); }
+  arrive(now, which);
   board_backlight(100);
-  last = board_millis();
+  last = watered = board_millis();
 }
 
 void app_loop() {
-  uint32_t now = board_millis();
-  float d = fminf(.04f, (now - last) / 1000.f);
-  last = now;
-  readTouch(now);
+  uint32_t ms = board_millis();
+  float d = fminf(.04f, (ms - last) / 1000.f);
+  last = ms;
+  readTouch(ms);
   readMotion();
+  water(ms, d);
   if (settling) {
     offset += (goal - offset) * (1 - expf(-d * 14));
-    if (fabsf(goal - offset) < 1.5f) { if (goal != 0) land(); else { offset = 0; side = 0; settling = false; } }
+    if (fabsf(goal - offset) < 1.5f) { if (goal != 0) land(); else stay(); }
   }
-  step(buddies[current], current, d, raining);
-  if (side) step(buddies[other], other, d, false);
+  step(now, d, raining);
+  if (side) step(next, d, false);
+  movePieces(d);
 
   gfx::target(frame, SCREEN_W, SCREEN_H);
   gfx::clear(0);
-  draw(buddies[current], current, offset);
-  if (side) draw(buddies[other], other, offset + side * SCREEN_W);
-  drawRain(buddies[current], d);
+  draw(now, offset);
+  drawPieces(offset);
+  if (side) draw(next, offset + side * SCREEN_W);
+  drawRain(now, d);
   board_draw(0, 0, SCREEN_W, SCREEN_H, frame);
 }

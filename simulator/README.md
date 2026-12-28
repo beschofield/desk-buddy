@@ -8,6 +8,7 @@ Double-click `simulator.html` in Chrome or Edge. Everything is inside that one f
 
 - **Click** to tap, **hold** to press, **drag** to swipe. A touchscreen works too.
 - **Shake it** jolts the motion sensor.
+- **Skip 4 hours** moves the clock ahead, to see a buddy get thirsty.
 - **Unplug and replug** restarts the firmware and keeps what it saved.
 - **Erase its memory** clears what it saved.
 - **Load a firmware.wasm** adds another build to the list, so you can switch between versions.

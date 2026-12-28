@@ -5,7 +5,7 @@ A tiny touchscreen desk toy. An animated character bounces around the screen, re
 | Folder or file | What it is |
 | --- | --- |
 | `index.html` | The character designs, as a browser preview |
-| `firmware/` | The code for the board. So far a small starter with two buddies |
+| `firmware/` | The code for the board. All 29 buddies, without words so far |
 | `simulator/` | Runs that firmware in a browser. See [its instructions](simulator/README.md) |
 
 The firmware can't be put on the board yet: the part that talks to the real chips isn't written.
@@ -49,6 +49,6 @@ Each one is an entry in the `B` list in `index.html`, drawn with flat shapes on 
 ## Still to do
 
 - Decide how to switch between characters
-- Move all the characters and the affirmations into the firmware
+- Add the hellos and affirmations to the firmware
 - Write the part of the firmware that talks to the real chips
 - Design the case

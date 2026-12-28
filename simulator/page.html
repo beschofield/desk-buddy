@@ -29,7 +29,7 @@ label{display:block}label+label{margin-top:10px}.check{display:flex;gap:10px;ali
 <header><h1>Desk buddy simulator</h1><p id="fps"></p></header>
 <div id="stage"><div id="board"><canvas id="lcd" width="320" height="172" role="img" aria-label="The buddy's touchscreen. Use a mouse, trackpad or finger."></canvas></div></div>
 <p id="crash" role="alert"></p>
-<div class="bar"><button id="shake">Shake it</button><button id="restart">Unplug and replug</button><button id="erase">Erase its memory</button></div>
+<div class="bar"><button id="shake">Shake it</button><button id="skip">Skip 4 hours</button><button id="restart">Unplug and replug</button><button id="erase">Erase its memory</button></div>
 <div id="panels">
 <section><h2>Firmware</h2><select id="builds" aria-label="Firmware to run"></select>
 <span class="file"><label for="load">Load a firmware.wasm</label><input id="load" type="file" accept=".wasm" multiple></span></section>
@@ -93,6 +93,7 @@ lcd.onpointermove=e=>{if(e.pointerId===id)place(e)};
 lcd.onpointerup=lcd.onpointercancel=e=>{if(e.pointerId===id)lift()};
 addEventListener('blur',()=>{if(id!==null)lift()});lcd.oncontextmenu=e=>e.preventDefault();
 
+$('skip').onclick=()=>{born-=4*3600e3+1000;say('Skipped 4 hours')};
 $('shake').onclick=()=>{shaking=real()+500};
 $('restart').onclick=()=>{say('Unplugged');boot()};
 $('erase').onclick=()=>{let ks=Object.keys(mem);try{ks=ks.concat(Object.keys(localStorage))}catch{}ks.filter(k=>k.startsWith(FLASH)).forEach(k=>store.del(k));say('Memory erased');boot()};
