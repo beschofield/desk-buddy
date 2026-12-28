@@ -9,6 +9,7 @@ A tiny touchscreen desk toy. An animated character bounces around the screen, re
 | `firmware/lineup.h` | Who is awake to begin with. You can also choose on the device: swipe down, then tap Edit |
 | `board/` | Runs that firmware on the real board. Not tried on one yet. See [its instructions](board/README.md) |
 | `names/` | What the buddies are called. [Rename them here](names/README.md), no code needed |
+| `rounds/` | Every design from earlier rounds that wasn't picked. [See them all](rounds/README.md) |
 | `simulator/` | Runs that firmware in a browser. See [its instructions](simulator/README.md) |
 
 ## Try it
@@ -18,7 +19,7 @@ Open `index.html` in a browser. It is one file with nothing to install. It loads
 - **Play** shows every character on its own little screen.
 - **All moods** shows each character's six moods side by side. Press Cut or Keep to try out a smaller lineup. Your choices stay in your browser.
 - **Swipe** is one screen you can swipe through, like the real thing.
-- **Picker** is an early mockup of choosing buddies on the device. The real one, with bigger tiles, is in the simulator.
+- **Picker** shows how to choose buddies on the device. It has the same layout as the real one in `firmware/picker.cpp`.
 
 ## How it behaves
 
@@ -41,6 +42,8 @@ The affirmations and hellos in the file are samples. Edits made on the page are 
 - **Mashups and oddballs:** Teacup crab, Puddle, Pom-pom, Tubs, Walkies, Floatie
 
 `index.html` also has eight that weren't picked: Scoop, Approval, Sea cow, Blimp, Flapjack, Magic carpet, Hippo and Hippotted. They aren't in the firmware.
+
+Every character that was passed over, from the first sketch on, is saved in [earlier rounds](rounds/README.md).
 
 Each one is an entry in the `B` list in `index.html`, drawn with flat shapes on a 320 × 172 canvas.
 

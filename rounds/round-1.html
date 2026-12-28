@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Plant buddy lineup</title>
+<meta name="claude:search" content="Twelve animated cartoon plant characters for a tiny rectangular touchscreen desk toy. Tap one for a friendly hello, press and hold to rain on it, and type your own affirmations for it to say. Pick a mood to change all twelve or compare moods for one. Leaf-green page with small black device screens. A virtual pet character sheet.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d3ebae,#14261a);--ink:light-dark(#17351f,#e6f5d6);--shell:light-dark(#fffdf6,#33513b);--edge:light-dark(#a9cb7c,#0b170f);--hot:#d92f6c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Fredoka,"Trebuchet MS",sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:auto;padding:clamp(20px,3vw,40px) max(4vw,16px) 56px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;font-weight:600;margin:0 0 8px}
+h2{font-size:28px;line-height:1.1;font-weight:600;margin:0 0 6px}
+h3{font-size:20px;font-weight:600;margin:0}
+p{margin:0;max-width:62ch}
+#bar{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;flex-wrap:wrap;gap:8px;padding:14px 0}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.m,.all{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--ink);background:none;font-weight:500}
+.m[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#words{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px 22px;margin:18px 0 8px}
+label{display:block;font-weight:500;margin-bottom:6px}
+textarea{display:block;width:100%;font:inherit;color:inherit;background:var(--shell);border:2px solid var(--ink);border-radius:16px;padding:10px 14px;resize:vertical}
+#hint{font-size:14px}
+#say{background:var(--hot);border-color:var(--hot);color:#fff}
+#grid .scr{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:26px 22px}
+.scr{display:block;width:100%;padding:12px;border:0;border-radius:24px;background:var(--shell);box-shadow:0 6px 0 var(--edge)}
+canvas{display:block;width:100%;aspect-ratio:320/172;border-radius:13px;background:#000}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:14px 4px 2px}
+.all{border-width:0;padding:0 4px;text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.card p{margin:0 4px}
+#sheet{margin-top:52px;scroll-margin-top:16px}
+#strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(46%,250px),1fr));gap:18px;margin-top:18px}
+figure{margin:0}figcaption{text-align:center;font-weight:500;margin-top:10px}
+#strip .scr{padding:8px;border-radius:18px}
+@media(max-width:600px){#bar{position:static}}
+</style></head><body><main>
+<h1>Plant buddy lineup</h1>
+<p>Tap a buddy to say hello. Press and hold to make it rain. Every so often they stop bouncing to tell you something kind.</p>
+<div id="words"><div><label for="aff">Affirmations, one per line</label><textarea id="aff" rows="4" aria-describedby="hint"></textarea></div>
+<div><label for="hey">Hellos when you tap, one per line</label><textarea id="hey" rows="4" aria-describedby="hint"></textarea></div></div>
+<p id="hint">These are samples, so write over them. Short lines read best on the tiny screen, up to about 60 characters. Your words are saved in this browser only.</p>
+<div id="bar" role="group" aria-label="Mood for every buddy"></div>
+<div id="grid"></div>
+<section id="sheet"><h2 id="who"></h2><p id="whonote"></p><div id="strip"></div></section>
+</main>
+<script>
+{
+const TAU=Math.PI*2,W=320,H=172;
+const MOODS=['content','happy','surprised','dizzy','sleepy','thirsty'];
+// target pose per mood: perk, bloom, pop, droop, fade
+const POSE={content:[.35,.35,0,0,0],happy:[1,1,0,0,0],surprised:[1,1,1,0,0],dizzy:[.2,.3,0,.25,0],sleepy:[0,0,0,.55,.18],thirsty:[0,0,0,1,1]};
+const WORD={happy:['hehe','yay!','hi hi!'],dizzy:['whoa'],thirsty:['water?']};
+let g,p,t,mood,seed;
+const SAMPLE={aff:"You're doing better than you think.\nOne small thing at a time.\nI'm glad you're here.\nYou've handled hard days before.",hey:"Oh, hey! Nice to see you!\nThere you are!\nHi, you!"};
+const lines={};
+const read=id=>lines[id]=document.getElementById(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
+const pick=a=>a.length?a[Math.floor(Math.random()*a.length)]:'';
+for(const id of['aff','hey']){const e=document.getElementById(id);let v=null;try{v=localStorage.getItem('buddy-'+id)}catch{}e.value=v??SAMPLE[id];read(id);e.oninput=()=>{read(id);try{localStorage.setItem('buddy-'+id,e.value)}catch{}}}
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,k)=>{const x=rgb(a),y=rgb(b);return'#'+x.map((v,i)=>Math.round(v+(y[i]-v)*Math.max(0,Math.min(1,k))).toString(16).padStart(2,'0')).join('')};
+const c=(h,to='#8d7f5c')=>mix(h,to,p.fade*.62);
+const ell=(x,y,a,b,f,r=0)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,Math.max(.1,a),Math.max(.1,b),r,0,TAU);g.fill()};
+const path=(d,f)=>{g.fillStyle=f;g.fill(new Path2D(d))};
+const line=(d,s,w)=>{g.strokeStyle=s;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.stroke(new Path2D(d))};
+const at=(x,y,r,fn,sx=1,sy=sx)=>{g.save();g.translate(x,y);g.rotate(r);g.scale(sx,sy);fn();g.restore()};
+const leaf=(x,y,l,w,r,f)=>at(x,y,r,()=>path(`M0 0Q${w} ${-l*.5} 0 ${-l}Q${-w} ${-l*.5} 0 0`,f));
+const grow=()=>.88+.42*p.bloom;
+const sway=(s=2,a=.1)=>Math.sin(t*s+seed)*a;
+const lang=(side,b=.75)=>side*(b-.12*p.perk+1.5*p.droop+(mood==='happy'?Math.sin(t*13)*.22:0))+sway();
+function face(x,y,s,ink,o={}){at(x,y,0,()=>{
+  const e=o.e||14;
+  if(o.cheek)for(const k of[-1,1]){g.globalAlpha=mood==='happy'||mood==='surprised'?1:.55*(1-p.fade);ell(k*(e+10),9,5.5,3.6,o.cheek)}
+  g.globalAlpha=1;
+  for(const k of[-1,1]){
+    if(mood==='happy'||mood==='surprised')line(`M${k*e-6} 2Q${k*e} -9 ${k*e+6} 2`,ink,3.8);
+    else if(mood==='sleepy')line(`M${k*e-6} -1Q${k*e} 5 ${k*e+6} -1`,ink,3.4);
+    else if(mood==='dizzy')at(k*e,-1,t*5*k,()=>{let d='M0 0';for(let i=1;i<15;i++)d+=`L${Math.cos(i*.75)*i*.56} ${Math.sin(i*.75)*i*.56}`;line(d,ink,2.4)});
+    else if(mood==='thirsty'){ell(k*e,1,4.6,5,ink);line(`M${k*(e-6)} -10L${k*(e+6)} -5`,ink,3)}
+    else if((t+seed*1.7)%3.6<.13)line(`M${k*e-5} 0L${k*e+5} 0`,ink,3.4);
+    else{ell(k*e+p.lx,-1,5.2,7.4,ink);ell(k*e+p.lx+1.7,-4,1.9,1.9,'#ffffff')}
+  }
+  if(o.nomouth)return;
+  if(mood==='happy'||mood==='surprised')path('M-8 8Q0 23 8 8Z',ink);
+  else if(mood==='dizzy')line('M-9 13Q-4.500 7 0 13T9 13',ink,3);
+  else if(mood==='sleepy')ell(0,11,2.6,2+Math.sin(t*2)*1.2,ink);
+  else if(mood==='thirsty')line('M-5 14Q0 8 5 14',ink,3);
+  else line(`M${-5+p.lx} 9Q${p.lx} 14 ${5+p.lx} 9`,ink,3.2);
+},s)}
+// each buddy: name, move, foot (centre to ground), what falls off, note, draw
+const B=[
+{n:'Seedling',move:'hop',foot:32,bit:['leaf','#8fd14f',1],note:'Your sprout with a seed-shaped body. Your hello makes it hop and drop a leaf.',d(){
+  line(`M0 -32Q${sway(2,3)} -44 0 -50`,c('#5a9e35'),4.5);
+  path('M0 -38C12 -24 36 -10 36 10C36 40 -36 40 -36 10C-36 -10 -12 -24 0 -38',c('#ffcf6b'));leaf(0,-49,29*grow(),17*grow(),lang(-1,.95),c('#8fd14f'));leaf(0,-49,29*grow(),17*grow(),lang(1,.95),c('#6fbb3c'));face(0,8,1,'#4a2c05',{cheek:'#f58b63'})}},
+{n:'Cactus',move:'hop',foot:40,bit:['petal','#ff7fa8',5],note:'Throws its arms up to greet you, and its flower showers petals.',d(){
+  const G=c('#4fb477'),u=8+20*p.perk-34*p.droop+(mood==='happy'?Math.sin(t*12)*5:0);
+  line(`M-24 6L-40 6Q-43 6 -43 ${6-u*.4}L-43 ${2-u}`,G,14);line(`M24 -2L40 -2Q43 -2 43 ${-2-u*.4}L43 ${-6-u}`,G,14);
+  g.fillStyle=G;g.beginPath();g.roundRect(-28,-44,56,84,28);g.fill();
+  line('M-14 -32L-14 -26M14 -32L14 -26M0 -36L0 -29M-15 30L-15 34M15 30L15 34M0 31L0 36',c('#a8e6bd'),3);
+  const b=.35+.75*p.bloom-.25*p.droop;at(0,-46,sway(1.4,.2),()=>{for(let i=0;i<6;i++)at(0,0,i*TAU/6,()=>ell(0,-9,5.5,9,c('#ff7fa8')));ell(0,0,5,5,c('#ffd95a'))},b);
+  face(0,-2,1,'#0d3320',{e:12})}},
+{n:'Mushroom',move:'hop',foot:38,bit:['dot','#fff1dc',4],note:'Tips its whole cap to say hello, then slides it over its eyes at bedtime.',d(){
+  g.fillStyle=c('#ffeed6');g.beginPath();g.roundRect(-23,-10,46,48,18);g.fill();face(0,14,.86,'#54281a',{e:12,cheek:'#f79a86'});
+  at(0,-3-30*p.pop+(mood==='sleepy'?15:8*p.droop)-(mood==='happy'?Math.abs(Math.sin(t*7))*8:0),p.pop*.28+(p.droop*.13)+sway(1.5,.04),()=>{
+   path('M-48 0C-50 -54 50 -54 48 0Q0 13 -48 0',c('#ef5b4c'));for(const[x,y,r]of[[-25,-16,7],[3,-27,9],[28,-13,6],[-5,-6,4.500]])ell(x,y,r*(1+.25*p.bloom),r*.85*(1+.25*p.bloom),c('#fff1dc'))})}},
+{n:'Daisy',move:'float',foot:52,bit:['petal','#ffffff',2],note:'Petals spin when happy, fold in for sleep and flutter off when you say hi.',d(){
+  at(0,-6,0,()=>{line(`M0 22Q${sway(2,6)} 40 0 54`,c('#5fae45'),5);leaf(0,42,20,11,lang(-1,1.1),c('#7cc755'));leaf(0,42,20,11,lang(1,1.1),c('#7cc755'));
+  const fold=mood==='sleepy'?.45:0,n=11;at(0,0,mood==='happy'?t*2.4:sway(1,.08),()=>{for(let i=0;i<n;i++){const a=i*TAU/n;at(0,0,a,()=>ell(0,-29-3*p.bloom-7*p.pop+13*fold+5*p.droop,7.5-2*p.droop,15+3*p.bloom-7*fold,c(i%2?'#ffffff':'#e6ecff')))}});
+  ell(0,0,25,25,c('#ffcb3d'));face(0,-2,.85,'#55330a',{e:11,cheek:'#ff9548'})},.95)}},
+{n:'Pot pal',move:'hop',foot:38,bit:['dot','#7a4b2d',6],note:'The face is on the pot. It is so pleased to see you, the plant jumps out.',d(){
+  const pot=()=>{path('M-29 -2L29 -2L22 34Q21 38 17 38L-17 38Q-21 38 -22 34Z',c('#e8794a','#a08a78'));g.fillStyle=c('#f7936a','#a99686');g.beginPath();g.roundRect(-34,-10,68,12,5);g.fill();};if(p.droop>.7)pot();
+  at(0,-6-32*p.pop,0,()=>{if(p.pop>.1){path('M-18 -2L18 -2L11 14L-11 14Z',c('#7a4b2d'));line('M-6 13l-3 8M5 13l3 8',c('#c99a6b'),2.4)}
+   [-1.05,-.5,0,.5,1.05].forEach((a,i)=>leaf(0,0,[31,40,46,40,31][i]*grow(),15,(a||.18*p.droop)*(.8+.45*p.bloom+1.5*p.droop)+sway(1.7+i*.2,.09)+(mood==='happy'?Math.sin(t*11+i)*.13:0),c(i%2?'#48b05f':'#74cf6d')))});
+  if(p.droop<=.7)pot();face(0,17,.88,'#4d1b08',{e:12})}},
+{n:'Bean',move:'bounce',foot:36,bit:['heart','#ff8fb0',1],note:'A wonky bean. Its curly tendril springs straight up when you appear.',d(){
+  const s=1-p.pop,k=1-p.droop*.45;line(`M4 -30C4 ${-44*k} ${20*s} ${-62*k-6*p.pop} ${22*s} ${-46*k-22*p.pop}C${22*s} ${-38*k-32*p.pop} ${10*s} ${-42*k-28*p.pop} ${12*s} ${-49*k-26*p.pop}`,c('#6cbf4b'),4.5);
+  at(0,0,mood==='happy'?Math.sin(t*9)*.2:-.06,()=>{path('M-38 -8C-38 -38 6 -44 28 -28C50 -10 42 34 14 36C-6 37 -5 19 -15 17C-30 15 -38 8 -38 -8',c('#b58be8'));at(-22,-22,-.6,()=>ell(0,0,9,3.6,c('#d5baf7')));face(5,-3,1,'#2e1457',{cheek:'#ff9ecb'})})}},
+{n:'Radish',move:'bounce',foot:44,bit:['leaf','#57b84f',1],note:'Wags its root like a tail. Big floppy hair shows every mood.',d(){
+  const w=Math.sin(t*(mood==='happy'?16:3))*(mood==='happy'?13:4);line(`M0 22Q0 36 ${w} 46`,c('#ffe3ee'),5);
+  g.save();const d=new Path2D('M-36 -4C-36 -36 36 -36 36 -4C36 18 12 24 0 38C-12 24 -36 18 -36 -4');g.fillStyle=c('#f4508a');g.fill(d);g.clip(d);ell(0,42,30,20,c('#ffe3ee'));g.restore();[-.75,0,.75].forEach((a,i)=>leaf(0,-24,[32,38,32][i]*grow(),17,a*(.8+.35*p.bloom+2*p.droop)+(i===1?p.droop*.9:0)+(mood==='happy'?Math.sin(t*12+i)*.18:0)+sway(2+i*.3,.1),c(i===1?'#7fd067':'#57b84f')));face(0,-6,1,'#4a0a26',{cheek:'#ffb0cb'})}},
+{n:'Acorn',move:'hop',foot:38,bit:['leaf','#e39a3b',1],note:'Tosses its hat in the air to greet you and hides under it to nap.',d(){
+  path('M-30 -12C-32 22 -10 30 0 39C10 30 32 22 30 -12Z',c('#e2a45c'));face(0,7,.95,'#46230a',{e:12,cheek:'#ee7f4e'});
+  const tip=mood==='happy'?Math.sin(t*6)*.16-.12:0;at(0,-10-28*p.pop+(mood==='sleepy'?12:0),tip-p.pop*.35,()=>{line('M0 -24Q2 -34 8 -36',c('#7a4a26'),5);path('M-37 0C-38 -34 38 -34 37 0Q0 9 -37 0',c('#8f5930'));line('M-22 -9q6 -5 12 0t12 0t12 0M-13 -18q6 -5 12 0t12 0',c('#b57a48'),2.4);leaf(6,-32,19,11,.95+p.droop*.9+sway(),c('#8ccf55'))})}},
+{n:'Leaflet',move:'float',foot:46,bit:['dot','#c9f2a0',3],note:'One drifting leaf. It curls up to sleep and turns autumn orange when thirsty.',d(){
+  const K=mix(mood==='happy'?'#7be05a':'#5ec653','#e8772e',p.fade),L=mix('#a4ec83','#ffb163',p.fade);
+  at(0,0,sway(1.6,.16)+p.droop*.5,()=>{line('M0 36Q2 46 -5 54',L,5);path('M0 40C-46 26 -44 -18 0 -52C44 -18 46 26 0 40',K);line('M0 36L0 24M0 -44L0 -24M0 -26l-9 -7M0 -26l9 -7M-24 18l8 7M24 18l-8 7',L,3);face(0,2,1,'#123c14',{cheek:'#ff9d7a'})},(1-.3*p.droop*(1-p.fade*.5))*(1+.06*p.pop),1)}},
+{n:'Dandelion',move:'float',foot:46,bit:['seed','#ffffff',15],note:'Goes from fluff to yellow bloom when happy. A hello sends its seeds floating.',d(){
+  line(`M0 20Q${sway(2,5)} 40 0 52`,c('#6cb552'),5);const len=(mood==='sleepy'?9:18)*(1-.5*p.pop)*(1-.3*p.droop),y=Math.max(0,(p.bloom-.45)/.55)*(1-p.pop);
+  for(let i=0;i<26;i++){const a=i*TAU/26+sway(1.3,.05),l=len+(i%2?0:5)+(mood==='happy'?Math.sin(t*10+i)*2:0),x=Math.cos(a),z=Math.sin(a);if(mood==='thirsty'&&i%3===0)continue;line(`M${x*22} ${z*22}L${x*(22+l)} ${z*(22+l)}`,mix(c('#cfd8ea'),'#ffc928',y),1.6+4*y);if(l>7)ell(x*(23+l),z*(23+l),3.4,3.4,mix(c('#ffffff'),'#ffe04a',y))}
+  ell(0,0,24,24,mix(c('#e9e2cf'),'#ffb91f',y));face(0,-3,.85,'#40341c',{e:11,cheek:'#ff9f86'})}},
+{n:'Pea trio',move:'bounce',foot:30,bit:['dot','#a5e35c',3],note:'Three little friends. They all pop up to say hi and pull the pod shut to sleep.',d(){
+  path('M-64 -12C-46 38 46 38 64 -12Q0 6 -64 -12',c('#2f8a48'));
+  [-31,0,31].forEach((x,i)=>{const y=-6-(i===1?0:4)-24*p.pop*(i===1?1.25:.9)-(mood==='happy'?Math.max(0,Math.sin(t*8-i*1.1))*17:0)+9*p.droop;ell(x,y,17,17,c(['#a5e35c','#bdf06f','#a5e35c'][i]));const s0=seed;seed+=i*2.3;face(x,y-3,.62,'#1c4310',{e:10});seed=s0});
+  const q=mood==='sleepy'?-22:22;path(`M-66 -14C-48 42 48 42 66 -14Q0 ${q+18} -66 -14`,c('#4bb85f'));line('M-64 -13q-7 -2 -9 -9',c('#4bb85f'),5)}},
+{n:'Snapper',move:'hop',foot:44,bit:['heart','#ff8fb0',2],note:'A friendly flytrap. Chomps when happy and perks up when you tap.',d(){
+  const o=mood==='happy'?3+Math.abs(Math.sin(t*8))*13:mood==='sleepy'?0:mood==='thirsty'?7:4+3*Math.sin(t*2)+5*p.pop;
+  line('M0 18L0 42',c('#4ea348'),7);leaf(0,43,29,13,lang(-1,1.15),c('#6dc158'));leaf(0,43,29,13,lang(1,1.15),c('#6dc158'));
+  at(0,-4,p.droop*.22+sway(1.4,.05),()=>{ell(0,2,37,8+o,c('#e23d6d'));
+   path(`M-42 ${2+o}Q0 ${12+o} 42 ${2+o}C38 ${32+o} -38 ${32+o} -42 ${2+o}`,c('#7ed462'));path(`M-42 ${-o}Q0 ${8-o} 42 ${-o}C40 ${-48-o} -40 ${-48-o} -42 ${-o}`,c('#8fe070'));
+   for(let i=0;i<6;i++){const x=-30+i*12,b=(1-(x*x)/1764)*5;path(`M${x-4} ${-o+b-1}L${x+4} ${-o+b-1}L${x} ${-o+b+9}Z`,'#fffbe6');if(i<5)path(`M${x+2} ${3+o+b}L${x+10} ${3+o+b}L${x+6} ${o+b-6}Z`,'#fffbe6')}
+   face(0,-18-o,.95,'#123c14',{e:14,nomouth:1})})}}
+];
+function pose(m){const q=POSE[m];return{perk:q[0],bloom:q[1],pop:q[2],droop:q[3],fade:q[4],lx:0}}
+function bitDraw(b){g.globalAlpha=Math.min(1,b.a);const[k,f]=b.k;
+  if(k==='leaf')leaf(b.x,b.y,20,12,b.r,f);else if(k==='petal')ell(b.x,b.y,5,11,f,b.r);else if(k==='dot')ell(b.x,b.y,3.5,3.5,f);
+  else if(k==='spine')at(b.x,b.y,b.r,()=>line('M0 -5L0 5',f,2.6));else if(k==='seed')at(b.x,b.y,b.r*.2,()=>{line('M0 0L0 9',f,1.4);ell(0,-1,4,3,f)});
+  else at(b.x,b.y,0,()=>path('M0 7C-14 -2 -8 -11 0 -4C8 -11 14 -2 0 7',f));g.globalAlpha=1}
+const wide=s=>s.b.n==='Pea trio';
+function talk(s,w){const r=s.x<W/2,edge=(wide(s)?82:58),x=s.x+(r?edge:-edge),room=(r?W-x:x)-10;let size=28,rows;
+  for(;size>=13;size--){g.font=`600 ${size}px Fredoka,sans-serif`;rows=[''];for(const q of w.split(/\s+/)){const n=(rows.at(-1)+' '+q).trim();if(g.measureText(n).width<=room||!rows.at(-1))rows[rows.length-1]=n;else rows.push(q)}
+    if(rows.length*size*1.18<=H-16&&rows.every(q=>g.measureText(q).width<=room))break}
+  g.textAlign=r?'left':'right';g.textBaseline='middle';g.fillStyle='#fff';const h=size*1.18,mid=Math.max(8+rows.length*h/2,Math.min(H-8-rows.length*h/2,s.aff||rows.length>1?H/2:s.y-14));rows.forEach((q,i)=>g.fillText(q,x,mid+(i-(rows.length-1)/2)*h))}
+function cloud(s){const x=s.x,y=20-26*(1-s.cl)+Math.sin(s.t*2)*1.5;
+  s.drops.forEach(d=>line(`M${x+d.x} ${d.y}l0 6`,'#6fc6ff',3));
+  g.globalAlpha=s.cl;for(const[a,b,q]of[[-24,5,13],[24,5,13],[-9,-3,17],[12,-1,15]])ell(x+a,y+b,q,q*.92,'#dcebfb');g.fillStyle='#dcebfb';g.beginPath();g.roundRect(x-36,y+2,72,16,8);g.fill();
+  ell(x-7,y+4,2.2,2.8,'#3a5878');ell(x+7,y+4,2.2,2.8,'#3a5878');line(`M${x-3.5} ${y+9}Q${x} ${y+12.5} ${x+3.5} ${y+9}`,'#3a5878',2);g.globalAlpha=1}
+function paint(s){
+  g=s.g;p=s.p;t=s.t;mood=s.mood;seed=s.i*1.3;
+  g.fillStyle='#000';g.fillRect(0,0,W,H);
+  if(s.b.move==='hop')line(`M${s.x-26} ${H-7}L${s.x+26} ${H-7}`,'#2b2f2b',4);
+  let q=Math.max(-.22,Math.min(.22,s.sq));if(mood==='sleepy')q+=.05+Math.sin(t*2)*.035;if(mood==='thirsty')q+=.07;
+  const f=s.b.foot;
+  at(s.x,s.y+f,mood==='dizzy'?Math.sin(t*5)*.2:0,()=>{g.translate(0,-f);s.b.d()},1+q,1-q);
+  s.bits.forEach(bitDraw);
+  if(s.cl>.02)cloud(s);
+  const w=s.aff||(s.rain?'':mood==='sleepy'?'z'.repeat(1+Math.floor(t*1.2)%3):mood==='content'?'':s.word);
+  if(w)talk(s,w)
+}
+function set(s,m){s.mood=m;s.word=m==='surprised'?pick(lines.hey):pick(WORD[m]||['']);s.idle=0;s.aff='';
+  if(m==='surprised'){s.sv-=4;if(s.b.move==='hop')s.hv=-150;const[k,f,n]=s.b.bit;for(let i=0;i<n;i++){const a=-Math.PI*(n===1?.3:(i+.5)/n);s.bits.push({k:[k,f],x:s.x+Math.cos(a)*28,y:s.y-18+Math.sin(a)*24,vx:Math.cos(a)*(60+Math.random()*50),vy:Math.sin(a)*70-20,r:Math.random()*2-1,a:1.6})}}
+  if(m==='happy')for(let i=0;i<3;i++)s.bits.push({k:['heart','#ff8fb0'],x:s.x+(i-1)*30,y:s.y-30,vx:(i-1)*14,vy:-55,r:0,a:1.1,up:1})}
+function step(s,d){
+  s.t+=d;s.idle+=d;
+  if(s.left>0&&(s.left-=d)<=0){if(s.mood==='surprised'){set(s,'happy');s.left=1.2}else set(s,s.hold)}
+  if(s.aff&&(s.affLeft-=d)<=0)s.aff='';
+  if(s.mood==='content'&&!s.rain){if(!s.aff&&(s.next-=d)<=0)speak(s);if(!s.aff&&s.idle>45+s.i*2)set(s,'sleepy')}
+  s.cl+=((s.rain?1:0)-s.cl)*(1-Math.exp(-d*8));
+  if(s.rain){s.idle=0;s.wet=Math.min(1,s.wet+d/2.4);if(Math.random()<d*38)s.drops.push({x:Math.random()*60-30,y:34,e:s.y-22+Math.random()*30});
+    if(s.dry){s.mood=s.wet>.5?'happy':'thirsty';if(s.wet>=1){s.dry=false;s.hold='content'}}}
+  else if(s.wet>0)s.wet=Math.max(0,s.wet-d*.5);
+  s.drops=s.drops.filter(q=>(q.y+=230*d)<q.e);
+  const T=pose(s.mood);if(s.rain&&s.dry||s.mood==='thirsty'){const z=pose('happy');for(const n in T)T[n]+=(z[n]-T[n])*s.wet}
+  if(s.mood==='surprised')T.pop=s.idle%2.4<.6?1:0;
+  const k=1-Math.exp(-d*(s.mood==='surprised'?22:6));for(const n in T)if(n!=='lx')s.p[n]+=(T[n]-s.p[n])*k;
+  const long=s.aff||(s.mood==='surprised'&&s.word.length>7),rt=s.x<W/2;
+  s.p.lx+=((s.aff?(rt?3:-3):Math.sign(s.vx)*2.5)-s.p.lx)*k;
+  if(long){const q=wide(s)?80:62;s.x+=((rt?q:W-q)-s.x)*(1-Math.exp(-d*6))}
+  const go=s.rain||s.aff?0:{content:1,happy:1.35,surprised:0,dizzy:.35,sleepy:0,thirsty:.2}[s.mood],R=s.b.n==='Pea trio'?72:54;let hit=0;
+  const G=H-9-s.b.foot;
+  if(s.b.move==='hop'){s.x+=s.vx*d*go*(s.y<G-1?1.5:0);s.hv+=560*d;s.y+=s.hv*d;if(s.y>=G){if(s.hv>90)hit=1;s.y=G;s.hv=0;s.wait-=d;if(s.wait<0&&go>.1){s.hv=s.mood==='happy'?-175:s.mood==='content'?-125:-50;s.wait=s.mood==='happy'?.08:.45+Math.random()*.5}}}
+  else{s.x+=s.vx*d*go;const fl=s.b.move==='float',top=66;
+    if((go<.1&&!(fl&&s.aff))||s.mood==='thirsty')s.y+=(G-s.y)*(1-Math.exp(-d*(s.mood==='surprised'?0:3)));
+    else if(fl){s.y+=(94+Math.sin(s.t*1.1+s.i)*16-s.y)*(1-Math.exp(-d*3));s.x+=Math.sin(s.t*1.6)*14*d}
+    else{s.y+=s.vy*d*go;if(s.y<top){s.y=top;s.vy=Math.abs(s.vy);hit=1}if(s.y>G){s.y=G;s.vy=-Math.abs(s.vy);hit=1}}}
+  if(s.x<R){s.x=R;if(s.vx<0)hit=1;s.vx=Math.abs(s.vx)}if(s.x>W-R){s.x=W-R;if(s.vx>0)hit=1;s.vx=-Math.abs(s.vx)}
+  if(hit)s.sv+=2.4;s.sv+=(-190*s.sq-9*s.sv)*d;s.sq+=s.sv*d;
+  s.bits=s.bits.filter(b=>{b.a-=d*(b.k[0]==='seed'?.6:.8);if(b.up)b.vy*=.98;else if(b.k[0]==='leaf'||b.k[0]==='petal'){b.vy+=90*d;b.vx=Math.sin(b.a*7)*45;b.r=Math.sin(b.a*7)*.9}else if(b.k[0]==='seed'){b.vy*=.985;b.vx*=.99}else b.vy+=200*d;b.x+=b.vx*d;b.y+=b.vy*d;return b.a>0});
+}
+function speak(s){const l=lines.aff;s.next=13+Math.random()*8;if(!l.length)return;let w=pick(l);if(l.length>1)while(w===s.lastAff)w=pick(l);s.lastAff=s.aff=w;s.affLeft=2.8+w.length*.06}
+function rain(s){s.rain=true;s.held=true;s.aff='';s.dry=s.hold==='thirsty'||s.mood==='thirsty';s.left=0;if(!s.dry)s.mood='happy';if(still){s.dry=false;s.hold='content';s.cl=1;s.wet=1;s.mood='happy';snap(s)}}
+function dryUp(s){if(!s.rain)return;s.rain=false;if(s.dry){s.mood='thirsty';s.word='more?'}else{const full=s.wet>=1;s.wet=0;set(s,'happy');s.word=full?'Ahh, thank you!':'ahh';s.left=1.8}if(still){s.cl=0;snap(s)}}
+const mk=(cv,b,i)=>{cv.width=W*2;cv.height=H*2;const x=cv.getContext('2d');x.scale(2,2);return{cv,g:x,b,i,t:i*.7,x:90+(i*53)%150,y:H-9-b.foot,vx:(i%2?-1:1)*(40+i%4*5),vy:-42,hv:0,wait:i*.13,sq:0,sv:0,mood:'content',hold:'content',left:0,idle:0,taps:[],bits:[],word:'',aff:'',affLeft:0,next:4+(i*5)%13,rain:false,held:false,dry:false,wet:0,cl:0,drops:[],p:pose('content'),on:true}};
+const $=i=>document.getElementById(i);
+$('bar').innerHTML=MOODS.map(m=>`<button class="m" id="m-${m}" data-m="${m}" aria-pressed="${m==='content'}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')+'<button class="m" id="say">Say an affirmation</button>';
+$('grid').innerHTML=B.map((b,i)=>`<div class="card"><button class="scr" data-i="${i}" aria-label="${b.n}: tap to say hello, hold to rain"><canvas></canvas></button><div class="row"><h3>${b.n}</h3><button class="all" data-i="${i}">All moods</button></div><p>${b.note}</p></div>`).join('');
+$('strip').innerHTML=MOODS.map(m=>`<figure><div class="scr"><canvas role="img" aria-label="${m}"></canvas></div><figcaption>${m[0].toUpperCase()+m.slice(1)}</figcaption></figure>`).join('');
+const A=[...document.querySelectorAll('#grid canvas')].map((v,i)=>mk(v,B[i],i));
+const Z=[...document.querySelectorAll('#strip canvas')].map((v,i)=>{const s=mk(v,B[0],i);s.fix=MOODS[i];return s});
+function sheet(i){const b=B[i];$('who').textContent=b.n+' in every mood';$('whonote').textContent=b.note;Z.forEach(s=>{s.b=b;s.i=i;s.mood=s.fix;s.word=s.fix==='surprised'?'Oh, hey!':(WORD[s.fix]||[''])[0];s.p=pose(s.fix);s.x=s.fix==='content'?160:128;s.y=b.move==='hop'||s.fix==='sleepy'||s.fix==='thirsty'?H-9-b.foot:98;s.sq=0;paint(s)})}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function snap(s){s.p=pose(s.mood);paint(s)}
+const mark=m=>document.querySelectorAll('.m[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===m));
+$('bar').onclick=e=>{if(e.target.id==='say'){A.forEach(s=>{if(s.mood!=='content'){s.hold='content';s.left=0;set(s,'content')}speak(s);if(still){s.x=wide(s)?80:62;snap(s)}});mark('content');return}const m=e.target.dataset.m;if(!m)return;mark(m);A.forEach(s=>{s.hold=m;s.left=0;s.wet=0;s.rain=false;set(s,m);if(still)snap(s)})};
+$('grid').onclick=e=>{const k=e.target.closest('button');if(!k)return;const i=+k.dataset.i;if(k.className==='all'){sheet(i);$('sheet').scrollIntoView({behavior:still?'auto':'smooth'});return}
+  const s=A[i],n=performance.now();if(s.held){s.held=false;return}s.taps=s.taps.filter(x=>n-x<2200).concat(n);if(s.taps.length>=5){set(s,'dizzy');s.left=3;s.taps=[]}else if(s.mood!=='dizzy'){set(s,'surprised');s.left=2.4}if(still)snap(s)};
+let timer,wetting;
+const press=e=>{const k=e.target.closest('.scr');if(!k||e.button>0)return;const s=A[+k.dataset.i];s.held=false;clearTimeout(timer);timer=setTimeout(()=>rain(wetting=s),380)};
+const lift=()=>{clearTimeout(timer);if(wetting){dryUp(wetting);wetting=null}};
+$('grid').addEventListener('pointerdown',press);for(const v of['pointerup','pointercancel','blur'])addEventListener(v,lift);
+$('grid').addEventListener('keydown',e=>{if(e.key===' '&&!e.repeat)press(e)});addEventListener('keyup',lift);
+$('grid').addEventListener('contextmenu',e=>{if(e.target.closest('.scr'))e.preventDefault()});
+const io=new IntersectionObserver(es=>es.forEach(e=>{const s=[...A,...Z].find(s=>s.cv===e.target);s.on=e.isIntersecting}),{rootMargin:'60px'});[...A,...Z].forEach(s=>io.observe(s.cv));
+sheet(0);A.forEach(paint);
+let last=0;function loop(ms){const d=Math.min(.04,(ms-last)/1000);last=ms;A.forEach(s=>{if(s.on){step(s,d);paint(s)}});Z.forEach(s=>{if(s.on){s.t+=d;paint(s)}});requestAnimationFrame(loop)}
+if(!still)requestAnimationFrame(loop);
+if(document.fonts)document.fonts.ready.then(()=>{A.forEach(paint);Z.forEach(paint)});
+}
+</script></body></html>
