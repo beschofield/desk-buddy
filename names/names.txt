@@ -4,41 +4,41 @@
 # Up to 16 letters. Short names look best on the tiny screen.
 # To see who is who, look at the pictures in this folder.
 
-Pea trio =
-Seedling =
-Dandelion =
-Kelp =
-Frog =
-Chick =
-Puffer =
-Octopus =
-Jelly =
-Teacup crab =
-Slowpoke =
-Tubs =
-Walkies =
-Manatee =
-Floatie =
-Just a face =
-Snapper =
-Radish =
-Narwhal =
-Capybara =
-Lantern =
+Pea trio = The Peabodys
+Seedling = Simon
+Dandelion = Daphne
+Kelp = Kelsey
+Frog = Fanny
+Chick = Benedict
+Puffer = Penelope
+Octopus = Octavia
+Jelly = Jolene
+Teacup crab = Theodore
+Slowpoke = Sally
+Tubs = Tabitha
+Walkies = Dexter
+Manatee = Manny
+Floatie = Harriet
+Just a face = Casper
+Snapper = Audrey II
+Radish = Rhonda
+Narwhal = Norman
+Capybara = Barbara
+Lantern = Angela
 
 # These ones are resting, but they can have names too.
 
-Cactus =
-Stinky =
-Mandrake =
-Tumbleweed =
-Penguin =
-Axolotl =
-Noodle =
-Moth =
-Roly-poly =
-Puddle =
-Urchin =
-Pom-pom =
-Seal =
-Stingray =
+Cactus = Cassidy
+Stinky = Becca
+Mandrake = Peter
+Tumbleweed = Mary Jane
+Penguin = Amelia
+Axolotl = Elizabeth
+Noodle = Nadia
+Moth = Timothy
+Roly-poly = Polly
+Puddle = Angus
+Urchin = Archie
+Pom-pom = Libby
+Seal = Selma
+Stingray = Annabelle
