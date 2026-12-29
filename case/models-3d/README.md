@@ -67,10 +67,10 @@ Parts for one case:
 - 2 M20 large washers (DIN 9021 / ISO 7093): 60 across, 22 hole, 4 thick, about 77 g each
 - 6 stick-on rubber feet, 8 x 2.2
 - 4 M2 x 5 pan head screws
-- DbillionDa flat 90 degree USB-C to USB-C cable (see below)
+- DbillionDa flat 90 degree USB-C to USB-C cable, 6 ft (see below)
 - Epoxy or thin double-sided tape
 
-**Cable chosen 2026-12-28: DbillionDa flat 90 degree USB-C to USB-C. The models do not fit it yet, so don't print them or the test fits.** Its thin strip leaves from the plug's wide side, so it must go straight out of the back instead of down beside the board. Planned changes, sketched in `../ideas-2d/7-cables.png`: a slot behind the socket, a hook on the base for the cord, and narrower fronts (Little tulip about 70, Slim Ripple about 68). Wait for measurements of the real cable: plate, strip, black block and straight plug. Then recheck tapping and swiping.
+**Cable chosen 2026-12-28: DbillionDa flat 90 degree USB-C to USB-C, 6 ft. The models do not fit it yet, so don't print them or the test fits.** Its thin strip leaves from the plug's wide side, so it must go straight out of the back instead of down beside the board. Planned changes, sketched in `../ideas-2d/7-cables.png`: a slot behind the socket, a hook on the base for the cord, and narrower fronts (Little tulip about 70, Slim Ripple about 68). Wait for measurements of the real cable: plate, strip, black block and straight plug. Then recheck tapping and swiping.
 
 Simulated, no cable, friction guessed at 0.6:
 
