@@ -54,7 +54,7 @@ More art: [case sketches](case/ideas-2d) and [characters that weren't picked](ro
 | `firmware/` | The code for the board. All 35 buddies, without words so far |
 | `firmware/lineup.h` | Who is awake to begin with |
 | `board/` | Runs that firmware on the real board. Not tried on one yet. See [its instructions](board/README.md) |
-| `site/` | A page for choosing who is awake, with the buddy plugged into a computer. See [its instructions](site/README.md) |
+| `site/` | [A page for choosing who is awake](https://beschofield.github.io/desk-buddy/), with the buddy plugged into a computer. See [its instructions](site/README.md) |
 | `names/` | What the buddies are called. [Rename them here](names/README.md), no code needed |
 | `rounds/` | Every design from earlier rounds that wasn't picked. [See them all](rounds/README.md) |
 | `case/` | The 3D-printed case. [Where it stands](case/README.md) |
