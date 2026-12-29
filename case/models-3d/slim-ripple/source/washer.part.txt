@@ -1,0 +1,12 @@
+partdown 3
+part "Steel washer" {
+  material "Steel"
+  color "#a9adb0"
+  bought
+  designation "M20 large washer, 60 mm across, 22 mm hole, 4 mm thick (DIN 9021 / ISO 7093)"
+  sketch plan on xy { ring = circle(d: 60 mm) - circle(d: 22 mm) }
+  ring = extrude(plan, 4 mm)
+  frame top = place(ring.end, at: [0, 0])
+  frame bottom = place(ring.start, at: [0, 0])
+  frame feet = spin(place(origin: [0, 25.6 mm, 0], z: [0, 0, -1], x: [1, 0, 0]), count: 6, about: z)
+}

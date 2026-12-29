@@ -1,0 +1,219 @@
+{
+ "title": "Build it",
+ "about": "Print the case, add the weight, fit the board and plug it in",
+ "show": "build",
+ "format": "4.161",
+ "before": [
+  {
+   "title": "Print the test fit first",
+   "note": "It is a small tray, and prints fast.\nThe board should drop in with its socket on the left.\nThe two M2 screws should reach its posts, and the pinholes should line up with BOOT and RESET.\nPlug in the cable's angled end, and pass its straight end through the slot.\nIf something doesn't fit, change the board pocket before you print the case.",
+   "do": {
+    "tool": "none"
+   }
+  }
+ ],
+ "buy": [
+  {
+   "name": "{material} filament, peach",
+   "parts": [
+    "body.part"
+   ],
+   "note": "About {parts.mass as mass}, plus supports",
+   "inputs": [
+    "material = PLA or PETG"
+   ]
+  },
+  {
+   "name": "{material} filament, orange",
+   "parts": [
+    "bowl.part"
+   ],
+   "note": "About {parts.mass as mass}",
+   "inputs": [
+    "material = PLA or PETG"
+   ]
+  },
+  {
+   "name": "USB-C cable with one right-angle end",
+   "note": "Its cord leaves toward a narrow side of the plug, not the flat face. Angled plug up to 12 × 12 × 6.5 mm, straight USB-C end up to 12 × 6.8 mm, cord up to {body.cable_d as length}",
+   "count": 1
+  },
+  {
+   "name": "Epoxy or thin double-sided tape",
+   "note": "Holds the washers in",
+   "count": 1
+  }
+ ],
+ "tools": [
+  "Small screwdriver for M2 screws",
+  "Flush cutters or pliers for supports",
+  "Paper clip, for BOOT and RESET"
+ ],
+ "inputs": [
+  "head_w = 78 mm"
+ ],
+ "making": [
+  {
+   "parts": [
+    "body.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the head and saucer standing up",
+     "note": "PLA, 3 walls, 15% infill, 0.2 mm layers.\nTurn on tree supports, from the bed and from the part.\nThey hold up the underside of the head, the board space and the roof of the washer space.",
+     "do": "printer_3d"
+    },
+    {
+     "title": "Pull off the supports",
+     "note": "Clear the washer space, the pinholes and the cable opening.\nExpect faint marks under the head."
+    }
+   ]
+  },
+  {
+   "parts": [
+    "bowl.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the bowl face up",
+     "note": "PLA, 3 walls, 15% infill, 0.12 to 0.16 mm layers for a smoother dish.\nNo supports.",
+     "do": "printer_3d"
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "title": "Turn the case upside down",
+   "note": "Rest the head on a soft cloth.",
+   "moves": [
+    {
+     "on": "body",
+     "up": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Glue in both washers",
+   "note": "Put a few dabs of epoxy or tape in the space, then press in the first washer.\nDo the same for the second.\nLet the glue set.",
+   "moves": [
+    {
+     "add": "washer",
+     "on": "body",
+     "from": "-z",
+     "glue": true
+    },
+    {
+     "add": "lower_washer",
+     "on": "washer",
+     "from": "-z",
+     "glue": true
+    }
+   ]
+  },
+  {
+   "title": "Stick on the six feet",
+   "note": "Wipe the washer clean first.\nSpace them evenly near its edge, with one straight at the back.",
+   "moves": [
+    {
+     "add": "feet",
+     "on": "lower_washer",
+     "from": "-z"
+    }
+   ]
+  },
+  {
+   "title": "Thread the cable through the back",
+   "note": "Stand the case up.\nPush the straight USB-C end in from the front, through the opening under the board space, and out at the back.\nPull until the angled plug is near the front.",
+   "moves": [
+    {
+     "on": "body",
+     "up": "+z"
+    }
+   ]
+  },
+  {
+   "title": "Plug in and drop in the board",
+   "note": "Plug the angled end into the board, with its cord pointing down.\nLower both in together, socket on the left.\nLay the cord along the channel under the board. Don't trap it behind the posts.",
+   "moves": [
+    {
+     "add": "board",
+     "on": "body",
+     "from": [
+      0,
+      -0.978,
+      0.208
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Screw the board in from behind",
+   "note": "Two M2 × 5 mm screws go in the holes beside the slots.\nStop when snug. A longer screw could press on the board.",
+   "moves": [
+    {
+     "add": [
+      "board_screw_1",
+      "board_screw_2"
+     ],
+     "on": "board",
+     "from": [
+      0,
+      0.978,
+      -0.208
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Set the bowl over the screen",
+   "note": "The glass comes up through its window.\nCheck that the cord isn't pinched.",
+   "moves": [
+    {
+     "add": "bowl",
+     "on": "body",
+     "from": [
+      0,
+      -0.978,
+      0.208
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Screw the bowl on from behind",
+   "note": "Two more M2 × 5 mm screws go in the top hole and the one beside the cable.\nThey cut their own thread in the plastic, so turn them slowly and stop when snug.",
+   "moves": [
+    {
+     "add": [
+      "bowl_screw_1",
+      "bowl_screw_2"
+     ],
+     "on": "bowl",
+     "from": [
+      0,
+      0.978,
+      -0.208
+     ],
+     "by": "screw",
+     "with": "screwdriver"
+    }
+   ]
+  },
+  {
+   "title": "Plug it in and try it",
+   "note": "Use a straightened paper clip for the button on top.\nFor the one below, bend about 5 mm of the tip square, and reach in from behind.",
+   "show": [
+    "body"
+   ]
+  }
+ ]
+}

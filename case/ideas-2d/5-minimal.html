@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Minimal case sketches</title>
+<meta name="claude:search" content="To-size 2D sketches of 23 minimalist desk cases for a tiny animated touchscreen buddy, each a single soft or geometric form with at most one detail. Shows a front and side view, the hidden cable and board, and a rough weight needed to stay put when tapped. A product concept sheet to compare and choose from.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1a19);--ink:light-dark(#26231f,#f3efe8);--soft:light-dark(#645e56,#b9b1a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+main{max-width:1240px;margin:auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px}
+header p{margin:0 0 20px;color:var(--soft);max-width:68ch}
+h2{font-size:28px;line-height:1.1;margin:52px 0 4px}
+h2+p{margin:0 0 16px;color:var(--soft);max-width:70ch}
+h3{font-size:19px;line-height:1.2;margin:10px 0 2px}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 18px}
+article p{margin:0 0 4px}article p+p{color:var(--soft);font-size:15px}
+svg{display:block;width:100%;height:auto;border-radius:14px}
+.line{overflow-x:auto}.line svg{min-width:760px}
+@media(max-width:1000px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.g{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<header><h1>Minimal case sketches</h1>
+<p>One form, one colour, at most one detail. All 23 are drawn to the same scale around the real board, front on the left and side on the right. Dashed lines show the hidden board and cable.</p></header>
+<div id="out"></div></main>
+<script>{
+let uid=0,DEF='';
+const BUD={frog:[4,0],chick:[0,1],octo:[2,1],crab:[4,1],manatee:[3,2],floatie:[4,2],face:[0,3],capy:[4,3],penguin:[0,5],axo:[1,5],roly:[4,5],puddle:[0,6],pom:[2,6],seal:[3,6],puffer:[1,1],lantern:[0,4]};
+// every size below is in millimetres; x=0 is the middle, y=0 is the desk, up is negative
+const S=(cx,cy,b)=>{const w=44.5,h=24.55,vw=32.93,vh=17.75,[c,r]=BUD[b],id='c'+(uid++);
+ return `<g transform="translate(${cx} ${cy})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="5.75" fill="#1b1c1e"/><rect x="-21" y="-11" width="42" height="22" rx="4.5" fill="#0c0d0e"/>
+ <clipPath id="${id}"><rect x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" rx="2.2"/></clipPath><g clip-path="url(#${id})"><rect x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" fill="#2a5a41"/>
+ <svg x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" viewBox="${c*300+11} ${r*250+46} 278 150"><image href="buddies.png" width="1500" height="1750"/></svg></g></g>`};
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mix=(a,b,t)=>'#'+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const lt=(c,t)=>mix(c,'#ffffff',t),dk=(c,t)=>mix(c,'#2a1712',t);
+const grad=(tag,st,a)=>{const id='g'+(uid++);DEF+=`<${tag} id="${id}" ${a}>${st.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</${tag}>`;return `url(#${id})`};
+const vx=c=>grad('linearGradient',[[0,lt(c,.26)],[.45,c],[1,dk(c,.17)]],'x2=".12" y2="1"'); // flat face, lit from above
+const bx=c=>grad('radialGradient',[[0,lt(c,.45)],[.5,c],[1,dk(c,.26)]],'cx=".38" cy=".24" r=".9"'); // rounded form
+const hx=c=>grad('linearGradient',[[0,lt(c,.2)],[.5,c],[1,dk(c,.22)]],'x2="1" y2=".15"'); // side view
+const P=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`;
+const L=(d,s,w,e='')=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+const sh=(x,a)=>{const id='f'+(uid++);DEF+=`<filter id="${id}" x="-.3" y="-1.5" width="1.6" height="4"><feGaussianBlur stdDeviation="2"/></filter>`;return `<ellipse cx="${x}" cy=".8" rx="${a}" ry="3.6" fill="#2a1a12" opacity=".28" filter="url(#${id})"/>`};
+// polygon with true round corners: r is one radius or one for each corner
+const rp=(p,r)=>{const n=p.length;return p.map((b,i)=>{const a=p[(i+n-1)%n],c=p[(i+1)%n],u=[a[0]-b[0],a[1]-b[1]],v=[c[0]-b[0],c[1]-b[1]],lu=Math.hypot(...u),lv=Math.hypot(...v),
+ th=Math.acos((u[0]*v[0]+u[1]*v[1])/lu/lv),want=(Array.isArray(r)?r[i]:r)/Math.tan(th/2),t=Math.min(want,lu/2,lv/2),R=t*Math.tan(th/2),s=u[0]*v[1]-u[1]*v[0]<0?1:0;
+ return `${i?'L':'M'}${b[0]+u[0]*t/lu} ${b[1]+u[1]*t/lu}A${R} ${R} 0 0 ${s} ${b[0]+v[0]*t/lv} ${b[1]+v[1]*t/lv}`}).join('')+'Z'};
+// front outline: width, height, top radius, foot radius
+const box=(w,h,a,b=a)=>rp([[-w/2,0],[-w/2,-h],[w/2,-h],[w/2,0]],[b,a,a,b]);
+const rr=(x,y,w,h,r)=>rp([[x-w/2,y+h/2],[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2]],r);
+const el=(x,y,a,b)=>`M${x-a} ${y}A${a} ${b} 0 1 1 ${x+a} ${y}A${a} ${b} 0 1 1 ${x-a} ${y}Z`;
+// a leaning body with a flat base: foot front, height, lean, top depth, foot back
+const body=(x,h,a,top,back,r)=>{const t=x+h*Math.tan(a*Math.PI/180);return rp([[x,0],[t,-h],[t+top,-h],[back,0]],r)};
+const cord=(d,c)=>L(d,dk(c,.25),3.6)+L(d,c,2.6);
+const cf=c=>cord('M-20 -2C-34 -2 -48 5 -70 5',c),cs=(x,c)=>cord(`M${x-2} -2.6C${x+8} -2.6 ${x+10} -1.4 64 -1.4`,c);
+const hid=d=>L(d,'#241a16',1.2,'stroke-dasharray="2.4 2.5" opacity=".7"');
+const brd=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="0" y="-12.3" width="10.6" height="24.6" rx="1" fill="none" stroke="#241a16" stroke-width=".8" stroke-dasharray="1.8 1.8" opacity=".65"/><rect x="-1" y="-12.3" width="2.2" height="24.6" rx="1.1" fill="#151617"/></g>`;
+const line=(d,c,w=.9)=>L(d,dk(c,.36),w,'opacity=".75"')+`<g transform="translate(0 .9)">${L(d,lt(c,.5),w*.7,'opacity=".6"')}</g>`;
+const clip=(d,g)=>{const id='k'+(uid++);DEF+=`<clipPath id="${id}"><path d="${d}"/></clipPath>`;return `<g clip-path="url(#${id})">${g}</g>`};
+
+const chalk='#ece5d8',oat='#d8cab0',clay='#cd9b84',pool='#9cc1bb',sage='#a8b699',butter='#e6c983',dusk='#8fa4b8',rose='#dcaa9e',stone='#b8b1a6',terra='#c67a58';
+// f: front outline, s: side outline, b: middle of the glass from the side [x, y, lean], x: screen shift, d: front detail, e: side detail, w: a flat front
+const D=[
+{h:'The three directions',p:'The ideas from our last chat, drawn out.'},
+{n:'One Ripple',c:pool,z:[84,58,42],f:box(84,58,28,18),s:body(-19,58,12,13,23,[4,6,6,5]),b:[-13,-30,12],bud:'manatee',t:'A soft pebble with a single step around the screen, like one ring on still water.',pick:1,
+ d:c=>P(rr(0,-28.6,61.6,41.4,15),dk(c,.42))+P(rr(0,-30,61,41,15),vx(lt(c,.34))),e:c=>P('M-18.6 -10.3L-10.3 -49.5L-8.8 -49.2L-17.1 -10Z',lt(c,.3),`stroke="${dk(c,.3)}" stroke-width=".4"`)},
+{n:'Still',c:stone,z:[86,56,44],f:'M-22 0C-44 0 -46 -22 -41 -36C-36 -52 -20 -56 0 -56C20 -56 36 -52 41 -36C46 -22 44 0 22 0Z',s:'M-15 0C-24 -14 -20 -34 -10 -46C-3 -56 8 -57 14 -46C20 -34 26 -14 23 -3Q22 0 19 0Z',b:[-19.4,-28,10],bud:'seal',t:'No steps and no lines. The front falls away from the screen in one curve, like a river stone.'},
+{n:'Offset',c:oat,z:[94,58,42],f:box(94,58,28,18),s:body(-19,58,12,13,23,[4,6,6,5]),b:[-13,-30,12],x:9,bud:'capy',t:'One Ripple with the ring set to one side, like a stone in raked sand. The wide side hides the plug.',
+ d:c=>P(rr(9,-28.6,61.6,41.4,15),dk(c,.4))+P(rr(9,-30,61,41,15),vx(lt(c,.42))),e:c=>P('M-18.6 -10.3L-10.3 -49.5L-8.8 -49.2L-17.1 -10Z',lt(c,.4),`stroke="${dk(c,.3)}" stroke-width=".4"`)},
+
+{h:'Soft stones',p:'One rounded body and nothing else. The outline does all the work.'},
+{n:'Loaf',c:clay,z:[92,50,46],f:box(92,50,25,7),s:body(-20,50,12,18,26,[4,13,15,5]),b:[-14.4,-26,12],bud:'chick',t:'Low and wide, with a softly rounded top. The plainest one here.',pick:1},
+{n:'Pillow',c:chalk,z:[84,54,42],f:'M-30 0C-42 -1 -43 -5 -41 -14Q-39.500 -27 -41 -40C-43 -50 -41 -54 -30 -53Q0 -56 30 -53C41 -54 43 -50 41 -40Q39.500 -27 41 -14C43 -5 42 -1 30 0Z',s:'M-13 0C-22 -10 -21 -26 -14 -40C-9 -52 2 -58 8 -50C18 -40 25 -18 22 -4Q21 0 17 0Z',b:[-18.2,-28,12],bud:'octo',t:'A little puffed square, as if it were full of air.'},
+{n:'Half moon',c:butter,z:[96,52,44],f:'M-45 0Q-48 0 -48 -4A48 48 0 0 1 48 -4Q48 0 45 0Z',s:body(-20,52,12,13,24,[3,6,8,4]),b:[-14.7,-24,12],y:-23,bud:'crab',t:'Half a disc sitting on the desk, like a moon coming up.',pick:1},
+{n:'Hill',c:sage,z:[112,58,46],f:'M-54 0Q-57 0 -56 -1.500C-41 -4 -42 -58 0 -58C42 -58 41 -4 56 -1.500Q57 0 54 0Z',s:body(-20,58,13,9,26,[3,5,6,4]),b:[-14,-27,13],y:-26,bud:'frog',t:'A single slope that melts into the desk at both ends.'},
+{n:'Tail',c:dusk,z:[86,52,62],f:'M-24 0C-46 0 -46 -20 -42 -32C-36 -48 -20 -52 0 -52C20 -52 36 -48 42 -32C46 -20 46 0 24 0Z',s:'M-14 0C-26 -16 -18 -50 0 -52C14 -52 16 -14 37 -5Q41 0 36 0Z',b:[-18.6,-28,13],bud:'roly',t:'Plain from the front. Behind, it tapers to a point, and the cable carries on from the tip.'},
+{n:'Skipping stone',c:rose,z:[100,54,42],f:'M-28 0C-52 0 -55 -26 -42 -40C-28 -54 14 -58 36 -47C55 -36 54 0 28 0Z',s:body(-18,54,12,12,23,[4,8,10,5]),b:[-12,-28,12],x:2,bud:'axo',t:'A slightly lopsided pebble, higher on one side, so it looks found rather than made.'},
+
+{h:'One quiet detail',p:'A simple body with one thing to notice.'},
+{n:'Horizon',c:oat,z:[86,54,42],f:box(86,54,20,14),s:body(-19,54,12,13,23,[4,7,8,5]),b:[-12.4,-31,12],y:-31,bud:'penguin',t:'One fine groove runs all the way round, just below the screen. It can hide the join in the case.',pick:1,
+ d:c=>line('M-42.500 -11H42.500',c,1.1),e:c=>line('M-16 -11H20',c,1.1)},
+{n:'Dish',c:terra,z:[90,58,42],f:box(90,58,29,20),s:body(-19,58,12,13,23,[4,6,6,5]),b:[-11.4,-29,12],y:-29,bud:'chick',t:'The screen rests in a shallow hollow. This keeps the part of Tulip that worked, without the stem.',
+ d:c=>P(el(0,-29,36,22.5),grad('linearGradient',[[0,dk(c,.26)],[.55,c],[1,lt(c,.3)]],'x2="0" y2="1"'))},
+{n:'Thumbprint',c:chalk,z:[88,52,44],f:'M-36 0Q-44 0 -44 -8V-36C-44 -48 -36 -53 -24 -52C-14 -51 -10 -46 0 -46C10 -46 14 -51 24 -52C36 -53 44 -48 44 -36V-8Q44 0 36 0Z',s:body(-20,52,12,16,24,[4,8,9,5]),b:[-14.6,-25,12],y:-25,bud:'seal',t:'A soft dip in the top, just where a thumb goes when you pick it up.',
+ e:()=>hid('M-6 -46C-2 -44.500 4 -44.500 9 -46')},
+{n:'Dipped',c:chalk,z:[86,54,42],f:box(86,54,22,12),s:body(-19,54,12,13,23,[4,7,8,5]),b:[-12.4,-31,12],y:-31,bud:'floatie',t:'The bottom looks dipped in glaze. This is the only one with two colours.',
+ d:(c,o)=>clip(o,P('M-60 -13Q0 -9 60 -13V5H-60Z',vx(terra))),e:(c,o)=>clip(o,P('M-40 -11.500H50V5H-40Z',hx(terra)))},
+{n:'Raked',c:sage,z:[92,58,42],f:box(92,58,27,18),s:body(-19,58,12,13,23,[4,6,6,5]),b:[-12,-33,12],y:-33,bud:'frog',t:'Three shallow lines curve under the screen, like sand raked around a rock.',
+ d:(c,o)=>clip(o,[0,1,2].map(i=>line(`M${-48} ${-21+i*5.500}C-34 ${-20+i*5.500} -30 ${-13.500+i*4.500} 0 ${-13.500+i*4.500}S34 ${-20+i*5.500} 48 ${-21+i*5.500}`,c,1)).join(''))},
+{n:'Hollow',c:stone,z:[112,56,42],f:box(112,56,27,18),s:body(-19,56,12,13,23,[4,7,8,5]),b:[-12.7,-29,12],x:-11,bud:'puddle',t:'One smooth hole straight through, like a small Henry Moore. It works as a handle too.',pick:1,
+ d:(c,o,bg)=>P(el(33,-28,11,15.5),dk(c,.42))+clip(el(33,-28,11,15.5),P(el(35,-26.8,10.6,15),bg)),e:()=>hid('M-10.500 -43.500H8M-17 -12.500H16')},
+
+{h:'Simple geometry',p:'Closer to mid-century objects: one clear solid with softened edges.'},
+{n:'Wedge',c:terra,z:[82,54,56],w:1,f:box(82,54,8,5),s:rp([[-24,0],[-11,-56],[32,0]],[4,6,4]),b:[-17.6,-28,13],bud:'capy',t:'A plain triangle from the side, like a doorstop or a desk nameplate.',pick:1},
+{n:'Roll',c:butter,z:[86,46,50],w:1,f:box(86,46,5,4),s:'M-16.600 0A26 26 0 0 1 -24.100 -10.100L-19.300 -37.500A26 26 0 0 1 16.600 0Z',b:[-21.7,-23.8,10],y:-23.8,bud:'puffer',t:'A short cylinder on its side, with one flat face for the screen.',
+ s2:'M-16.600 0A26 26 0 0 1 -24.100 -10.100L-19.300 -37.500A26 26 0 1 1 16.600 0Z',d:c=>line('M-42.500 -10H42.500',c,.7)+line('M-42.500 -37.500H42.500',c,.7)},
+{n:'Quarter round',c:dusk,z:[82,55,58],w:1,f:box(82,55,6,4),s:'M-18 0Q-22 0 -21.300 -4L-12 -51Q-11.200 -55 -7 -55C20 -55 35 -30 36 -4Q36 0 32 0Z',b:[-16.6,-28,11],bud:'penguin',t:'A crisp front with a single curve down the back.'},
+{n:'Capsule',c:rose,z:[98,46,42],f:box(98,46,23,19),s:body(-19,46,12,18,24,[6,14,16,8]),b:[-13.9,-23,12],y:-23,bud:'octo',t:'A lying-down pill. The lowest and calmest outline, and hard to knock over.',pick:1},
+{n:'Arch',c:clay,z:[78,64,44],f:'M-36 0Q-39 0 -39 -3V-25A39 39 0 0 1 39 -25V-3Q39 0 36 0Z',s:body(-20,64,11,11,24,[3,4,5,4]),b:[-14.2,-30,11],y:-30,bud:'lantern',t:'A solid little archway. The tallest shape that still sits firmly.'},
+{n:'Puck',c:chalk,z:[76,70,42],f:'M-20 0A38 38 0 1 1 20 0Z',s:body(-19,70,12,14,23,[4,5,5,4]),b:[-11.6,-35,12],y:-35,bud:'pom',t:'One thick round disc, leaning back. Very pure, but taller, so it needs more weight.'},
+{n:'Shelf',c:oat,z:[84,56,58],w:1,f:box(84,56,9,4),s:rp([[-36,0],[-36,-7],[-14,-7],[-4,-56],[9,-56],[22,0]],[3,3,5,6,6,4]),b:[-8.9,-32,11.5],y:-32,bud:'chick',t:'The front runs out into a small ledge, as a place for a ring or a paper clip.',
+ d:c=>P(box(84,7,3,3),vx(lt(c,.25)))+line('M-40.500 -7.500H40.500',c,.8)},
+{n:'Sail',c:pool,z:[84,60,56],w:1,f:box(84,60,16,5),s:'M-18 0Q-22 0 -21.200 -4L-10.500 -56Q-9.500 -60 -5 -60C8 -58 8 -14 33 -3.500Q36 0 31 0Z',b:[-15,-32,11.7],y:-32,bud:'manatee',t:'Slim at the top, then sweeps back into a wide foot. The most elegant from the side.',pick:1},
+];
+const items=D.filter(q=>q.n);items.forEach((q,i)=>{q.id=41+i;q.cy=q.y??q.b[1];q.bg=mix(q.c,'#ffffff',.74);q.so=q.s2||q.s});
+// rough weight to stay put: a 1 N push at the middle of the glass must not lift the front of the foot
+const probe=document.body.appendChild(document.createElementNS('http://www.w3.org/2000/svg','svg'));
+probe.style.cssText='position:absolute;width:0;height:0';
+items.forEach(q=>{const e=probe.appendChild(document.createElementNS('http://www.w3.org/2000/svg','path'));e.setAttribute('d',q.so);const n=500,T=e.getTotalLength(),p=Array.from({length:n},(_,i)=>e.getPointAtLength(T*i/n));
+ let A=0,X=0;p.forEach((a,i)=>{const b=p[(i+1)%n],k=a.x*b.y-b.x*a.y;A+=k;X+=(a.x+b.x)*k});const mid=X/A/3,back=Math.max(...p.filter(a=>a.y>-.6).map(a=>a.x));
+ q.g=Math.round(1000*-q.b[1]/9.81/(back-mid)/10)*10;q.back=back});
+probe.remove();
+const front=(q,bg)=>{const w=q.z[0];return sh(0,w*.47)+P(q.f,q.w?vx(q.c):bx(q.c))+(q.d?q.d(q.c,q.f,bg):'')+S(q.x||0,q.cy,q.bud)};
+const side=q=>{const [x,y,a]=q.b,k=q.back;return cs(k,q.c)+sh((k-20)/2,(k+20)/2)+P(q.so,hx(q.c))+(q.e?q.e(q.c,q.so):'')+brd(x,y,a)+hid(`M${x+12} ${y+3}C${x+19} ${y+8} ${k-22} -4 ${k-1} -3`)};
+const pic=q=>{DEF='';const g=cf(q.c)+front(q,q.bg)+`<g transform="translate(103 0)">${side(q)}</g>`;
+ return `<svg viewBox="-66 -82 218 98" role="img" aria-label="${q.n}, front and side"><defs>${DEF}</defs><path d="M-70 -90H160V20H-70Z" fill="${q.bg}"/><path d="M-70 -7H160V20H-70Z" fill="${dk(q.bg,.07)}"/>${g}</svg>`};
+const card=q=>`<article>${pic(q)}<h3>${q.id}. ${q.n}${q.pick?' ★':''}</h3><p>${q.t}</p><p>${q.z[0]} wide, ${q.z[1]} tall, ${q.z[2]} deep. Steady at about ${q.g} g.</p></article>`;
+const shelf=(l,y)=>{let x=14;const tot=l.reduce((s,q)=>s+q.z[0],0),gap=(1240-28-tot)/(l.length-1);return `<path d="M0 ${y-6}H1240V${y+18}H0Z" fill="#d5cabb"/>`+l.map(q=>{const g=`<g transform="translate(${x+q.z[0]/2} ${y})">${front(q,'#e9e1d6')}</g>`;x+=q.z[0]+gap;return g}).join('')};
+DEF='';const rows=shelf(items.slice(0,12),92)+shelf(items.slice(12),194);
+let h=`<div class="line"><svg viewBox="0 0 1240 212" role="img" aria-label="All 23 cases side by side"><defs>${DEF}</defs><path d="M0 0H1240V212H0Z" fill="#e9e1d6"/>${rows}</svg></div>
+<p>★ marks my picks. "Steady at" is roughly what the whole thing should weigh, with the board and a metal weight inside, so that a firm tap (100 g) doesn't tip it. It also needs rubber feet, so it doesn't slide. All sizes are in mm, and all are first guesses.</p>`,open=0;
+D.forEach(q=>{if(q.h){h+=(open?'</div>':'')+`<h2>${q.h}</h2><p>${q.p}</p><div class="g">`;open=1}else h+=card(q)});
+document.getElementById('out').innerHTML=h+'</div>';
+console.log(items.map(q=>q.id+' '+q.n+' '+q.g).join(' | '));
+}</script></body></html>

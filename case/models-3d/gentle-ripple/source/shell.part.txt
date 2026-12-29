@@ -1,0 +1,80 @@
+partdown 3
+part "Ringed shell" {
+  material "PLA"
+  color "#8fb7b2"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PETG"
+
+  // why: 1.2 a ring, 6 in all, was chosen over steeper and flatter versions
+  param step = 1.2 mm in 0.4..3 mm "Each ring steps back"
+  param lean = 11 deg in 0..20 deg "Lean back"
+  param inner_w = 48.5 mm in 48..54 mm "Smallest ring width"
+  param inner_h = 28.5 mm in 28..34 mm "Smallest ring height"
+  param grow_w = 9.5 mm in 6..12 mm "Each ring is wider by"
+  param grow_h = 8.3 mm in 5..10 mm "Each ring is taller by"
+  param edge_t = 16 mm in 14..24 mm "Thickness at the outer ring"
+  param foot_back = 22 mm in 16..34 mm "Foot reaches back to"
+
+  let c = cos(lean)
+  let s = sin(lean)
+  let w = formula(k, is: inner_w + k * grow_w)
+  let h = formula(k, is: inner_h + k * grow_h)
+  let r = formula(k, is: 8.5 mm + k * 5 mm)
+  // Height that puts the outer ring's back edge on the desk
+  let mid_z = h(5) / 2 * c + 9 mm * s - 0.7 mm
+  let along = formula(d, is: [0, -2 mm - d * c, mid_z + d * s])
+
+  frame back_plane = place(origin: along(-9 mm), z: [0, -c, s], x: [1, 0, 0])
+  // The outer ring, which is the main body
+  sketch plan_5 on back_plane { outline = rect(w(5), h(5), corner: r(5)) }
+  ring_5 = extrude(plan_5, edge_t)
+  soft_back = fillet(edges(ring_5.start, ring_5.sides), 4 mm)
+  // Five more rings step forward to the screen
+  sketch plan_4 on back_plane { outline = rect(w(4), h(4), corner: r(4)) }
+  ring_4 = extrude(plan_4, edge_t + 1 * step)
+  sketch plan_3 on back_plane { outline = rect(w(3), h(3), corner: r(3)) }
+  ring_3 = extrude(plan_3, edge_t + 2 * step)
+  sketch plan_2 on back_plane { outline = rect(w(2), h(2), corner: r(2)) }
+  ring_2 = extrude(plan_2, edge_t + 3 * step)
+  sketch plan_1 on back_plane { outline = rect(w(1), h(1), corner: r(1)) }
+  ring_1 = extrude(plan_1, edge_t + 4 * step)
+  sketch plan_0 on back_plane { outline = rect(w(0), h(0), corner: r(0)) }
+  ring_0 = extrude(plan_0, edge_t + 5 * step)
+  // Rounds each step like a ripple
+  soft_5 = fillet(edges(ring_5.end, ring_5.sides), 2.5 mm)
+  soft_4 = fillet(edges(ring_4.end, ring_4.sides), step * 0.85)
+  soft_3 = fillet(edges(ring_3.end, ring_3.sides), step * 0.85)
+  soft_2 = fillet(edges(ring_2.end, ring_2.sides), step * 0.85)
+  soft_1 = fillet(edges(ring_1.end, ring_1.sides), step * 0.85)
+  soft_0 = fillet(edges(ring_0.end, ring_0.sides), step * 0.6)
+
+  // The wedge foot. It also reaches forward under the rings, out of sight, so the case does not tip toward you
+  sketch foot_low on xy { outline = polygon([[-19 mm, -11 mm], [19 mm, -11 mm], [26 mm, foot_back], [-26 mm, foot_back]], corner: 4 mm) }
+  sketch foot_mid on xy(4 mm) { outline = polygon([[-19 mm, -10.6 mm], [19 mm, -10.6 mm], [25.5 mm, foot_back], [-25.5 mm, foot_back]], corner: 4 mm) }
+  sketch foot_top on xy(38 mm) { outline = polygon([[-20 mm, 1 mm], [20 mm, 1 mm], [20 mm, 9 mm], [-20 mm, 9 mm]], corner: 3 mm) }
+  foot = loft([foot_low, foot_mid])
+  foot_wedge = loft([foot_mid, foot_top])
+
+  // rough: a plain pocket for the board. Its holder, screws and cable path come after the look is approved
+  frame glass_plane = place(origin: along(edge_t - 9 mm + 5 * step), z: [0, -c, s], x: [1, 0, 0])
+  sketch board_plan on glass_plane { pocket = rect(44.9 mm, 24.95 mm, corner: 5.95 mm) }
+  board_pocket = cut(board_plan, depth: 11 mm)
+  // Room behind the front for the USB-C socket, which sticks out past the board
+  sketch usb_plan on glass_plane { usb = rect(3 mm, 10 mm, center: [-22.5 mm, 0]) }
+  usb_room = cut(usb_plan, from: 5.4 mm, depth: 5.6 mm)
+  // rough: shows where the cable leaves, low at the back. Not joined up inside yet
+  frame cable_face = place(origin: [0, foot_back + 2 mm, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch cable_plan on cable_face { opening = slot(from: [-2.5 mm, 5 mm], to: [2.5 mm, 5 mm], width: 5.6 mm) }
+  cable_exit = cut(cable_plan, depth: 16 mm)
+
+  color ring_0 + soft_0 "#cfe3de"
+  color ring_1 + soft_1 "#c2dad5"
+  color ring_2 + soft_2 "#b5d1cc"
+  color ring_3 + soft_3 "#a9c9c4"
+  color ring_4 + soft_4 "#9cc0bb"
+  color foot + foot_wedge "#7ea19d"
+
+  // why: the glass stands 0.6 proud of the smallest ring, so it is the highest point
+  frame screen = place(origin: along(edge_t - 9 mm + 5 * step + 0.6 mm), z: [0, -c, s], x: [1, 0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

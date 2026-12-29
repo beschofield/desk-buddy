@@ -1,0 +1,42 @@
+partdown 3
+part "Inner rings" {
+  use shell = part("shell.part")
+  material "PLA"
+  color "#b2d3ce"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PETG"
+
+  param gap = 0.15 mm in 0.05..0.4 mm "Gap all round"
+
+  let w = shell.wide - 2 * shell.gap_ring
+  let h = shell.tall - 2 * shell.gap_ring
+  let r = 20 mm - shell.gap_ring
+  let t = shell.step
+  // The middle ring, with a plain plug behind it that fills the opening
+  sketch ring_1_plan on xz(-2.8 mm) { outline = rect(w - 2 * gap, h - 2 * gap, corner: r - gap) }
+  ring_1 = extrude(ring_1_plan, 2.8 mm + t)
+  // The smallest ring, one more step forward
+  sketch ring_0_plan on xz(t) { outline = rect(w - 2 * shell.gap_ring, h - 2 * shell.gap_ring, corner: r - shell.gap_ring) }
+  ring_0 = extrude(ring_0_plan, t)
+  soft_1 = fillet(edges(ring_1.end, ring_1.sides), t * 0.85)
+  soft_0 = fillet(edges(ring_0.end, ring_0.sides), t * 0.6)
+  // The board shows through here
+  sketch window_plan on xz { window = rect(shell.board_l, shell.board_h, corner: 5.95 mm) }
+  window = cut(window_plan)
+  // Room behind for the top of the USB plug and its cable
+  sketch plug_plan on xz(-2.8 mm) {
+    plug = rect(12.7 mm, 12.5 mm, center: [-28.05 mm, 0], corner: 3 mm)
+    cord = rect(6.8 mm, 12.2 mm, center: [-27.5 mm, -7.1 mm], corner: 3 mm)
+    room = plug + cord
+  }
+  plug_room = cut(plug_plan, from: -2.5 mm, depth: 2.5 mm)
+  // Pilot holes for two M2 screws, from behind
+  sketch pilot_plan on xz(-2.8 mm) { pilots = repeat(circle(d: 1.7 mm), at: [[-9.8 mm, 15.7 mm], [29 mm, 0]]) }
+  pilots = cut(pilot_plan, from: -3.2 mm, depth: 3.2 mm)
+  color ring_0 + soft_0 "#d3e7e3"
+
+  frame print_bed = place(ring_1.start, at: [0, 14 mm])
+  frame seat = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  // why: the glass stands 0.6 proud of the smallest ring, so nothing blocks a swipe
+  frame screen = place(origin: [0, -2 * t - 0.6 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

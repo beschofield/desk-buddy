@@ -1,0 +1,9 @@
+partdown 3
+assembly "Tulip desk case" {
+  use body = part("body.part")
+  use bowl = part("bowl.part")
+  use board = part("board.part")
+  joint bowl_joint = fixed(body.bowl_at, bowl.seat, same_way: true)
+  joint board_joint = fixed(bowl.screen, board.seat, same_way: true)
+  check no_collisions()
+}

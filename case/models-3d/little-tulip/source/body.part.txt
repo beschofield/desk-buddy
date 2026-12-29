@@ -1,0 +1,125 @@
+partdown 3
+part "Head and saucer" {
+  material "PLA"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PETG"
+  color "#e9c7ae"
+
+  param head_w = 78 mm in 76..88 mm "Head width"
+  param head_h = 45 mm in 42..56 mm "Head height"
+  param head_t = 18 mm in 16..26 mm "Head thickness"
+  param centre_z = 37.5 mm in 36..46 mm "Middle of the head above the desk"
+  param lean = 12 deg in 0..20 deg "Lean back"
+  param foot_d = 67 mm in 66..76 mm "Saucer diameter"
+  param foot_t = 9.6 mm in 9.5..12 mm "Saucer thickness"
+  param foot_back = 6 mm in 0..10 mm "Saucer sits back by"
+  param stem_d = 16 mm in 14..24 mm "Stem at its narrowest"
+  param dish_w = 72 mm in 66..80 mm "Bowl opening width"
+  param dish_h = 39.5 mm in 36..50 mm "Bowl opening height"
+
+  param board_l = 44.9 mm in 44.5..46 mm "Board pocket length"
+  param board_h = 24.95 mm in 24.5..26 mm "Board pocket height"
+  param cable_d = 3.5 mm in 3..3.6 mm "Thickest cable"
+
+  let c = cos(lean)
+  let s = sin(lean)
+  // Puts the bottom of the head over the stem
+  let front = 4.8 mm
+  let along = formula(d, is: [0, -d * c, centre_z + d * s])
+  // why: a full, shallow back leaves room for the USB plug near the end of the oval
+  let grow = formula(t, is: sqrt(sqrt(1 - t * t * t * t * t * t)))
+
+  frame p0 = place(origin: along(front), z: [0, -c, s], x: [1, 0, 0])
+  frame p1 = place(origin: along(front - head_t * 0.35), z: [0, -c, s], x: [1, 0, 0])
+  frame p2 = place(origin: along(front - head_t * 0.6), z: [0, -c, s], x: [1, 0, 0])
+  frame p3 = place(origin: along(front - head_t * 0.8), z: [0, -c, s], x: [1, 0, 0])
+  frame p4 = place(origin: along(front - head_t * 0.93), z: [0, -c, s], x: [1, 0, 0])
+  sketch s0 on p0 { outline = ellipse(head_w, head_h) }
+  sketch s1 on p1 { outline = ellipse(head_w * grow(0.35), head_h * grow(0.35)) }
+  sketch s2 on p2 { outline = ellipse(head_w * grow(0.6), head_h * grow(0.6)) }
+  sketch s3 on p3 { outline = ellipse(head_w * grow(0.8), head_h * grow(0.8)) }
+  sketch s4 on p4 { outline = ellipse(head_w * grow(0.93), head_h * grow(0.93)) }
+  // The shallow head: a flat front and a softly rounded back
+  head = loft([s0, s1, s2, s3, s4], to: along(front - head_t), arrive: [0, c, -s])
+
+  // Softens the front rim
+  rim = fillet(edges(head.start, head.sides), 1.6 mm)
+  // A thin saucer to stand on. It sits back a little, so a push on the screen has further to go
+  sketch saucer_plan on xy { outline = circle(d: foot_d, center: [0, foot_back]) }
+  saucer = extrude(saucer_plan, foot_t)
+  saucer_soft = fillet(edges(saucer.end, saucer.sides), min(foot_t * 0.6, 4 mm))
+  // A very short stem flares out of the saucer. Its top is a dome hidden in the head
+  sketch stem_plan on xz {
+    half = path([0, 0], line([foot_d * 0.36, 0]), line([foot_d * 0.36, foot_t - 0.1 mm]), spline([[foot_d * 0.25, foot_t + 1.4 mm], [stem_d / 2 + 1.5 mm, foot_t + 5 mm], [stem_d / 2, foot_t + 9 mm]], smooth: end), line([stem_d / 2, foot_t + 10 mm]), arc([0, foot_t + 10 mm + stem_d / 2], radius: stem_d / 2, way: ccw))
+  }
+  stem = revolve(stem_plan, axis: y)
+
+  // The bowl drops in here as its own colour
+  sketch bowl_plan on p0 { opening = ellipse(dish_w, dish_h) }
+  bowl_seat = cut(bowl_plan, depth: 4 mm)
+  // The board drops in from the front, and its four posts stand on the pocket's floor
+  frame face_plane = place(origin: along(front - 1.8 mm), z: [0, -c, s], x: [1, 0, 0])
+  sketch board_plan on face_plane { pocket = rect(board_l, board_h, corner: 5.95 mm) }
+  board_pocket = cut(board_plan, depth: 10 mm)
+  // why: a right-angle USB-C plug goes in with the board, already plugged in. It can be 12 long, 12 wide and 6.5 thick
+  // rough: the plug's size is a guess until a cable is picked
+  sketch plug_plan on face_plane { plug = rect(13 mm, 12.5 mm, center: [-28.2 mm, 0], corner: 3 mm) }
+  plug_room = cut(plug_plan, depth: 11.1 mm)
+  // The cable bends down beside the board, then runs along under it
+  sketch bend_plan on face_plane { bend = path([-31 mm, -5 mm], line([-29.5 mm, -10.2 mm]), line([-24.5 mm, -13.8 mm]), line([-20 mm, -16 mm]), line([-20 mm, -5 mm])) }
+  cable_bend = cut(bend_plan, depth: 9.6 mm)
+  // why: this stays in front of the lower button's hole, so a pin never meets the cable
+  sketch run_plan on face_plane { run = path([-21 mm, -11 mm], line([-21 mm, -12.5 mm - cable_d]), line([4 mm, -12.5 mm - cable_d]), line([4 mm, -11 mm])) }
+  cable_run = cut(run_plan, depth: 2.2 mm + cable_d)
+  // The cable leaves low at the back. The straight USB-C end passes through here from the front
+  sketch tunnel_plan on p0 { tunnel = rect(12.8 mm, 7.2 mm, center: [0, -15.9 mm], corner: 3 mm) }
+  cable_tunnel = cut(tunnel_plan, depth: 24 mm)
+
+  sketch mouth_plan on face_plane { mouth = rect(12.8 mm, 6 mm, center: [0, -14 mm]) }
+  tunnel_mouth = cut(mouth_plan, depth: 10 mm)
+
+  // Two M2 screws from the back hold the board by its own posts
+  frame board_floor = place(origin: along(front - 11 mm), z: [0, -c, s], x: [1, 0, 0])
+  frame board_heads = place(origin: along(front - 13.6 mm), z: [0, -c, s], x: [1, 0, 0])
+  sketch board_hole_plan on board_floor { holes = repeat(circle(d: 2.4 mm), at: [[-19.5 mm, -8.5 mm], [19.5 mm, 8.5 mm]]) }
+  board_holes = cut(board_hole_plan, depth: 4 mm)
+  sketch board_head_plan on board_heads { heads = repeat(circle(d: 4.6 mm), at: [[-19.5 mm, -8.5 mm], [19.5 mm, 8.5 mm]]) }
+  board_head_room = cut(board_head_plan, depth: 10 mm)
+  // Two more hold the bowl
+  frame bowl_floor = place(origin: along(front - 3.5 mm), z: [0, -c, s], x: [1, 0, 0])
+  frame bowl_heads = place(origin: along(front - 6.9 mm), z: [0, -c, s], x: [1, 0, 0])
+  sketch bowl_hole_plan on bowl_floor { holes = repeat(circle(d: 2.4 mm), at: [[-4 mm, 17.7 mm], [11 mm, -16.8 mm]]) }
+  bowl_holes = cut(bowl_hole_plan, depth: 4 mm)
+  sketch bowl_head_plan on bowl_heads { heads = repeat(circle(d: 4.6 mm), at: [[-4 mm, 17.7 mm], [11 mm, -16.8 mm]]) }
+  bowl_head_room = cut(bowl_head_plan, depth: 16 mm)
+
+  // BOOT and RESET are pressed from the side, through a pinhole above and one below
+  let pin_y = -(front - 8.8 mm) * c
+  let pin_z = centre_z + (front - 8.8 mm) * s
+  frame above = place(origin: [-14.5 mm, pin_y + 26 mm * s, pin_z + 26 mm * c], z: [0, s, c], x: [1, 0, 0])
+  frame below = place(origin: [-14.5 mm, pin_y - 23 mm * s, pin_z - 23 mm * c], z: [0, -s, -c], x: [1, 0, 0])
+  sketch top_pin_plan on above { pin = circle(d: 1.6 mm) }
+  top_pinhole = cut(top_pin_plan, depth: 14 mm)
+  sketch low_pin_plan on below { pin = circle(d: 1.6 mm) }
+  low_pinhole = cut(low_pin_plan, depth: 11 mm)
+  // why: the head is close to the saucer, so this notch lets a bent paper clip in from behind
+  sketch notch_plan on p0 { notch = rect(5.5 mm, 6.4 mm, center: [-14.5 mm, -19.4 mm]) }
+  pin_notch = cut(notch_plan, from: 8 mm, depth: 16 mm)
+
+  // Slots behind the board let warm air out
+  sketch vent_plan on board_floor { slots = repeat(rect(1.8 mm, 9 mm, corner: 0.85 mm), at: grid(center: [0, 1.5 mm], count: [5, 1], step: [4.5 mm, 1 mm])) }
+  vents = cut(vent_plan, depth: 14 mm)
+
+  // Two stacked M20 large washers sit in the underside, round a low hub
+  sketch washer_plan on xy(8.4 mm) { ring = circle(d: 60.8 mm, center: [0, foot_back]) - circle(d: 21 mm, center: [0, foot_back]) }
+  washer_seat = cut(washer_plan, depth: 9 mm)
+  frame washer_at = place(origin: [0, foot_back, 8.4 mm], z: [0, 0, 1])
+  let at_face = formula(x, v, d, is: [x, -(front - d) * c + v * s, centre_z + (front - d) * s + v * c])
+  frame screw_a = place(origin: at_face(-19.5 mm, -8.5 mm, 13.6 mm), z: [0, -c, s], x: [1, 0, 0])
+  frame screw_b = place(origin: at_face(19.5 mm, 8.5 mm, 13.6 mm), z: [0, -c, s], x: [1, 0, 0])
+  frame screw_c = place(origin: at_face(-4 mm, 17.7 mm, 6.9 mm), z: [0, -c, s], x: [1, 0, 0])
+  frame screw_d = place(origin: at_face(11 mm, -16.8 mm, 6.9 mm), z: [0, -c, s], x: [1, 0, 0])
+  frame print_bed = place(saucer.start, at: [0, foot_back])
+
+  frame bowl_at = place(origin: along(front), z: [0, -c, s], x: [1, 0, 0])
+}

@@ -1,0 +1,31 @@
+partdown 3
+part "Bowl" {
+  use body = part("body.part")
+  material "PLA"
+  color "#df8350"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PETG"
+
+  param gap = 0.15 mm in 0.05..0.4 mm "Gap all round"
+  param deep = 3.5 mm in 2..5 mm "Depth of the bowl"
+  param lip = 0.9 mm in 0.6..2 mm "Rim of the bowl"
+
+  let w = body.dish_w - 2 * gap
+  let h = body.dish_h - 2 * gap
+  // A plain oval plug that fills the opening in the head
+  sketch plug_plan on xz { outline = ellipse(w, h) }
+  plug = extrude(plug_plan, 6 mm, down: true)
+  // The shallow hollow, so a finger can start a swipe off the glass
+  sketch d0 on xz { outline = ellipse(w - 2 * lip, h - 2 * lip) }
+  sketch d1 on xz(-deep * 0.5) { outline = ellipse(w - 2 * lip - 4 mm, h - 2 * lip - 4 mm) }
+  sketch d2 on xz(-deep * 0.85) { outline = ellipse(w - 2 * lip - 9 mm, h - 2 * lip - 9 mm) }
+  sketch d3 on xz(-deep) { outline = ellipse(w - 2 * lip - 15 mm, h - 2 * lip - 15 mm) }
+  hollow = cut(loft: [d0, d1, d2, d3])
+  // The board shows through here
+  sketch window_plan on xz { window = rect(44.9 mm, 24.95 mm, corner: 5.95 mm) }
+  window = cut(window_plan)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  // why: the glass stands 0.8 proud of the floor, so nothing blocks a swipe
+  frame screen = place(origin: [0, deep - 0.8 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

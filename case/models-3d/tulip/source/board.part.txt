@@ -1,0 +1,43 @@
+partdown 3
+part "Touchscreen board" {
+  material "Circuit board and glass" (density: 1900 kg/m3)
+  color "#17181a"
+  bought
+  designation "Waveshare ESP32-C6-Touch-LCD-1.47"
+
+  // rough: sizes are from the maker's drawing and photos, not yet checked on a real board
+  param long = 44.5 mm "Outline, long side"
+  param short = 24.55 mm "Outline, short side"
+  param front_t = 5.4 mm "Black front part"
+  param board_t = 1.2 mm "Circuit board"
+  param post_h = 4 mm "Screw posts behind the board"
+
+  // The black front, with the glass as its face
+  sketch front_plan on xz { outline = rect(long, short, corner: 5.75 mm) }
+  front_part = extrude(front_plan, front_t, down: true)
+  soft_edge = fillet(edges(front_part.front), 0.4 mm)
+  // The circuit board behind it
+  sketch pcb_plan on xz(-front_t) { outline = rect(long, short, corner: 5.75 mm) }
+  circuit = extrude(pcb_plan, board_t, down: true)
+  // Four M2 screw posts
+  sketch post_plan on xz(-front_t - board_t) { posts = repeat(circle(d: 4 mm), at: grid(center: [0, 0], count: [2, 2], step: [39 mm, 17 mm])) }
+  posts = extrude(post_plan, post_h, down: true)
+  // The USB-C socket, on the left seen from the front
+  sketch usb_plan on xz(-front_t - board_t) { usb = rect(7.5 mm, 9 mm, center: [-long / 2 + 2.75 mm, 0]) }
+  usb = extrude(usb_plan, 3.2 mm, down: true)
+  // The lit part of the screen, raised a hair so that it shows
+  sketch lit_plan on front_part.front { lit = rect(32.93 mm, 17.75 mm, corner: 1.2 mm) }
+  lit = extrude(lit_plan, 0.05 mm)
+  // A simple face, to stand in for the characters
+  sketch face_plan on lit.end {
+    eyes = repeat(ellipse(2.6 mm, 3.8 mm), at: [[-4.6 mm, 1.4 mm], [4.6 mm, 1.4 mm]])
+    smile = stroke([-2.4 mm, -1.8 mm], arc([2.4 mm, -1.8 mm], through: [0, -3.5 mm]), width: 0.9 mm)
+  }
+  buddy = extrude(face_plan, 0.05 mm)
+  color lit.end "#245c48"
+  color buddy.end "#a9dcf5"
+  color posts "#d9a441"
+  color usb "#c9cdd0"
+
+  frame seat = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

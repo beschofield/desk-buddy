@@ -1,0 +1,28 @@
+partdown 3
+part "Test fit" {
+  use shell = part("shell.part")
+  material "PLA"
+  color "#8fbdb6"
+  made by print(walls: 3, infill: 15)
+  // A thin tray with the case's own pocket, plug room, cable opening, screw holes and pinholes
+  let l = shell.board_l
+  let h = shell.board_h
+  sketch floor_plan on xy {
+    tray = rect(l + 2.4 mm, h + 2.4 mm, corner: 7.15 mm)
+    side = rect(15.1 mm, 14.9 mm, center: [-28.05 mm, 0], corner: 4.2 mm)
+    way = rect(9.6 mm, 15.2 mm, center: [-27.7 mm, -5 mm], corner: 4.2 mm)
+  }
+  floor = extrude(floor_plan, 1.4 mm)
+  sketch wall_plan on floor.end {
+    around = rect(l + 2.4 mm, h + 2.4 mm, corner: 7.15 mm) + rect(15.1 mm, 14.9 mm, center: [-28.05 mm, 0], corner: 4.2 mm) + rect(9.6 mm, 15.2 mm, center: [-27.7 mm, -5 mm], corner: 4.2 mm) - rect(l, h, corner: 5.95 mm) - rect(12.7 mm, 12.5 mm, center: [-28.05 mm, 0], corner: 3 mm) - rect(7.2 mm, 12.8 mm, center: [-27.7 mm, -5 mm], corner: 3 mm)
+  }
+  wall = extrude(wall_plan, 7 mm)
+  sketch hole_plan on xy { holes = repeat(circle(d: 2.4 mm), at: [[-19.5 mm, 8.5 mm], [19.5 mm, 8.5 mm], [19.5 mm, -8.5 mm]]) }
+  holes = cut(hole_plan)
+  // The straight end of the cable has to pass through this
+  sketch way_plan on xy { slot = rect(7.2 mm, 12.8 mm, center: [-27.7 mm, -5 mm], corner: 3 mm) }
+  slot = cut(way_plan)
+  sketch pin_plan on xz { pin = circle(d: 1.6 mm, center: [-14.5 mm, 4.4 mm]) }
+  pinholes = cut(pin_plan)
+  frame print_bed = place(floor.start, at: [0, 0])
+}

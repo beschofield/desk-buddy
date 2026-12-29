@@ -1,0 +1,36 @@
+partdown 3
+part "Bowl" {
+  use body = part("body.part")
+  material "PLA"
+  color "#df8350"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PETG"
+
+  param gap = 0.15 mm in 0.05..0.4 mm "Gap all round"
+  param deep = 1.8 mm in 1..4 mm "Depth of the bowl"
+  param lip = 0.9 mm in 0.6..2 mm "Rim of the bowl"
+
+  let w = body.dish_w - 2 * gap
+  let h = body.dish_h - 2 * gap
+  // A plain oval plug that fills the opening in the head
+  sketch plug_plan on xz { outline = ellipse(w, h) }
+  plug = extrude(plug_plan, 4 mm, down: true)
+  // The shallow hollow, so a finger can start a swipe off the glass
+  sketch d0 on xz { outline = ellipse(w - 2 * lip, h - 2 * lip) }
+  sketch d1 on xz(-deep * 0.5) { outline = ellipse(w - 2 * lip - 3 mm, h - 2 * lip - 3 mm) }
+  sketch d2 on xz(-deep * 0.85) { outline = ellipse(w - 2 * lip - 6 mm, h - 2 * lip - 6 mm) }
+  sketch d3 on xz(-deep) { outline = ellipse(w - 2 * lip - 10 mm, h - 2 * lip - 10 mm) }
+  hollow = cut(loft: [d0, d1, d2, d3])
+  // The board shows through here
+  sketch window_plan on xz { window = rect(body.board_l, body.board_h, corner: 5.95 mm) }
+  window = cut(window_plan)
+
+  // Pilot holes for two M2 screws, from behind
+  sketch pilot_plan on xz(-4 mm) { pilots = repeat(circle(d: 1.7 mm), at: [[-4 mm, 17.7 mm], [11 mm, -16.8 mm]]) }
+  pilots = cut(pilot_plan, from: -2.2 mm, depth: 2.2 mm)
+  frame print_bed = place(plug.end, at: [0, 16 mm])
+
+  frame seat = place(origin: [0, 0, 0], z: [0, -1, 0], x: [1, 0, 0])
+  // why: the glass stands 0.6 proud of the floor, so nothing blocks a swipe
+  frame screen = place(origin: [0, deep - 0.6 mm, 0], z: [0, -1, 0], x: [1, 0, 0])
+}

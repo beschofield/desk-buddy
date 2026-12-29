@@ -1,0 +1,64 @@
+partdown 3
+part "Head and stem" {
+  material "PLA"
+  color "#dcb78f"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PETG"
+
+  param head_w = 78 mm in 74..90 mm "Head width"
+  param head_h = 56 mm in 52..66 mm "Head height"
+  param head_t = 24 mm in 22..32 mm "Head thickness"
+  param centre_z = 68 mm in 60..80 mm "Middle of the head above the desk"
+  param lean = 10 deg in 0..20 deg "Lean back"
+  // why: the user chose 64 over 52, to make room for about 90 g of weight so a tap should not tip it
+  param foot_d = 64 mm in 48..70 mm "Foot diameter"
+  // why: 11 in the drawing. A straight USB-C plug is up to about 12 wide and has to pass inside
+  param stem_d = 16 mm in 14..20 mm "Stem at its narrowest"
+  param dish_w = 71 mm in 66..74 mm "Bowl opening width"
+  param dish_h = 50 mm in 46..53 mm "Bowl opening height"
+
+  let c = cos(lean)
+  let s = sin(lean)
+  let front = 11 mm
+  let along = formula(d, is: [0, -d * c, centre_z + d * s])
+  // Head size at a share t of the way from front to back
+  let grow = formula(t, is: sqrt(1 - t * t * (0.85 + 0.15 * t)))
+
+  frame p0 = place(origin: along(front), z: [0, -c, s], x: [1, 0, 0])
+  frame p1 = place(origin: along(front - head_t * 0.25), z: [0, -c, s], x: [1, 0, 0])
+  frame p2 = place(origin: along(front - head_t * 0.5), z: [0, -c, s], x: [1, 0, 0])
+  frame p3 = place(origin: along(front - head_t * 0.75), z: [0, -c, s], x: [1, 0, 0])
+  frame p4 = place(origin: along(front - head_t * 0.9), z: [0, -c, s], x: [1, 0, 0])
+  sketch s0 on p0 { outline = ellipse(head_w, head_h) }
+  sketch s1 on p1 { outline = ellipse(head_w * grow(0.25), head_h * grow(0.25)) }
+  sketch s2 on p2 { outline = ellipse(head_w * grow(0.5), head_h * grow(0.5)) }
+  sketch s3 on p3 { outline = ellipse(head_w * grow(0.75), head_h * grow(0.75)) }
+  sketch s4 on p4 { outline = ellipse(head_w * grow(0.9), head_h * grow(0.9)) }
+  // The soft lens: a flat front and a rounded back
+  head = loft([s0, s1, s2, s3, s4], to: along(front - head_t), arrive: [0, c, -s])
+
+  // The stem, flaring into a round foot. Its top is a dome hidden in the head
+  sketch stem_plan on xz {
+    half = path([0, 0], line([foot_d / 2 - 1.2 mm, 0]), arc([foot_d / 2, 1.2 mm], radius: 1.2 mm, way: ccw), line([foot_d / 2, 3 mm]), arc([foot_d / 2 - 2.5 mm, 5.5 mm], radius: 2.5 mm, way: ccw), spline([[foot_d * 0.33, 7.4 mm], [foot_d * 0.225, 13 mm], [stem_d / 2 + 2.6 mm, 21 mm], [stem_d / 2 + 0.6 mm, 32 mm], [stem_d / 2, 42 mm]], smooth: both), line([stem_d / 2, 46 mm]), arc([0, 46 mm + stem_d / 2], radius: stem_d / 2, way: ccw))
+  }
+  stem = revolve(stem_plan, axis: y)
+  // Melts the stem into the head
+  neck = fillet(edges(stem, head, concave), 4 mm)
+  // Softens the front rim
+  rim = fillet(edges(head.start, head.sides), 2 mm)
+
+  // The bowl drops in here as its own colour
+  sketch bowl_plan on p0 { opening = ellipse(dish_w, dish_h) }
+  bowl_seat = cut(bowl_plan, depth: 6 mm)
+  // rough: a plain pocket for the board. Its holder, screws and cable path come after the look is approved
+  sketch board_plan on p0 { pocket = rect(47.5 mm, 25.2 mm, center: [-1.2 mm, 0], corner: 6 mm) }
+  board_pocket = cut(board_plan, depth: 14.5 mm)
+  // The cable leaves flat on the desk through this small arch at the back
+  // rough: not joined up inside yet
+  frame cable_face = place(origin: [0, foot_d / 2 + 2 mm, 0], z: [0, 1, 0], x: [-1, 0, 0])
+  sketch cable_plan on cable_face { opening = path([-2.1 mm, -1 mm], line([2.1 mm, -1 mm]), line([2.1 mm, 2.1 mm]), arc([-2.1 mm, 2.1 mm], radius: 2.1 mm, way: ccw)) }
+  cable_exit = cut(cable_plan, depth: 18 mm)
+
+  frame bowl_at = place(origin: along(front), z: [0, -c, s], x: [1, 0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

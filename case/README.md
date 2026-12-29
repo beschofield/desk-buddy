@@ -1,17 +1,23 @@
 # Case
 
-A 3D-printed case for the desk buddy. **Next step: make 3D models of Tulip and Gentle Ripple.** Nothing has been modelled for printing yet. The pictures so far are 2D drawings made to size.
+A 3D-printed case for the desk buddy. **Current designs: Little tulip and Slim Ripple.** Both have full first designs, but must be changed to fit the chosen cable. Print nothing yet. **To pick this up, start with [models-3d/README.md](models-3d/README.md).**
+
+The direction is minimalist: a small object or sculpture first, a gadget second. That means slim, small and light on plastic, not plain. Keep a playful idea and a steady foot.
 
 - [MEASUREMENTS.md](MEASUREMENTS.md): the board's sizes, and which ones still need checking on a real board
 - `ideas-2d/`: every sketch and mockup. Open the `.html` files in a browser, or look at the `.png` with the same name
+- [models-3d/](models-3d/README.md): next steps, print settings, and all six models with what their tap tests showed
+- In `ideas-2d/`: `5-minimal` has 23 early sketches, mostly too simple and thick. `6-slim` has the 12 the current designs came from. `7-cables` shows how both cases change for the chosen cable
 - `archive/`: the first four 3D ideas, not used
 
 ## Decisions so far
 
 | Idea | Status |
 |---|---|
-| Tulip | **Go: make a 3D model** |
-| Gentle Ripple | **Go: make a 3D model** |
+| Little tulip, Slim Ripple | Chosen. Full first designs, waiting for the cable and board measurements |
+| Orbit, Sprout | Outsides modelled only |
+| Tulip | Outside modelled and saved. On hold |
+| Gentle Ripple | Outside modelled and saved. On hold |
 | See-through shell, three versions | Saved for later, see below |
 | Slice | Dropped. The first version pointed at the ceiling, and neither upright version worked |
 | Sunflower, Totem, Periscope, Sunburst, Gumdrop | Mocked up, not taken further |

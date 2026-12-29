@@ -1,0 +1,55 @@
+partdown 3
+part "Pod and hoop" {
+  material "PLA"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PETG"
+  color "#f1e3bb"
+
+  param wide = 74 mm in 72..84 mm "Width"
+  param tall = 41 mm in 39..50 mm "Height of the pod"
+  param thick = 13.4 mm in 13..18 mm "Thickness of the pod"
+  param lean = 12 deg in 5..20 deg "Lean back"
+  param hoop_d = 70 mm in 60..80 mm "Hoop across its middle"
+  param wire = 5.4 mm in 4..8 mm "Hoop thickness"
+  param tilt = 38 deg in 25..48 deg "Hoop tilt"
+  param foot_y = 25 mm in 20..40 mm "Hoop stands back at"
+
+  let c = cos(lean)
+  let s = sin(lean)
+  // Lets the whole underside of the pod rest on the desk
+  let mid_z = tall / 2 * c - thick * s + 0.6 mm
+  let along = formula(d, is: [0, -d * c, mid_z + d * s])
+
+  // The slim pod that holds the screen
+  frame back_plane = place(origin: along(0 mm), z: [0, -c, s], x: [1, 0, 0])
+  sketch pod_plan on back_plane { outline = rect(wide, tall, corner: 18.5 mm) }
+  pod = extrude(pod_plan, thick)
+  soft_back = fillet(edges(pod.start, pod.sides), 2.5 mm)
+  soft_front = fillet(edges(pod.end, pod.sides), 2.5 mm)
+  // The hoop is the back leg. It stands behind and leans over the pod like a halo
+  let low = wire / 2 - 0.5 mm
+  let up = formula(a, is: hoop_d / 2 * (1 - cos(a)))
+  let around = plot(t, from: 0, to: 1, count: 17, at: [hoop_d / 2 * sin(t * 360 deg), foot_y - up(t * 360 deg) * sin(tilt), low + up(t * 360 deg) * cos(tilt)])
+  hoop = tube(along: spline(around), d: wire)
+
+  // Flat underneath, so it stands on the whole edge
+  sit = cut(below: xy)
+
+  frame face_plane = place(origin: along(thick), z: [0, -c, s], x: [1, 0, 0])
+  // rough: a plain pocket for the board. Its holder and screws come after the look is approved
+  sketch board_plan on face_plane { pocket = rect(44.9 mm, 24.95 mm, corner: 5.95 mm) }
+  board_pocket = cut(board_plan, depth: 10.4 mm)
+  // why: room beside the board for a right-angle USB-C plug, up to about 12 long, 12 wide and 6.5 thick
+  // rough: the plug size is a guess until a cable is picked
+  sketch plug_plan on face_plane { plug = rect(13 mm, 12 mm, center: [-28.2 mm, 0], corner: 2 mm) }
+  plug_room = cut(plug_plan, from: 4.3 mm, depth: 6.6 mm)
+  // rough: shows where the cable leaves, low in the back of the pod. Not joined up inside yet
+  frame back_out = place(origin: along(0 mm), z: [0, c, -s], x: [-1, 0, 0])
+  sketch cable_plan on back_out { opening = slot(from: [19 mm, -2 mm], to: [22 mm, -2 mm], width: 4 mm) }
+  cable_exit = cut(cable_plan, depth: 4 mm)
+
+  color hoop "#e2b84f"
+
+  // why: the glass stands 0.6 proud, so nothing blocks a swipe
+  frame screen = place(origin: along(thick + 0.6 mm), z: [0, -c, s], x: [1, 0, 0])
+}

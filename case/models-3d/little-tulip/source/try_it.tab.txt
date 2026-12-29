@@ -1,0 +1,110 @@
+{
+ "title": "Try it",
+ "show": "world",
+ "format": "4.161",
+ "physics": 8,
+ "place": "desk",
+ "result": "simulated",
+ "about": "Two steel washers and rubber feet, no cable. Feet grip at a guessed 0.6",
+ "camera": {
+  "from": [
+   "28 deg",
+   "10 deg"
+  ],
+  "at": [
+   0,
+   "8 mm",
+   "30 mm"
+  ],
+  "span": "190 mm"
+ },
+ "design": {
+  "friction": 0.6
+ },
+ "scenes": [
+  {
+   "title": "Firm tap",
+   "duration": "4 s",
+   "expect": [
+    "design stays upright",
+    "travel of design under 3 mm"
+   ],
+   "inputs": [
+    "all.zsize < 110 mm"
+   ],
+   "sliders": [
+    {
+     "name": "Tap strength",
+     "id": "f",
+     "range": [
+      "20 g",
+      "300 g"
+     ],
+     "value": "100 g",
+     "step": "10 g",
+     "shownAs": "mass (g)"
+    }
+   ],
+   "steps": [
+    {
+     "t": "1 s",
+     "for": "0.1 s",
+     "push": [
+      "board",
+      0,
+      0,
+      0
+     ],
+     "force": [
+      0,
+      "f * gravity",
+      0
+     ],
+     "button": "Tap"
+    }
+   ]
+  },
+  {
+   "title": "Sideways swipe",
+   "duration": "4 s",
+   "expect": [
+    "design stays upright",
+    "travel of design under 3 mm"
+   ],
+   "inputs": [
+    "all.zsize < 110 mm"
+   ],
+   "sliders": [
+    {
+     "name": "Swipe strength",
+     "id": "f",
+     "range": [
+      "20 g",
+      "300 g"
+     ],
+     "value": "50 g",
+     "step": "10 g",
+     "shownAs": "mass (g)"
+    }
+   ],
+   "steps": [
+    {
+     "t": "1 s",
+     "for": "0.3 s",
+     "push": [
+      "board",
+      0,
+      0,
+      0
+     ],
+     "force": [
+      "f * gravity",
+      "0.5 * f * gravity",
+      0
+     ],
+     "button": "Swipe"
+    }
+   ]
+  }
+ ]
+}

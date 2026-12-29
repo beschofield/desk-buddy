@@ -1,0 +1,88 @@
+# 3D models
+
+## Pick up here
+
+Status on 2026-12-28: Little tulip and Slim Ripple are the two chosen cases. Both will be printed, then one picked, as there is only one board. Parts are ordered and none have arrived. **Print nothing yet:** the models still have the old cable path.
+
+1. When the parts arrive, measure them (mm).
+   - Cable: metal plate, strip and black block (length, width, thickness of each), the straight plug's grip (width, thickness), cord thickness, and a side photo of it plugged into the board.
+   - Board: length, width, glass to post thickness, how far the USB socket sticks out, and how far BOOT and RESET are from the USB end.
+   - Also check the washers and rubber feet against the parts list. The feet ordered may be 6 x 2, and the models assume 8 x 2.2.
+2. Update both models for the cable, as described under "Cable chosen". Recheck tapping and swiping, then remake the 3MFs, test fits, pictures and Build it steps. The online models are the working copies; `source/` is a copy of them.
+3. Print the test fits, and fix anything that doesn't fit.
+4. Print the real cases with the settings below.
+
+### Print settings for the real cases
+
+Starting points, not tested. For a 0.4 nozzle, with as few visible layer lines as possible and a matte finish. Go through these before the real cases are printed.
+
+- Bambu PLA Matte with its own preset, kept dry; textured PEI plate
+- 0.08 layers (0.12 if too slow), first layer 0.2. Test fits can use 0.20.
+- 3 walls, Arachne, outer wall about 60 mm/s or slower; 15% gyroid infill
+- Seam aligned and painted onto the back
+- Tree supports, kept off the front faces; ironing off
+- Each piece on its own plate. Print a small front piece first to judge the finish.
+- Slim Ripple inner rings: change filament at 4.1 high. Recheck this after the model changes.
+- Tighten the screws gently
+
+## Tulip and Gentle Ripple: on hold
+
+The first two, Tulip and Gentle Ripple, are outsides only and on hold. **Not ready to print:** they are solid inside, with only a plain pocket for the board. No holder, cable path, button holes, foot weight or vents yet.
+
+| | Size, mm (wide, deep, tall) | Online, private |
+|---|---|---|
+| Tulip | 78 x 64 x 97 | [open](https://claude.ai/artifact/Uzx1vca416rAt9S84CJhip) |
+| Gentle Ripple | 96 x 40 x 71 | [open](https://claude.ai/artifact/GRcSPWGGG6Y6W914DDiyHJ) |
+
+Each folder has a `.step` file for any CAD program, a `.png` picture, and `source/`, the editable text behind the online model.
+
+## Changed from the drawings
+
+- Tulip: the stem is 16, not 11, so a USB-C plug should fit through. The foot is 64 across, not 52, to make room for weight. The cable leaves through an arch at desk level.
+- Gentle Ripple: the foot also reaches forward under the rings, so it should not tip towards you.
+
+## What we learned
+
+Simulated short taps on the screen, with no cable. Estimates, not tested for real.
+
+- Empty, both are too light. A 50 g tap knocks Tulip over and slides Gentle Ripple about 4 cm.
+- With about 90 g in the foot and rubber feet, both stay up after a 100 g tap. Tulip rocks back about 27 degrees first. A 200 g tap tips both.
+- A tall case needs a wide or heavy foot. This applies to any new idea too.
+- Gentle Ripple looks 1 to 2 too shallow beside the USB socket for an angled plug.
+- Its six shades need six filaments, and one AMS holds four.
+
+## Little tulip and Slim Ripple: first full designs
+
+Updated 2026-12-28. These have the insides too: weight, feet, board holder, cable path, button pinholes and vents. **Nothing has been printed, and the board, plug and button sizes are not confirmed.** Once the models fit the chosen cable, print the small test fit first (about 5 g), and have someone qualified check the design before it is used.
+
+| | Size, mm (wide, deep, tall) | Plastic, before supports | Total | Online, private |
+|---|---|---|---|---|
+| Little tulip | 78 x 67 x 62 | 33 g | 203 g | [open](https://claude.ai/artifact/E6GJDZUK1yjPWAdXUsygPe) |
+| Slim Ripple | 78 x 71 x 46 | 33 g | 202 g | [open](https://claude.ai/artifact/PSw845ggFoM7sZdf5Hfc75) |
+
+Each folder has the case (`.3mf`), its test fit (`-test-fit.3mf`), pictures and `source/`. The steps are in the Build it tab online. The 3MFs hold one colour, so set the others in the slicer.
+
+Parts for one case:
+
+- 2 M20 large washers (DIN 9021 / ISO 7093): 60 across, 22 hole, 4 thick, about 77 g each
+- 6 stick-on rubber feet, 8 x 2.2
+- 4 M2 x 5 pan head screws
+- DbillionDa flat 90 degree USB-C to USB-C cable (see below)
+- Epoxy or thin double-sided tape
+
+**Cable chosen 2026-12-28: DbillionDa flat 90 degree USB-C to USB-C. The models do not fit it yet, so don't print them or the test fits.** Its thin strip leaves from the plug's wide side, so it must go straight out of the back instead of down beside the board. Planned changes, sketched in `../ideas-2d/7-cables.png`: a slot behind the socket, a hook on the base for the cord, and narrower fronts (Little tulip about 70, Slim Ripple about 68). Wait for measurements of the real cable: plate, strip, black block and straight plug. Then recheck tapping and swiping.
+
+Simulated, no cable, friction guessed at 0.6:
+
+- 100 g tap in the middle: both stay put
+- 100 g sideways swipe, pressing at 50 g: Little tulip slides 8 mm, Slim Ripple 69 mm
+- 100 g upward swipe, pressing at 100 g: both tip over. Both hold at 50 g
+
+## Orbit and Sprout: outsides only
+
+Not ready to print, and too light: a 100 g tap slides them 5 to 16 cm.
+
+| | Size, mm (wide, deep, tall) | Plastic | Online, private |
+|---|---|---|---|
+| Orbit | 75 x 48 x 60 | 20 g | [open](https://claude.ai/artifact/5RaMDUnZMTvHDNUtjwQBFJ) |
+| Sprout | 84 x 68 x 53 | 22 g | [open](https://claude.ai/artifact/Rv23iZV79WUtf5LoiCCPyA) |

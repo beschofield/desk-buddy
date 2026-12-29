@@ -1,0 +1,7 @@
+partdown 3
+assembly "Orbit desk case" {
+  use shell = part("shell.part")
+  use board = part("board.part")
+  joint board_joint = fixed(shell.screen, board.seat, same_way: true)
+  check no_collisions()
+}

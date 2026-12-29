@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Slim case sketches</title>
+<meta name="claude:search" content="To-size 2D sketches of 12 slim, playful desk cases for a tiny animated touchscreen buddy, made from thin shells with feet that reach back so they stay steady when tapped. Front and side views with sizes, plastic use and target weight. A product concept sheet to compare and choose from.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1a19);--ink:light-dark(#26231f,#f3efe8);--soft:light-dark(#645e56,#b9b1a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;padding:clamp(20px,4vw,48px) max(4vw,16px)}
+main{max-width:1240px;margin:auto}
+h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px}
+header p{margin:0 0 20px;color:var(--soft);max-width:68ch}
+h2{font-size:28px;line-height:1.1;margin:52px 0 4px}
+h2+p{margin:0 0 16px;color:var(--soft);max-width:70ch}
+h3{font-size:19px;line-height:1.2;margin:10px 0 2px}
+.g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 18px}
+article p{margin:0 0 4px}article p+p{color:var(--soft);font-size:15px}
+svg{display:block;width:100%;height:auto;border-radius:14px}
+.line{overflow-x:auto}.line svg{min-width:760px}
+@media(max-width:1000px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.g{grid-template-columns:minmax(0,1fr)}}
+</style></head><body><main>
+<header><h1>Slim case sketches</h1>
+<p>Thin shells, small bodies and one playful idea each. Front on the left, side on the right, all to the same scale. Dashed lines show the hidden board. ★ marks my picks.</p>
+<p>"Steady at" is roughly what the whole thing should weigh, with a metal weight in the foot, so a firm tap (100 g) doesn't tip it. Rubber feet stop it sliding. Sizes are in mm. All numbers are first estimates.</p>
+<p>The USB plug sits beside the screen and needs about 12 mm. Screen bodies narrower than about 72 mm may need the screen a few mm off-centre, or a bit more width.</p></header>
+<div id="out"></div></main>
+<script>{
+let uid=0,DEF='';
+const BUD={frog:[4,0],chick:[0,1],octo:[2,1],crab:[4,1],manatee:[3,2],floatie:[4,2],face:[0,3],capy:[4,3],penguin:[0,5],axo:[1,5],roly:[4,5],puddle:[0,6],pom:[2,6],seal:[3,6],puffer:[1,1],lantern:[0,4]};
+// every size below is in millimetres; x=0 is the middle, y=0 is the desk, up is negative
+const S=(cx,cy,b)=>{const w=44.5,h=24.55,vw=32.93,vh=17.75,[c,r]=BUD[b],id='c'+(uid++);
+ return `<g transform="translate(${cx} ${cy})"><rect x="${-w/2}" y="${-h/2}" width="${w}" height="${h}" rx="5.75" fill="#1b1c1e"/><rect x="-21" y="-11" width="42" height="22" rx="4.5" fill="#0c0d0e"/>
+ <clipPath id="${id}"><rect x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" rx="2.2"/></clipPath><g clip-path="url(#${id})"><rect x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" fill="#2a5a41"/>
+ <svg x="${-vw/2}" y="${-vh/2}" width="${vw}" height="${vh}" viewBox="${c*300+11} ${r*250+46} 278 150"><image href="buddies.png" width="1500" height="1750"/></svg></g></g>`};
+const hex=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mix=(a,b,t)=>'#'+hex(a).map((v,i)=>Math.round(v+(hex(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const lt=(c,t)=>mix(c,'#ffffff',t),dk=(c,t)=>mix(c,'#2a1712',t);
+const grad=(tag,st,a)=>{const id='g'+(uid++);DEF+=`<${tag} id="${id}" ${a}>${st.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</${tag}>`;return `url(#${id})`};
+const vx=c=>grad('linearGradient',[[0,lt(c,.26)],[.45,c],[1,dk(c,.17)]],'x2=".12" y2="1"'); // flat face, lit from above
+const bx=c=>grad('radialGradient',[[0,lt(c,.45)],[.5,c],[1,dk(c,.26)]],'cx=".38" cy=".24" r=".9"'); // rounded form
+const hx=c=>grad('linearGradient',[[0,lt(c,.2)],[.5,c],[1,dk(c,.22)]],'x2="1" y2=".15"'); // side view
+const P=(d,f,e='')=>`<path d="${d}" fill="${f}" ${e}/>`;
+const L=(d,s,w,e='')=>`<path d="${d}" fill="none" stroke="${s}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${e}/>`;
+const sh=(x,a)=>{const id='f'+(uid++);DEF+=`<filter id="${id}" x="-.3" y="-1.5" width="1.6" height="4"><feGaussianBlur stdDeviation="2"/></filter>`;return `<ellipse cx="${x}" cy=".8" rx="${a}" ry="3.6" fill="#2a1a12" opacity=".28" filter="url(#${id})"/>`};
+// polygon with true round corners: r is one radius or one for each corner
+const rp=(p,r)=>{const n=p.length;return p.map((b,i)=>{const a=p[(i+n-1)%n],c=p[(i+1)%n],u=[a[0]-b[0],a[1]-b[1]],v=[c[0]-b[0],c[1]-b[1]],lu=Math.hypot(...u),lv=Math.hypot(...v),
+ th=Math.acos((u[0]*v[0]+u[1]*v[1])/lu/lv),want=(Array.isArray(r)?r[i]:r)/Math.tan(th/2),t=Math.min(want,lu/2,lv/2),R=t*Math.tan(th/2),s=u[0]*v[1]-u[1]*v[0]<0?1:0;
+ return `${i?'L':'M'}${b[0]+u[0]*t/lu} ${b[1]+u[1]*t/lu}A${R} ${R} 0 0 ${s} ${b[0]+v[0]*t/lv} ${b[1]+v[1]*t/lv}`}).join('')+'Z'};
+// front outline: width, height, top radius, foot radius
+const box=(w,h,a,b=a)=>rp([[-w/2,0],[-w/2,-h],[w/2,-h],[w/2,0]],[b,a,a,b]);
+const rr=(x,y,w,h,r)=>rp([[x-w/2,y+h/2],[x-w/2,y-h/2],[x+w/2,y-h/2],[x+w/2,y+h/2]],r);
+const el=(x,y,a,b)=>`M${x-a} ${y}A${a} ${b} 0 1 1 ${x+a} ${y}A${a} ${b} 0 1 1 ${x-a} ${y}Z`;
+// a leaning body with a flat base: foot front, height, lean, top depth, foot back
+const body=(x,h,a,top,back,r)=>{const t=x+h*Math.tan(a*Math.PI/180);return rp([[x,0],[t,-h],[t+top,-h],[back,0]],r)};
+const cord=(d,c)=>L(d,dk(c,.25),3.6)+L(d,c,2.6);
+const cf=c=>cord('M-20 -2C-34 -2 -48 5 -70 5',c),cs=(x,c)=>cord(`M${x-2} -2.6C${x+8} -2.6 ${x+10} -1.4 64 -1.4`,c);
+const hid=d=>L(d,'#241a16',1.2,'stroke-dasharray="2.4 2.5" opacity=".7"');
+const brd=(x,y,a)=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="0" y="-12.3" width="10.6" height="24.6" rx="1" fill="none" stroke="#241a16" stroke-width=".8" stroke-dasharray="1.8 1.8" opacity=".65"/><rect x="-1" y="-12.3" width="2.2" height="24.6" rx="1.1" fill="#151617"/></g>`;
+const line=(d,c,w=.9)=>L(d,dk(c,.36),w,'opacity=".75"')+`<g transform="translate(0 .9)">${L(d,lt(c,.5),w*.7,'opacity=".6"')}</g>`;
+const clip=(d,g)=>{const id='k'+(uid++);DEF+=`<clipPath id="${id}"><path d="${d}"/></clipPath>`;return `<g clip-path="url(#${id})">${g}</g>`};
+
+const chalk='#ece5d8',oat='#d8cab0',clay='#cd9b84',pool='#9cc1bb',sage='#a8b699',butter='#e6c983',dusk='#8fa4b8',rose='#dcaa9e',stone='#b8b1a6',terra='#c67a58';
+// a slim pod seen from the side: foot front corner, length, thickness, lean; g draws extra parts in its own axes
+const pod=(x,y,l,t,a,c,g='',r=5)=>`<g transform="translate(${x} ${y}) rotate(${a})">${P(rp([[0,0],[0,-l],[t,-l],[t,0]],r),hx(c))}${g}${brd(0,-l/2,0)}</g>`;
+const strip=(d,c,w=3.4)=>L(d,dk(c,.3),w)+L(d,c,w-.7);
+const plate=(a,b,c,y=-1.5)=>P(el(0,y+2.2,a,b),dk(c,.3))+P(el(0,y,a,b),vx(lt(c,.12)));
+const D=[
+{n:'Slim Ripple',c:pool,z:[74,44,56],y:-23,bud:'manatee',pod:[74,44,14],ex:[[330,7]],h:-23,back:38,cm:0,pick:1,
+ t:'One Ripple made slim. Three thin steps round the screen, held up by a single curved leg behind.',
+ fr:c=>P(rr(0,-22,74,44,20),vx(c))+P(rr(0,-22.2,65.6,37,16.5),dk(c,.36))+P(rr(0,-23,65,36.5,16),vx(lt(c,.22)))+P(rr(0,-22.2,56,30.6,12),dk(c,.32))+P(rr(0,-23,55.5,30,11.5),vx(lt(c,.48))),
+ sd:c=>strip('M6 -34C22 -34 24 -3 38 -2',c,6)+pod(-15,0,44,14,14,c,P('M0 -40.500H-1.800V-4H0Z',lt(c,.3))+P('M-1.800 -37H-3.400V-7.500H-1.800Z',lt(c,.5)))},
+{n:'Raindrop',c:dusk,z:[78,46,60],y:-27,bud:'octo',pod:[66,36,14],ex:[[3550,2.2]],h:-27,back:34,cm:3,pick:1,
+ t:'The ripples move to the desk. A slim screen touches down in the middle, and thin rings spread out as its foot.',
+ fr:c=>plate(39,8.5,c)+P(el(0,-2.6,30,6.300),dk(c,.28))+P(el(0,-3.4,29.6,6),vx(lt(c,.26)))+P(el(0,-4.4,20.5,4),dk(c,.28))+P(el(0,-5.2,20,3.8),vx(lt(c,.4)))+P(rr(0,-27,66,37,17),vx(c)),
+ sd:c=>P(rr(4,-1.1,60,2.2,1),hx(c))+P(rr(4,-3,45,1.8,.8),hx(lt(c,.2)))+P(rr(4,-4.8,31,1.8,.8),hx(lt(c,.35)))+pod(-9,-5.5,38,14,12,c)},
+{n:'Little tulip',c:terra,z:[74,54,58],y:-33,bud:'crab',pod:[70,38,12],ex:[[2650,2.2],[900,2]],h:-33,back:33,cm:2,
+ t:'Tulip shrunk right down: a shallow bowl, almost no stem, and a thin saucer to stand on.',
+ fr:c=>plate(31,7,lt(c,.45))+P('M-15 -2.500C-6 -4 -6 -9 -8 -15H8C6 -9 6 -4 15 -2.500Q0 1 -15 -2.500Z',vx(lt(c,.4)))+P(el(0,-32.500,37,21.500),vx(lt(c,.45)))+P(el(0,-32.500,33,18.500),grad('linearGradient',[[0,dk(c,.3)],[.55,c],[1,lt(c,.25)]],'x2="0" y2="1"')),
+ sd:c=>P(rr(4,-1.2,58,2.4,1.1),hx(lt(c,.4)))+P('M-12 -2C-1 -4 0 -9 -1 -16H11C10 -9 11 -4 22 -2Z',hx(lt(c,.4)))+`<g transform="translate(-8.500 -12) rotate(12)">${P('M0 0Q-1.500 -21 0 -42H3C17 -38 17 -4 3 0Z',hx(lt(c,.4)))}${brd(1,-21,0)}</g>`},
+{n:'Lily pad',c:sage,z:[84,44,60],y:-25,bud:'frog',pod:[66,34,14],ex:[[3700,2]],h:-25,back:36,cm:4,
+ t:'A thin round leaf with its natural notch, where the cable slips out. The screen sits on it like a frog.',
+ fr:c=>P(el(0,.7,42,9),dk(c,.35))+P(el(0,-1.500,42,9),vx(c))+P('M4 -2L27 6.800L36 3.600Z',mix(c,'#ffffff',.68))+[-38,-30,-14].map(x=>line(`M0 -2L${x} ${x<-35?-1:x<-20?3.600:5.800}`,c,.6)).join('')+P(rr(0,-25,66,36,17.500),vx(lt(c,.35))),
+ sd:c=>strip('M-27 -4Q-25 -1.600 -20 -1.600H32Q36 -1.600 37 -4',c,3)+pod(-9,-3,39,14,12,lt(c,.35))},
+{n:'Wave',c:pool,z:[76,52,62],y:-22,bud:'seal',pod:[64,34,13],ex:[[4900,2.2]],h:-22,back:42,cm:6,pick:1,
+ t:'One thin sheet runs along the desk, rises, and curls over the screen like a small wave.',
+ fr:c=>P(rr(0,-25,76,50,13),vx(dk(c,.08)))+P(rr(0,-20.500,65,35,13),vx(lt(c,.45)))+P('M-38 -36C-37 -50 -31 -52 -24 -52H24C31 -52 37 -50 38 -36C30 -42 20 -38.500 10 -41S-12 -37.500 -20 -40.500S-34 -40 -38 -36Z',vx(lt(c,.3)),`stroke="${dk(c,.3)}" stroke-width=".5"`),
+ sd:c=>strip('M41 -1.800C22 -1.800 12 -6 10.500 -22C9 -40 6 -50 -7 -50C-15 -50 -19 -46 -18 -41',c,3.600)+pod(-14,0,37,13,12,lt(c,.4))},
+{n:'Ribbon loop',c:clay,z:[70,48,60],y:-25,bud:'capy',pod:[64,34,13],ex:[[5000,2]],h:-25,back:42,cm:8,
+ t:'A single band goes under, up the front, over the top and rolls into a curl behind.',
+ fr:c=>P(rr(0,-24,70,48,9),vx(c))+line('M-34.500 -43H34.500',c,.7)+line('M-34.500 -6H34.500',c,.7)+P(rr(0,-25,51,31,9),dk(c,.2)),
+ sd:c=>strip('M40 -1.800H-13Q-19 -1.800 -17.500 -8L-10.500 -42Q-9 -47 -3 -47C14 -47 26 -38 26 -26C26 -16 14 -14 13 -22C13 -26 18 -27 19 -24',c,3.600)+`<g transform="translate(-14.500 -25) rotate(11.500)">${brd(0,0,0)}</g>`},
+{n:'Scallop',c:rose,z:[86,46,54],y:-20.5,bud:'axo',pod:[58,32,13],ex:[[2500,2.2],[300,7]],h:-20.5,back:36,cm:1,pick:1,
+ t:'A thin seashell fans out behind the screen. The ribs keep it stiff, so the wall can be very thin.',
+ fr:c=>{const N=9,R=41,pt=i=>{const a=Math.PI*(1-i/N);return [R*Math.cos(a),-4-R*Math.sin(a)*.96]};let d=`M-12 0L${pt(0).join(' ')}`;for(let i=1;i<=N;i++)d+=`A8 8 0 0 1 ${pt(i).join(' ')}`;d+='L12 0Z';
+  return P(d,vx(c),`stroke="${dk(c,.2)}" stroke-width=".5"`)+Array.from({length:N-1},(_,i)=>line(`M0 -2L${pt(i+1).join(' ')}`,c,.9)).join('')+P(rr(0,-20.500,51,31,9),vx(lt(c,.45)))},
+ sd:c=>strip('M2 -28C18 -28 22 -3 36 -2',c,6)+strip('M-9 -1.800C-4 -14 -2 -32 1 -44',c,4)+pod(-15,-3,34,12,11,lt(c,.35))},
+{n:'Orbit',c:butter,z:[72,66,52],y:-21,bud:'pom',pod:[70,38,14],ex:[[215,18]],h:-21,back:37,cm:0,
+ t:'A slim screen leaning on one thin hoop. The hoop is both the back leg and the drawing.',
+ fr:c=>L('M-31 -33A31 31 0 1 1 31 -33A31 31 0 1 1 -31 -33',dk(c,.34),4.600)+L('M-31 -33A31 31 0 1 1 31 -33A31 31 0 1 1 -31 -33',c,3.600)+P(rr(0,-20,70,40,18),vx(lt(c,.4)),`stroke="${dk(c,.18)}" stroke-width=".4"`),
+ sd:c=>strip('M35 -2.200L-3 -64',c,4.400)+pod(-15,0,40,14,12,lt(c,.4))},
+{n:'Snail',c:oat,z:[68,48,66],y:-20,bud:'roly',pod:[68,38,14],ex:[[3600,2]],h:-20,back:44,cm:7,
+ t:'From the front, a slim screen with a shell peeking over. From the side, a full spiral with the cable wound inside.',
+ fr:c=>P(rr(0,-24,30,48,6),vx(dk(c,.16)))+line('M-14.500 -43H14.500',c,.8)+P(rr(0,-19.500,68,39,18),vx(c))+P(rr(0,-19.500,55,31,12),vx(lt(c,.4)),`stroke="${dk(c,.25)}" stroke-width=".5"`),
+ sd:c=>strip('M46 -1.800H20C8 -1.800 -2 -12 -2 -24C-2 -37 8 -46 20 -46C33 -46 41 -36 41 -25C41 -14 32 -8 22 -8C12 -8 6 -15 6 -24C6 -33 12 -38 20 -38C28 -38 33 -32 33 -25C33 -19 28 -16 23 -16C17 -16 14 -20 14 -24C14 -28 18 -30 21 -29',c,3.400)+pod(-17,0,39,14,10,c)},
+{n:'Paper fold',c:stone,z:[84,48,56],y:-25,bud:'penguin',pod:[58,34,12],ex:[[5200,1.8]],h:-25,back:38,cm:6,
+ t:'A stiff little sheet, creased once down each side and once along the top, standing like a card.',
+ fr:c=>P('M-42 0L-29 -48H29L42 0Z',vx(c))+P('M-42 0L-29 -48L-27 -7Z',dk(c,.2))+P('M42 0L29 -48L27 -7Z',dk(c,.3))+P('M-42 0L-27 -7H27L42 0Z',lt(c,.42))+P('M-29 -48H29L27 -7H-27Z',vx(lt(c,.18))),
+ sd:c=>P('M-18 0L-9 -48L-6.500 -48L38 0H34L-4.500 -40L-4 0Z',hx(c),'stroke-linejoin="round"')+`<g transform="translate(-13.300 -25) rotate(10.600)">${brd(0,0,0)}</g>`},
+{n:'Sprout',c:sage,z:[88,46,60],y:-27,bud:'chick',pod:[66,38,13],ex:[[2600,2.4]],h:-27,back:36,cm:5,
+ t:'A slim oval held up by three thin leaves, two to the sides and one behind.',
+ fr:c=>['','scale(-1 1)'].map(k=>`<g transform="${k}">${P('M2 -9C14 -16 34 -13 44 1C30 5 10 3 2 -3Z',vx(dk(c,.08)),`stroke="${dk(c,.3)}" stroke-width=".5"`)}${line('M4 -6C16 -8 30 -6 41 0',c,.7)}</g>`).join('')+P(el(0,-27,34.500,19.500),vx(lt(c,.5)),`stroke="${dk(c,.18)}" stroke-width=".4"`),
+ sd:c=>P('M-2 -9C-10 -14 -20 -8 -24 0C-14 1 -4 0 2 -3Z',hx(c))+P('M0 -12C14 -16 30 -10 37 0C22 1 8 0 0 -3Z',hx(dk(c,.08)))+pod(-10,-7,39,13,12,lt(c,.5),'',6)},
+{n:'Moonrise',c:chalk,z:[80,58,56],y:-20,bud:'puffer',pod:[66,34,13],ex:[[2300,2.4],[1400,2.4]],h:-20,back:36,cm:4,
+ t:'A thin disc rises off-centre behind a slim screen. The disc folds back at the desk to make the foot.',
+ fr:c=>P(el(13,-30,27,28),vx(butter))+P(rr(-3,-19,68,38,18),vx(c),`stroke="${dk(c,.2)}" stroke-width=".4"`),x:-3,
+ sd:c=>strip('M36 -1.700H8Q2 -1.700 3 -7L11 -56',butter,3.400)+pod(-15,0,38,13,11,c)},
+];
+D.forEach((q,i)=>{q.id=64+i;q.bg=mix(q.c,'#ffffff',.74);const [w,h,t]=q.pod;
+ // plastic: a 1.6 mm shell round the pod plus the thin parts, solid PLA at 1.24 g/cm3
+ q.g=Math.round(((2*w*h*.93+2*(w+h)*.88*t)*1.6+q.ex.reduce((s,[a,k])=>s+a*k,0))*1.24e-3);
+ // rough total weight to stay put: a 1 N push at the middle of the glass must not lift the front
+ q.s=Math.round(1000*-q.h/9.81/(q.back-q.cm)/10)*10});
+const pic=q=>{DEF='';const g=cord('M-18 -2C-34 -1 -48 6 -70 6',q.c)+sh(0,q.z[0]*.47)+q.fr(q.c)+S(q.x||0,q.y,q.bud)+`<g transform="translate(101 0)">${cs(q.back,q.c)+sh(7,31)+q.sd(q.c)}</g>`;
+ return `<svg viewBox="-66 -76 218 94" role="img" aria-label="${q.n}, front and side"><defs>${DEF}</defs><path d="M-70 -90H160V22H-70Z" fill="${q.bg}"/><path d="M-70 -9H160V22H-70Z" fill="${dk(q.bg,.07)}"/>${g}</svg>`};
+document.getElementById('out').innerHTML='<div class="g">'+D.map(q=>`<article>${pic(q)}<h3>${q.id}. ${q.n}${q.pick?' ★':''}</h3><p>${q.t}</p><p>${q.z[0]} wide, ${q.z[1]} tall, ${q.z[2]} deep. About ${q.g} g of plastic. Steady at ${q.s} g.</p></article>`).join('')+'</div>';
+console.log(D.map(q=>[q.id,q.n,q.g,q.s].join(' ')).join(' | ')+' | One Ripple '+Math.round((2*84*58*.93+2*(84+58)*.88*27+84*40)*1.6*1.24e-3));
+}</script></body></html>

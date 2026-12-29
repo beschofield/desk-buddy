@@ -1,0 +1,58 @@
+partdown 3
+part "Pod on three leaves" {
+  material "PLA"
+  made by print(walls: 3, infill: 15)
+  or made by print, material "PETG"
+  color "#dfe6cf"
+
+  param wide = 78 mm in 76..88 mm "Width"
+  param tall = 44 mm in 42..52 mm "Height of the pod"
+  param thick = 13.4 mm in 13..18 mm "Thickness of the pod"
+  param lean = 12 deg in 5..20 deg "Lean back"
+  param centre_z = 29 mm in 26..40 mm "Middle of the pod above the desk"
+  param leaf_l = 44 mm in 34..56 mm "Leaf length"
+  param leaf_w = 26 mm in 16..32 mm "Leaf width"
+  param leaf_t = 2.4 mm in 1.6..4 mm "Leaf thickness"
+  param splay = 112 deg in 95..130 deg "Side leaves turn forward by"
+
+  let c = cos(lean)
+  let s = sin(lean)
+  let along = formula(d, is: [0, 7 mm - d * c, centre_z + d * s])
+
+  // The slim oval that holds the screen
+  frame back_plane = place(origin: along(0 mm), z: [0, -c, s], x: [1, 0, 0])
+  sketch pod_plan on back_plane { outline = ellipse(wide, tall) }
+  pod = extrude(pod_plan, thick)
+  soft_back = fillet(edges(pod.start, pod.sides), 4 mm)
+  soft_front = fillet(edges(pod.end, pod.sides), 2.5 mm)
+  // One leaf: it leaves the seed, arches over and comes down to its tip. a is its direction, 0 being straight back
+  let half_w = formula(t, is: leaf_w / 2 * (0.06 + 0.94 * sin(179.9 deg * (0.12 + 0.88 * t) * (0.7 + 0.3 * (0.12 + 0.88 * t)))))
+  let leaf_z = formula(t, u, is: 8.5 mm + 7 mm * t - 15.6 mm * t * t - (1.4 mm * u * u + 1.4 mm * abs(u)) * (1 - t))
+  let spot = formula(a, l, t, u, is: [sin(a) * l * t + cos(a) * u * half_w(t), cos(a) * l * t - sin(a) * u * half_w(t), leaf_z(t, u)])
+  let leaf = formula(a, l, is: plot(t, from: 0, to: 1, count: 9, at: plot(u, from: -1, to: 1, count: 7, at: spot(a, l, t, u))))
+  back_leaf = skin(leaf(0 deg, leaf_l), thick: leaf_t)
+  right_leaf = skin(leaf(splay, leaf_l), thick: leaf_t)
+  left_leaf = skin(leaf(-splay, leaf_l), thick: leaf_t)
+
+  // The seed joins the leaves to the pod
+  // why: it is large enough to hide a small steel weight
+  sketch seed_plan on xz { half = path([0, 0], line([11 mm, 0]), arc([9 mm, 12 mm], through: [13 mm, 5 mm]), line([0, 14 mm])) }
+  seed = revolve(seed_plan, axis: y)
+
+  // Flat underneath
+  sit = cut(below: xy)
+
+  frame face_plane = place(origin: along(thick), z: [0, -c, s], x: [1, 0, 0])
+  // rough: a plain pocket for the board. Its holder and screws come after the look is approved
+  sketch board_plan on face_plane { pocket = rect(44.9 mm, 24.95 mm, corner: 5.95 mm) }
+  board_pocket = cut(board_plan, depth: 10.4 mm)
+  // why: room beside the board for a right-angle USB-C plug, up to about 12 long, 12 wide and 6.5 thick
+  // rough: the plug size is a guess until a cable is picked
+  sketch plug_plan on face_plane { plug = rect(13 mm, 12 mm, center: [-28.2 mm, 0], corner: 2 mm) }
+  plug_room = cut(plug_plan, from: 4.3 mm, depth: 6.6 mm)
+  color back_leaf + left_leaf + right_leaf "#8fa876"
+  color seed "#a9bd90"
+
+  // why: the glass stands 0.6 proud, so nothing blocks a swipe
+  frame screen = place(origin: along(thick + 0.6 mm), z: [0, -c, s], x: [1, 0, 0])
+}
