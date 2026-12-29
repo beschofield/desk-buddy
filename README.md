@@ -42,7 +42,7 @@ These two are being made first. Each is 7 to 8 cm wide, about 3 inches.
 
 <img src="art/other-cases.png" width="480" alt="Orbit, with a yellow hoop. Sprout, standing on three leaves. Tulip, on a tall stem. Gentle Ripple, with six rings around the screen.">
 
-More art: [case sketches](case/ideas-2d/6-slim.png) and [characters that weren't picked](rounds/README.md).
+More art: [case sketches](case/ideas-2d) and [characters that weren't picked](rounds/README.md).
 
 ---
 
