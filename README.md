@@ -8,9 +8,9 @@
 
 ## One buddy, six moods
 
-Every buddy has the same six moods. Here is Octopus, who changes color with each one.
+Every buddy has the same six moods. Here is Octavia, who changes color with each one.
 
-<img src="art/moods.png" width="480" alt="Octopus in six moods. Content: its everyday mood, bouncing around the screen. Surprised: tap it, and it pops up to say hello. Happy: after a hello, or a good drink of rain. Dizzy: you tapped it five times fast, or shook it. Sleepy: nobody has touched it for a while. Thirsty: every few hours, so press and hold to make it rain.">
+<img src="art/moods.png" width="480" alt="Octavia the octopus in six moods. Content: its everyday mood, bouncing around the screen. Surprised: tap it, and it pops up to say hello. Happy: after a hello, or a good drink of rain. Dizzy: you tapped it five times fast, or shook it. Sleepy: nobody has touched it for a while. Thirsty: every few hours, so press and hold to make it rain.">
 
 ## Meet all 35
 
