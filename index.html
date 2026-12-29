@@ -67,6 +67,7 @@ figure{margin:0}figcaption{display:none}
 #hownote{font-size:14px}
 @media(max-width:900px){#pk{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){#bar{position:static}#top{gap:0 4px}#tabs{gap:0}#tabs button{padding:0 12px;font-size:16px}#fav{padding:0 12px;font-size:14px}#head{display:none}.six{grid-template-columns:repeat(3,minmax(0,1fr))}.nm{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center}.six h3{padding:4px 6px 0;font-size:20px}figcaption{display:block;text-align:center;font-size:14px;font-weight:500;margin-top:3px}}
+.row h3 small{display:block;font-size:14px;font-weight:400;line-height:1.3}
 </style></head><body><main>
 <h1>Desk buddy lineup</h1>
 <div id="top"><div id="tabs" role="tablist" aria-label="Views"><button role="tab" id="t-play" aria-controls="pane-play" data-v="play">Play</button><button role="tab" id="t-moods" aria-controls="pane-moods" data-v="moods">All moods</button><button role="tab" id="t-swipe" aria-controls="pane-swipe" data-v="swipe">Swipe</button><button role="tab" id="t-picker" aria-controls="pane-picker" data-v="picker">Picker</button></div><button id="fav" type="button">Hide favorites</button></div>
@@ -522,19 +523,22 @@ const mk=(cv,b,i)=>{cv.width=W*2;cv.height=H*2;const x=cv.getContext('2d');x.sca
 const $=i=>document.getElementById(i);
 $('bar').innerHTML=MOODS.map(m=>`<button class="m" id="m-${m}" data-m="${m}" aria-pressed="${m==='content'}">${m[0].toUpperCase()+m.slice(1)}</button>`).join('')+'<button class="m" id="say">Say an affirmation</button>';
 const G=[['Your favorites','The thirty-five you picked.'],['Round 4, not picked','Seals, manatees, stingrays and hippos.'],['Round 3, not picked','Half animal, half something else, plus some odd creatures.'],['Round 2, not picked','Weirder plants, classic animals and strange animals.'],['Round 1, not picked','All plants.'],['The first sketch','The very first idea, before the rounds began.']];
-$('grid').innerHTML=G.map(([h,q],k)=>`<section><h2>${h}</h2><p>${q}</p><div class="cards">`+B.map((b,i)=>b.g!==k?'':`<div class="card"><button class="scr" data-i="${i}" aria-label="${b.n}: tap to say hello, hold to rain"><canvas></canvas></button><div class="row"><h3>${b.n}</h3>${k<2?`<button class="all" data-i="${i}">All moods</button>`:''}</div><p>${b.note}</p></div>`).join('')+'</div></section>').join('');
+// what each favorite is called, copied from names/names.txt. The n in the list above stays the same, because saved choices use it
+const NAMES={'Pea trio':'The Peabodys', 'Seedling':'Simon', 'Dandelion':'Daphne', 'Kelp':'Kelsey', 'Frog':'Fanny', 'Chick':'Benedict', 'Puffer':'Penelope', 'Octopus':'Octavia', 'Jelly':'Jolene', 'Teacup crab':'Theodore', 'Slowpoke':'Sally', 'Tubs':'Tabitha', 'Walkies':'Dexter', 'Manatee':'Manny', 'Floatie':'Harriet', 'Just a face':'Casper', 'Snapper':'Audrey II', 'Radish':'Rhonda', 'Narwhal':'Norman', 'Capybara':'Barbara', 'Lantern':'Angela', 'Cactus':'Cassidy', 'Stinky':'Becca', 'Mandrake':'Peter', 'Tumbleweed':'Mary Jane', 'Penguin':'Amelia', 'Axolotl':'Elizabeth', 'Noodle':'Nadia', 'Moth':'Timothy', 'Roly-poly':'Polly', 'Puddle':'Angus', 'Urchin':'Archie', 'Pom-pom':'Libby', 'Seal':'Selma', 'Stingray':'Annabelle'};
+const called=b=>b.g===0&&NAMES[b.n]||b.n;
+$('grid').innerHTML=G.map(([h,q],k)=>`<section><h2>${h}</h2><p>${q}</p><div class="cards">`+B.map((b,i)=>b.g!==k?'':`<div class="card"><button class="scr" data-i="${i}" aria-label="${called(b)}: tap to say hello, hold to rain"><canvas></canvas></button><div class="row"><h3>${called(b)}${called(b)===b.n?'':`<small>${b.n}</small>`}</h3>${k<2?`<button class="all" data-i="${i}">All moods</button>`:''}</div><p>${b.note}</p></div>`).join('')+'</div></section>').join('');
 const cap=m=>m[0].toUpperCase()+m.slice(1);
 $('head').innerHTML='<span></span>'+MOODS.map(m=>`<span>${cap(m)}</span>`).join('');
 // earlier rounds are on the Play tab only
-$('rows').innerHTML=G.slice(0,2).map(([h],k)=>`<section><h2>${h}</h2>`+B.map((b,i)=>b.g!==k?'':`<div class="six" id="row-${i}"><div class="nm"><h3>${b.n}</h3>${k?'':`<button class="cut" data-n="${b.n}">Cut</button>`}</div>${MOODS.map(m=>`<figure><canvas role="img" aria-label="${b.n}, ${m}"></canvas><figcaption>${cap(m)}</figcaption></figure>`).join('')}</div>`).join('')+'</section>').join('');
+$('rows').innerHTML=G.slice(0,2).map(([h],k)=>`<section><h2>${h}</h2>`+B.map((b,i)=>b.g!==k?'':`<div class="six" id="row-${i}"><div class="nm"><h3>${called(b)}</h3>${k?'':`<button class="cut" data-n="${b.n}">Cut</button>`}</div>${MOODS.map(m=>`<figure><canvas role="img" aria-label="${called(b)}, ${m}"></canvas><figcaption>${cap(m)}</figcaption></figure>`).join('')}</div>`).join('')+'</section>').join('');
 // trimming the lineup: which favorites are marked to go, remembered in this browser
 let cuts=[];try{cuts=JSON.parse(localStorage.getItem('buddy-cut'))||[]}catch{}
 const FAV=B.filter(b=>b.g===0).map(b=>b.n);cuts=FAV.filter(n=>cuts.includes(n));
-function trim(){document.querySelectorAll('.cut').forEach(k=>{const out=cuts.includes(k.dataset.n);k.closest('.six').classList.toggle('out',out);k.textContent=out?'Keep':'Cut';k.setAttribute('aria-label',(out?'Keep ':'Cut ')+k.dataset.n)});
+function trim(){document.querySelectorAll('.cut').forEach(k=>{const out=cuts.includes(k.dataset.n);k.closest('.six').classList.toggle('out',out);k.textContent=out?'Keep':'Cut';k.setAttribute('aria-label',(out?'Keep ':'Cut ')+(NAMES[k.dataset.n]||k.dataset.n))});
   $('count').textContent=`${FAV.length-cuts.length} staying, ${cuts.length} cut`;$('all29').hidden=!cuts.length;$('list').hidden=true;$('copy').textContent='Copy my list';try{localStorage.setItem('buddy-cut',JSON.stringify(cuts))}catch{}}
 $('rows').onclick=e=>{const n=e.target.dataset.n;if(!n)return;cuts=cuts.includes(n)?cuts.filter(x=>x!==n):[...cuts,n];trim()};
 $('all29').onclick=()=>{cuts=[];trim();$('copy').focus()};
-$('copy').onclick=async()=>{const w=`Staying: ${FAV.filter(n=>!cuts.includes(n)).join(', ')||'nobody'}\nCut: ${cuts.join(', ')||'nobody'}`;try{await navigator.clipboard.writeText(w);$('copy').textContent='Copied'}catch{$('list').hidden=false;$('list').value=w;$('list').select()}};
+$('copy').onclick=async()=>{const say=a=>a.map(n=>NAMES[n]||n).join(', ')||'nobody',w=`Staying: ${say(FAV.filter(n=>!cuts.includes(n)))}\nCut: ${say(cuts)}`;try{await navigator.clipboard.writeText(w);$('copy').textContent='Copied'}catch{$('list').hidden=false;$('list').value=w;$('list').select()}};
 trim();
 const A=[...document.querySelectorAll('#grid canvas')].map((v,i)=>mk(v,B[i],i));
 // one still-in-place cell per mood, no words, so all six can be compared
@@ -568,10 +572,10 @@ try{cur=Math.max(0,F.findIndex(b=>b.n===localStorage.getItem('buddy-now')))}catc
 const around=k=>(k+N)%N;let to=0;
 function frame(){const a=D[cur];a.g=buf[0];paint(a);lx.drawImage(buf[0].canvas,Math.round(off*2),0);
   if(dir&&off){const b=D[to];b.g=buf[1];paint(b);lx.drawImage(buf[1].canvas,Math.round((off+dir*W)*2),0)}}
-function name(){$('who').innerHTML=`${F[cur].n}<span>${cur+1} of ${N}</span>`;$('screen').setAttribute('aria-label',F[cur].n+': tap to say hello, hold to rain, swipe or use arrow keys to switch')}
+function name(){$('who').innerHTML=`${called(F[cur])}<span>${cur+1} of ${N}</span>`;$('screen').setAttribute('aria-label',called(F[cur])+': tap to say hello, hold to rain, swipe or use arrow keys to switch')}
 // dir 1 brings the next buddy in from the right, -1 the previous one from the left
 function aim(d,k){dir=d;to=k??around(cur+d);const s=D[to];Object.assign(s,{rain:false,held:false,dry:false,wet:0,cl:0,drops:[],bits:[],aff:'',hold:'content',left:0,x:W/2,y:H-9-s.b.foot,next:5+Math.random()*5});set(s,'content');s.p=pose('content')}
-function land(){cur=to;off=0;dir=0;goal=null;quiet=0;const s=D[cur];set(s,'happy');s.word=F[cur].n+'!';s.left=1.8;name();try{localStorage.setItem('buddy-now',F[cur].n)}catch{}if(still){s.p=pose('happy');frame()}}
+function land(){cur=to;off=0;dir=0;goal=null;quiet=0;const s=D[cur];set(s,'happy');s.word=called(F[cur])+'!';s.left=1.8;name();try{localStorage.setItem('buddy-now',F[cur].n)}catch{}if(still){s.p=pose('happy');frame()}}
 function go(d,k){if(drag)return;if(goal!==null)goal?land():(off=0,dir=0,goal=null);aim(d,k);if(still)land();else goal=-d*W}
 function tick(d){step(D[cur],d);if(dir)step(D[to],d);
   if(goal!==null){off+=(goal-off)*(1-Math.exp(-d*14));if(Math.abs(goal-off)<1.5){if(goal)land();else{off=0;dir=0;goal=null}}}
@@ -627,10 +631,10 @@ const PK=(()=>{
   const say=w=>{note=w;noteFor=1.6};
   function open(m){mode=m;page=m==='jump'?Math.floor(Math.max(0,list().indexOf(me.i))/6):0;want=1;ox=0;goalX=null;note=''}
   function shut(){want=0;ox=0;goalX=null;if(!inn.has(F[me.i].n))me=who(list()[0])}
-  function hi(i){me=who(i);set(me,'happy');me.word=F[i].n+'!';me.left=1.8}
+  function hi(i){me=who(i);set(me,'happy');me.word=called(F[i])+'!';me.left=1.8}
   function tap(x,y){if(!want){poke(me);return}const row=y*2<H?0:1,k=items()[page*6+row*3+Math.max(0,Math.min(2,Math.floor(x*3/W)))];if(k===undefined)return;
     if(k==='edit'){open('edit');return}if(k==='done'){shut();return}if(mode==='jump'){hi(k);shut();return}
-    const n=F[k].n;noteTop=row===1;if(inn.has(n)){if(inn.size===1){say('Someone has to stay!');return}inn.delete(n);say(n+' is asleep')}else{inn.add(n);say(n+' is awake!')}hop[k]=clock;try{localStorage.setItem('buddy-picker2',JSON.stringify([...inn]))}catch{}}
+    const n=F[k].n;noteTop=row===1;if(inn.has(n)){if(inn.size===1){say('Someone has to stay!');return}inn.delete(n);say(called(F[k])+' is asleep')}else{inn.add(n);say(called(F[k])+' is awake!')}hop[k]=clock;try{localStorage.setItem('buddy-picker2',JSON.stringify([...inn]))}catch{}}
   const next=v=>{const l=list();you=who(l[(l.indexOf(me.i)+v+l.length)%l.length]);side=v};
   function settle(){if(goalX&&sheet){page-=Math.sign(goalX)}else if(goalX&&you)hi(you.i);ox=0;goalX=null;you=null}
   function tickP(d){clock+=d;if(noteFor>0&&(noteFor-=d)<=0)note='';if(sheet<1)step(me,d);if(you)step(you,d);
