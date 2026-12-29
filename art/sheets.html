@@ -1,0 +1,86 @@
+<style>
+html,body{margin:0!important;padding:0!important;background:none!important;min-height:0!important;max-width:none!important}
+#sheet{width:360px;box-sizing:border-box;font-family:Fredoka,system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased}
+#sheet *{box-sizing:border-box;margin:0}
+.grid{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.cell{background:#2a5940;border-radius:14px;overflow:hidden;text-align:center}
+#sheet canvas{background:none;border:0;border-radius:0}
+#sheet .s{background:#2a5940;border-radius:12px}
+.cell canvas{display:block;width:100%}
+.cell b{display:block;font-weight:600}
+.who{width:114px;padding-bottom:9px}.who b{font-size:15px;line-height:18px}
+.mood{width:176px;padding:2px 10px 13px}.mood b{font-size:21px;line-height:26px}.mood span{display:block;font-size:14.5px;line-height:18px;color:#d9ecdd;text-wrap:balance}
+.shot{position:relative;overflow:hidden;border-radius:18px;background:var(--bg)}
+.shot .r{position:absolute;overflow:hidden;mix-blend-mode:multiply}.shot .r img{position:absolute;filter:brightness(1.03);max-width:none}
+.shot .s{position:absolute;left:0;top:0;transform-origin:0 0;border-radius:12px;background:#2a5940}
+.lab{position:absolute;left:0;right:0;bottom:9px;text-align:center;font-weight:600;font-size:16px;color:#33302c}
+</style>
+<script>
+(async()=>{
+const HERO='Octopus',X=/*DATA*/null;
+const name=n=>X.names[n]||n, bud=n=>B.find(b=>b.g===0&&b.n===n);
+document.body.innerHTML='<div id="sheet"></div>';
+const S=document.getElementById('sheet');
+const AT={content:1.2,happy:.34,surprised:.2,dizzy:.35,sleepy:1.1,thirsty:1};
+// one buddy, standing still, drawn at k times its real size with its middle at x and its feet at y
+function draw(ctx,n,m,x,y,k){const b=bud(n);g=ctx;p=pose(m);t=n==='Tumbleweed'?.5:AT[m];mood=m;seed=B.indexOf(b)*1.3;
+  const q=m==='sleepy'?.05:m==='thirsty'?.07:0;ctx.save();ctx.translate(x,y);ctx.scale(k,k);
+  at(0,0,m==='dizzy'?.14:0,()=>{g.translate(0,-b.foot);b.d()},1+q,1-q);ctx.restore()}
+function canvas(w,h){const c=document.createElement('canvas');c.width=w*3;c.height=h*3;c.style.aspectRatio=w+'/'+h;const x=c.getContext('2d');x.scale(3,3);return[c,x]}
+// where the paint is, measured from the feet, at real size
+function box(n,top=150){const c=document.createElement('canvas');c.width=300;c.height=240;const x=c.getContext('2d',{willReadFrequently:true});
+  draw(x,n,'content',150,180,1);const d=x.getImageData(0,0,300,240).data;let a=300,b=0,u=240,v=0;
+  for(let j=Math.max(0,180-top);j<240;j++)for(let i=0;i<300;i++)if(d[(j*300+i)*4+3]>40){a=Math.min(a,i);b=Math.max(b,i);u=Math.min(u,j);v=Math.max(v,j)}
+  return[a-150,u-180,b-149,v-179]}
+function fit(ctx,n,w,h,pad,max,m='content'){const top=n==='Slowpoke'?96:150,[a,u,b,v]=box(n,top),k=Math.min(max,(w-2*pad)/(b-a),(h-2*pad)/(v-u));
+  const y=n==='Slowpoke'?-u*k:h/2-(u+v)/2*k;draw(ctx,n,m,w/2-(a+b)/2*k,y,k)}
+const cell=(cls,cv,html)=>{const d=document.createElement('div');d.className='cell '+cls;d.append(cv);d.insertAdjacentHTML('beforeend',html);return d};
+const grid=()=>{const d=document.createElement('div');d.className='grid';S.append(d);return d};
+
+function people(list){const G=grid();for(const n of list){const[c,x]=canvas(114,96);fit(x,n,114,96,9,.95);G.append(cell('who',c,`<b>${name(n)}</b>`))}}
+
+function moods(n,only){const G=grid();for(const[m,h,w]of[
+  ['content','Content','Its everyday mood. It bounces around the screen.'],
+  ['surprised','Surprised','Tap it, and it pops up to say hello.'],
+  ['happy','Happy','After a hello, or a good drink of rain.'],
+  ['dizzy','Dizzy','You tapped it five times fast, or shook it.'],
+  ['sleepy','Sleepy','Nobody has touched it for a while.'],
+  ['thirsty','Thirsty','Every few hours. Press and hold to make it rain.']]){
+  const[c,x]=canvas(156,122);draw(x,n,m,78,112,1);G.append(cell('mood',c,only?`<b>${h}</b>`:`<b>${h}</b><span>${w}</span>`))}}
+
+// the green screen in a case picture, found by its colour: three corners of a slanted rectangle
+async function shot(id,quad){const im=new Image();im.src=X.cases[id];await im.decode();const W2=im.width/2,H2=im.height/2,c=document.createElement('canvas');c.width=W2;c.height=H2;
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,-quad*W2,0);const d=x.getImageData(0,0,W2,H2).data;
+  const green=(i,j)=>{const o=(j*W2+i)*4,[r,G,b]=[d[o],d[o+1],d[o+2]];return r<50&&G>60&&G<105&&b>40&&b<85&&G-r>25},ink=(i,j)=>{const o=(j*W2+i)*4;return Math.min(d[o],d[o+1],d[o+2])<240};
+  let a=W2,b=0,u=H2,v=0,A1=W2,B1=0,U1=H2,V1=0;const cols={},rows={};
+  for(let j=0;j<H2;j++)for(let i=0;i<W2;i++){if(ink(i,j)){A1=Math.min(A1,i);B1=Math.max(B1,i);U1=Math.min(U1,j);V1=Math.max(V1,j)}
+    if(green(i,j)){a=Math.min(a,i);b=Math.max(b,i);u=Math.min(u,j);v=Math.max(v,j);(cols[i]??=[j,j])[1]=j;(rows[j]??=[i,i])[1]=i}}
+  const line2=(o,lo,hi,k)=>{const P=[];for(let q=lo;q<=hi;q++)if(o[q])P.push([q,o[q][k]+(k?1:0)]);const n=P.length,mx=P.reduce((s,q)=>s+q[0],0)/n,my=P.reduce((s,q)=>s+q[1],0)/n;
+    const s=P.reduce((s,q)=>s+(q[0]-mx)*(q[1]-my),0)/P.reduce((s,q)=>s+(q[0]-mx)**2,0);return[s,my-s*mx]};
+  const w=b-a,h=v-u,sl=quad?0:1;
+  // slanted: the top edge spans the middle columns, the left edge the middle rows
+  const T=line2(cols,a+w*.3|0,a+w*.6|0,0),Bo=line2(cols,a+w*.4|0,a+w*.7|0,1),L=line2(rows,u+h*(sl?.3:.2)|0,u+h*(sl?.5:.8)|0,0),R=line2(rows,u+h*(sl?.55:.2)|0,u+h*(sl?.7:.8)|0,1);
+  const X2=(p,q)=>{const y=(p[0]*q[1]+p[1])/(1-p[0]*q[0]);return[q[0]*y+q[1],y]};
+  return{im,quad,box:[A1,U1,B1+1,V1+1],tl:X2(T,L),tr:X2(T,R),bl:X2(Bo,L),W2,H2}}
+// put that picture in a card with its middle at cx and its feet at fy, k times its size, with a buddy on its screen
+function place(card,s,cx,fy,k,n,m='content'){const[a,u,b,v]=s.box,ox=cx-(a+b)/2*k,oy=fy-v*k;
+  card.insertAdjacentHTML('beforeend',`<div class="r" style="left:${ox}px;top:${oy}px;width:${s.W2*k}px;height:${s.H2*k}px"><img src="${s.im.src}" style="width:${s.W2*2*k}px;left:${-s.quad*s.W2*k}px;top:0"></div>`);
+  const P=q=>[ox+q[0]*k,oy+q[1]*k],[x0,y0]=P(s.tl),[x1,y1]=P(s.tr),[x2,y2]=P(s.bl),[c,x]=canvas(320,172);c.className='s';c.style.width='320px';c.style.height='172px';
+  c.style.transform=`matrix(${(x1-x0)/320},${(y1-y0)/320},${(x2-x0)/172},${(y2-y0)/172},${x0},${y0})`;
+  if(n){const z=bud(n);const[a,u,b,v]=box(n,150),f=Math.min(1.3,150/(v-u));draw(x,n,m,160-(a+b)/2*f,86-(u+v)/2*f,f)}card.append(c)}
+const card=(w,h,bg)=>{const d=document.createElement('div');d.className='shot';d.style.cssText=`width:${w}px;height:${h}px;--bg:${bg}`;return d};
+
+if(X.sheet==='hello'){const c=card(360,206,'#f7eee4');S.append(c);place(c,await shot('little-tulip',1),180,190,.40*1.0,HERO)}
+else if(X.sheet==='moods')moods(HERO);
+else if(X.sheet==='plants')people(['Pea trio','Seedling','Dandelion','Kelp','Snapper','Radish','Cactus','Stinky','Mandrake','Tumbleweed']);
+else if(X.sheet==='animals')people(['Frog','Chick','Penguin','Octopus','Jelly','Puffer','Axolotl','Noodle','Moth','Roly-poly','Slowpoke','Urchin','Seal','Manatee','Stingray','Narwhal','Capybara','Lantern']);
+else if(X.sheet==='oddballs')people(['Teacup crab','Tubs','Walkies','Floatie','Puddle','Pom-pom','Just a face']);
+else if(X.sheet==='little-tulip'||X.sheet==='slim-ripple'){const T=X.sheet==='little-tulip',c=card(360,360,T?'#f8e9de':'#e4efec');S.append(c);
+const who=T?'Teacup crab':'Manatee';
+  place(c,await shot(X.sheet,0),180,184,.38,who);place(c,await shot(X.sheet,1),180,T?346:338,T?.31:.34,who)}
+else{const G=grid();for(const[id,h,n,bg]of[['orbit','Orbit','Pom-pom','#fbf2dc'],['sprout','Sprout','Chick','#e9f0e2'],['tulip','Tulip','Penguin','#f8e9de'],['gentle-ripple','Gentle Ripple','Frog','#e4efec']]){
+  const c=card(176,186,bg),s=await shot(id,1),k=Math.min(152/(s.box[2]-s.box[0]),134/(s.box[3]-s.box[1]));place(c,s,88,150,k,n);c.insertAdjacentHTML('beforeend',`<div class="lab">${h}</div>`);G.append(c)}}
+await document.fonts.load('600 20px Fredoka');await document.fonts.load('400 14px Fredoka');await document.fonts.ready;
+document.body.dataset.tall=Math.ceil(S.getBoundingClientRect().height);
+})().catch(e=>{document.body.dataset.err=e.stack});
+</script>

@@ -1,6 +1,52 @@
 # Desk buddy
 
-A tiny touchscreen desk toy. An animated character bounces around the screen, reacts when you touch it, and every so often stops to say something kind.
+**TL;DR: a tiny touchscreen friend that lives on your desk.** It bounces around its little screen, says hi when you tap it, falls asleep when you ignore it, and gets thirsty if you forget to water it. There are 35 to choose from, and they live in a small 3D-printed case.
+
+<img src="art/hello.png" width="480" alt="A small oval desk toy on a round foot, with a purple octopus smiling on its screen">
+
+*Still being made. The characters are drawn, and the first two cases are designed but not printed yet.*
+
+## One buddy, six moods
+
+Every buddy has the same six moods. Here is Octopus, who changes color with each one.
+
+<img src="art/moods.png" width="480" alt="Octopus in six moods. Content: its everyday mood, bouncing around the screen. Surprised: tap it, and it pops up to say hello. Happy: after a hello, or a good drink of rain. Dizzy: you tapped it five times fast, or shook it. Sleepy: nobody has touched it for a while. Thirsty: every few hours, so press and hold to make it rain.">
+
+## Meet all 35
+
+### Animals
+
+<img src="art/animals.png" width="480" alt="Frog, Chick, Penguin, Octopus, Jelly, Puffer, Axolotl, Noodle, Moth, Roly-poly, Slowpoke, Urchin, Seal, Manatee, Stingray, Narwhal, Capybara and Lantern">
+
+### Plants
+
+<img src="art/plants.png" width="480" alt="Pea trio, Seedling, Dandelion, Kelp, Snapper, Radish, Cactus, Stinky, Mandrake and Tumbleweed">
+
+### Mashups and oddballs
+
+<img src="art/oddballs.png" width="480" alt="Teacup crab, Tubs, Walkies, Floatie, Puddle, Pom-pom and Just a face">
+
+## The cases
+
+These two are being made first. Each is 7 to 8 cm wide, about 3 inches.
+
+### Little tulip
+
+<img src="art/little-tulip.png" width="480" alt="Little tulip: a shallow orange bowl around the screen, on a round peach foot">
+
+### Slim Ripple
+
+<img src="art/slim-ripple.png" width="480" alt="Slim Ripple: three thin green rings around the screen, held up by a curved leg behind">
+
+### Other ideas
+
+<img src="art/other-cases.png" width="480" alt="Orbit, with a yellow hoop. Sprout, standing on three leaves. Tulip, on a tall stem. Gentle Ripple, with six rings around the screen.">
+
+More art: [case sketches](case/ideas-2d/6-slim.png) and [characters that weren't picked](rounds/README.md).
+
+---
+
+# How it's built
 
 | Folder or file | What it is |
 | --- | --- |
@@ -11,6 +57,8 @@ A tiny touchscreen desk toy. An animated character bounces around the screen, re
 | `site/` | A page for choosing who is awake, with the buddy plugged into a computer. See [its instructions](site/README.md) |
 | `names/` | What the buddies are called. [Rename them here](names/README.md), no code needed |
 | `rounds/` | Every design from earlier rounds that wasn't picked. [See them all](rounds/README.md) |
+| `case/` | The 3D-printed case. [Where it stands](case/README.md) |
+| `art/` | The pictures above. Run `python3 art/build.py` to remake them after changing a character, a name or a case |
 | `simulator/` | Runs that firmware in a browser. See [its instructions](simulator/README.md) |
 
 ## Try it
@@ -37,11 +85,7 @@ The six moods are content, happy, surprised, dizzy, sleepy and thirsty.
 
 The affirmations and hellos in the file are samples. Edits made on the page are saved only in that browser. To change the defaults, edit `SAMPLE` in `index.html`.
 
-## Characters
-
-- **Plants:** Pea trio, Seedling, Dandelion, Cactus, Stinky, Mandrake, Tumbleweed, Kelp, Snapper, Radish
-- **Animals:** Frog, Chick, Penguin, Axolotl, Puffer, Octopus, Jelly, Noodle, Moth, Roly-poly, Slowpoke, Urchin, Seal, Manatee, Stingray, Narwhal, Capybara, Lantern
-- **Mashups and oddballs:** Teacup crab, Puddle, Pom-pom, Tubs, Walkies, Floatie, Just a face
+## Where the characters live
 
 Everyone who wasn't picked, from the first sketch on, is on the Play tab of `index.html` and in [earlier rounds](rounds/README.md). They aren't in the firmware.
 
@@ -51,11 +95,11 @@ Each one is an entry in the `B` list in `index.html`, drawn with flat shapes on 
 
 - Waveshare ESP32-C6-Touch-LCD-1.47, used sideways (320 × 172)
 - Powered over USB, no speaker
-- A small 3D-printed case
+- A small 3D-printed case, [designed here](case/README.md)
 
 ## Still to do
 
 - Add the hellos and affirmations to the firmware
 - Try the firmware on the real board, using the checklist in `board/README.md`
 - Try the choosing page with the real board, then give it an address on the web
-- Design the case
+- Fit the case to the real cable and board, then print it
