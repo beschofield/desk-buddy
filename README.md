@@ -16,15 +16,15 @@ Every buddy has the same six moods. Here is Octopus, who changes color with each
 
 ### Animals
 
-<img src="art/animals.png" width="480" alt="Frog, Chick, Penguin, Octopus, Jelly, Puffer, Axolotl, Noodle, Moth, Roly-poly, Slowpoke, Urchin, Seal, Manatee, Stingray, Narwhal, Capybara and Lantern">
+<img src="art/animals.png" width="480" alt="Fanny, Benedict, Amelia, Octavia, Jolene, Penelope, Elizabeth, Nadia, Timothy, Polly, Sally, Archie, Selma, Manny, Annabelle, Norman, Barbara and Angela">
 
 ### Plants
 
-<img src="art/plants.png" width="480" alt="Pea trio, Seedling, Dandelion, Kelp, Snapper, Radish, Cactus, Stinky, Mandrake and Tumbleweed">
+<img src="art/plants.png" width="480" alt="The Peabodys, Simon, Daphne, Kelsey, Audrey II, Rhonda, Cassidy, Becca, Peter and Mary Jane">
 
 ### Mashups and oddballs
 
-<img src="art/oddballs.png" width="480" alt="Teacup crab, Tubs, Walkies, Floatie, Puddle, Pom-pom and Just a face">
+<img src="art/oddballs.png" width="480" alt="Theodore, Tabitha, Dexter, Harriet, Angus, Libby and Casper">
 
 ## The cases
 
