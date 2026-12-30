@@ -2,7 +2,7 @@
 
 This folder is the part of the firmware that talks to the real chips on the Waveshare ESP32-C6-Touch-LCD-1.47. The buddies themselves are in `firmware/`, shared with the simulator.
 
-**It compiles for the real chip, but hasn't run on a board yet, and is expected to be too slow.** An emulator puts most buddies at roughly 5 to 20 pictures a second. The drawing in `firmware/gfx.cpp` needs to get faster first. The pins and settings come from [Waveshare's examples](https://github.com/waveshareteam/ESP32-C6-Touch-LCD-1.47).
+**It runs on the real board.** Drawing a buddy takes 2 to 12 ms for most of them, and up to 26 for the tumbleweed. Sending the picture to the screen takes another 12. The pins and settings come from [Waveshare's examples](https://github.com/waveshareteam/ESP32-C6-Touch-LCD-1.47).
 
 ## Install it
 
