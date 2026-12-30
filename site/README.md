@@ -25,4 +25,4 @@ The page on the web doesn't change by itself, so do this after changing `page.ht
 - `page.html` is the page. The buddies' drawings are added from the `index.html` at the top of the project.
 - What the page and the buddy say to each other is listed in `firmware/cable.h`.
 
-**It hasn't been tried with a real buddy yet**, only with the simulator and a stand-in for the USB port.
+It has been tried with a real buddy: choosing, renaming, and everything still there after unplugging.
