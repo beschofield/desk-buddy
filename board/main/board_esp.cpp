@@ -99,7 +99,7 @@ void startScreen() {
   ESP_ERROR_CHECK(esp_lcd_new_panel_io_spi((esp_lcd_spi_bus_handle_t)SPI2_HOST, &io, &lcd));
 
   gpio_set_level(LCD_RESET, 0); wait(10);
-  gpio_set_level(LCD_RESET, 1); wait(10);
+  gpio_set_level(LCD_RESET, 1); wait(120);  // after a restart without unplugging, a shorter wait can leave the screen blank
   command(0x11); wait(120);  // wake up
   for (const Command& c : STARTUP) command(c.code, c.data, c.count);
   static const uint16_t black[SCREEN_W] = {};
