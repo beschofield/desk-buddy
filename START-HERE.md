@@ -9,7 +9,7 @@ Where the project stands on 2026-12-31, and what to do next.
 | Part | Status |
 | --- | --- |
 | Characters | Done. 35, all named. 21 are awake to begin with |
-| Firmware | Runs on the real board at about 43 pictures a second. The picture is now turned over in the code (`UPSIDE_DOWN = true`) so the USB socket is on the left. Tests pass. **Not flashed or checked on the board yet** |
+| Firmware | Runs on the real board at about 43 pictures a second. The picture is turned over (`UPSIDE_DOWN = true`) so the USB socket is on the left. Flashed and checked 2027-01-01: upright with the socket on the left, a sideways swipe brings in the next buddy, and a tap lands under the finger |
 | Choosing page | [Live](https://beschofield.github.io/desk-buddy/), and tried with the real buddy: choosing, renaming, and still there after unplugging |
 | Power | Decided: USB only, no battery |
 | Measurements | Board and cable measured 2026-12-31: see [case/MEASUREMENTS.md](case/MEASUREMENTS.md). Three left, listed below |
@@ -17,7 +17,7 @@ Where the project stands on 2026-12-31, and what to do next.
 
 ## Next, in order
 
-1. **Flash and check the turned-over picture.** See [board/README.md](board/README.md). Check: the picture is upright with the socket on the left, a sideways swipe goes the right way, and a tap lands under the finger. If the socket is on the right after all, set `UPSIDE_DOWN` back to `false`.
+1. **Done 2027-01-01:** the turned-over picture is flashed and upright with the socket on the left. A tap lands on the buddy under the finger.
 2. **Finish measuring**, in [case/MEASUREMENTS.md](case/MEASUREMENTS.md#to-measure):
    - With the cable plugged in: the back of the circuit board to the back edge of the silver block, where the strip comes out. This places the slot
    - Rubber feet: width, thickness, round or square
@@ -40,7 +40,7 @@ Nobody has reported a problem with these, but nobody has specifically checked th
 
 - Noise or a missing strip at the picture's edges
 - Colors against the simulator
-- Swipe direction
+- Swipe direction: checked 2027-01-01 with the picture turned over
 - How hard a shake has to be
 - Blank screen after a restart. It happened once. The wait after a restart was made longer, which is the likely fix but isn't proven
 
