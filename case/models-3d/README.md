@@ -2,7 +2,7 @@
 
 ## Pick up here
 
-Status on 2026-12-31: Little tulip and Slim Ripple are the two chosen cases, **Little tulip first**. Both will be printed, then one picked, as there is only one board. The board is here and working. The cable and other parts were ordered; whether they have arrived isn't noted. **Print nothing yet:** the models still have the old cable path.
+Status on 2026-12-31: Little tulip and Slim Ripple are the two chosen cases, **Little tulip first**. Both will be printed, then one picked, as there is only one board. The board, cable and rubber feet are here, and measured in [MEASUREMENTS.md](../MEASUREMENTS.md). The Little tulip test fit was printed and the board fits it. **Don't print the real cases yet:** they still have the old cable path. [START-HERE.md](../../START-HERE.md) lists what the measurements change.
 
 1. Measure the parts (mm), and fill them in under [To measure](../MEASUREMENTS.md#to-measure).
    - Cable: metal plate, strip and black block (length, width, thickness of each), the straight plug's grip (width, thickness), cord thickness, and a side photo of it plugged into the board.

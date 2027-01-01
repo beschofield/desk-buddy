@@ -23,6 +23,7 @@ Use a caliper, in mm, with the board unplugged. "Expected" is from the table fur
 | Joiner, where the flat strip turns into the round cord: length, width, thickness | 19.69, 9.55, 7.08 |
 | Flat strip length, black block to joiner | 52.38 |
 | Cord thickness | 3.24 |
+| Back of the circuit board to the back edge of the silver block, plugged in | |
 | Which way the strip leaves, plugged into the board | At 90 degrees, from the block's back edge, straight out of the back of the board. Strip's 5.65 width runs across the socket |
 
 | Other parts | Expected | Measured |
