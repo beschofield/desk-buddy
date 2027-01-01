@@ -23,7 +23,7 @@ Install [Emscripten](https://emscripten.org/docs/getting_started/downloads.html)
     python simulator/build.py          # once; results go in simulator/out
     python simulator/build.py --watch  # opens it, and reloads each time you save
 
-On a Mac, type `python3`. GitHub also builds it on every push that touches the firmware: open the run under the repository's **Actions** tab and download `simulator-…` at the bottom.
+On a Mac, type `python3`. GitHub doesn't build it yet. To turn that on, move `github-build.yml.txt` to `.github/workflows/simulator.yml`.
 
 ## What is real and what is faked
 

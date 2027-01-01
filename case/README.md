@@ -14,7 +14,7 @@ The direction is minimalist: a small object or sculpture first, a gadget second.
 
 | Idea | Status |
 |---|---|
-| Little tulip, Slim Ripple | Chosen. Full first designs, waiting for the cable and board measurements |
+| Little tulip, Slim Ripple | Chosen. Full first designs, Little tulip goes first. Waiting for the cable and board measurements |
 | Orbit, Sprout | Outsides modelled only |
 | Tulip | Outside modelled and saved. On hold |
 | Gentle Ripple | Outside modelled and saved. On hold |
@@ -66,7 +66,7 @@ The exact colour codes for both are in the `.html` files.
 
 ## Before printing a whole case
 
-The board has not arrived, so keep the key measurements easy to change. Print a small test-fit piece first, and wait for the real board before a full print.
+The board is here but not measured yet. Keep the key measurements easy to change, and print a small test-fit piece before a full print.
 
 ## Saved for later: see-through shell
 

@@ -1,6 +1,34 @@
 # Board measurements
 
-Waveshare ESP32-C6-Touch-LCD-1.47. All in mm. Nothing here has been checked against a real board yet.
+Waveshare ESP32-C6-Touch-LCD-1.47. All in mm. The sizes from the drawing haven't been checked against the real board yet.
+
+## To measure
+
+Use a caliper, in mm, with the board unplugged. "Expected" is from the table further down, or from the parts list.
+
+| Board | Expected | Measured |
+|---|---|---|
+| Length | 44.50 | |
+| Width | 24.55 | |
+| Front of the glass to the tips of the screw posts | 10.60 | |
+| How far the USB socket sticks out past the edge | about 1 | |
+| USB end to the middle of BOOT and RESET | 7.75 | |
+
+| Flat cable | Measured |
+|---|---|
+| Metal plate: length, width, thickness | |
+| Flat strip: width, thickness | |
+| Black block: length, width, thickness | |
+| Straight plug's grip: width, thickness | |
+| Cord thickness | |
+| Side photo, plugged into the board | |
+
+| Other parts | Expected | Measured |
+|---|---|---|
+| Washers: width, hole, thickness | 60, 22, 4 | |
+| Rubber feet: width, thickness | 8, 2.2, but may be 6, 2 | |
+
+## From the drawing
 
 Sources:
 

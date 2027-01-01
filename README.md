@@ -48,17 +48,20 @@ More art: [case sketches](case/ideas-2d) and [characters that weren't picked](ro
 
 # How it's built
 
+**Picking this up again? [Start here](START-HERE.md).**
+
 | Folder or file | What it is |
 | --- | --- |
 | `index.html` | The character designs, as a browser preview |
 | `firmware/` | The code for the board. All 35 buddies, without words so far |
 | `firmware/lineup.h` | Who is awake to begin with |
-| `board/` | Runs that firmware on the real board. Not tried on one yet. See [its instructions](board/README.md) |
+| `board/` | Runs that firmware on the real board. See [its instructions](board/README.md) |
 | `site/` | [A page for choosing who is awake](https://beschofield.github.io/desk-buddy/), with the buddy plugged into a computer. See [its instructions](site/README.md) |
 | `names/` | What the buddies are called. [Rename them here](names/README.md), no code needed |
 | `rounds/` | Every design from earlier rounds that wasn't picked. [See them all](rounds/README.md) |
 | `case/` | The 3D-printed case. [Where it stands](case/README.md) |
 | `art/` | The pictures above. Run `python3 art/build.py` to remake them after changing a character, a name or a case |
+| `tests/` | Checks the firmware without a board. See [its instructions](tests/README.md) |
 | `simulator/` | Runs that firmware in a browser. See [its instructions](simulator/README.md) |
 
 ## Try it
@@ -91,7 +94,7 @@ Everyone who wasn't picked, from the first sketch on, is on the Play tab of `ind
 
 Each one is an entry in the `B` list in `index.html`, drawn with flat shapes on a 320 × 172 canvas.
 
-## Planned hardware
+## Hardware
 
 - Waveshare ESP32-C6-Touch-LCD-1.47, used sideways (320 × 172)
 - Powered over USB, no speaker
@@ -100,6 +103,4 @@ Each one is an entry in the `B` list in `index.html`, drawn with flat shapes on 
 ## Still to do
 
 - Add the hellos and affirmations to the firmware
-- Try the firmware on the real board, using the checklist in `board/README.md`
-- Try the choosing page with the real board, then give it an address on the web
 - Fit the case to the real cable and board, then print it

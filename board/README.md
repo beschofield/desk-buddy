@@ -19,6 +19,8 @@ The first build takes a few minutes. When it finishes, the buddy starts and its 
 
 If the board isn't found, hold its BOOT button while you plug it in, then try again.
 
+On a Mac or Linux, `board/install.sh` does step 3 for you, and it doesn't mind spaces in this project's path.
+
 ## Check on the first day
 
 | Check | If it's wrong |

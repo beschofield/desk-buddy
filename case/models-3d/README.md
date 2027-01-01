@@ -2,13 +2,13 @@
 
 ## Pick up here
 
-Status on 2026-12-28: Little tulip and Slim Ripple are the two chosen cases. Both will be printed, then one picked, as there is only one board. Parts are ordered and none have arrived. **Print nothing yet:** the models still have the old cable path.
+Status on 2026-12-31: Little tulip and Slim Ripple are the two chosen cases, **Little tulip first**. Both will be printed, then one picked, as there is only one board. The board is here and working. The cable and other parts were ordered; whether they have arrived isn't noted. **Print nothing yet:** the models still have the old cable path.
 
-1. When the parts arrive, measure them (mm).
+1. Measure the parts (mm), and fill them in under [To measure](../MEASUREMENTS.md#to-measure).
    - Cable: metal plate, strip and black block (length, width, thickness of each), the straight plug's grip (width, thickness), cord thickness, and a side photo of it plugged into the board.
    - Board: length, width, glass to post thickness, how far the USB socket sticks out, and how far BOOT and RESET are from the USB end.
    - Also check the washers and rubber feet against the parts list. The feet ordered may be 6 x 2, and the models assume 8 x 2.2.
-2. Update both models for the cable, as described under "Cable chosen". Recheck tapping and swiping, then remake the 3MFs, test fits, pictures and Build it steps. The online models are the working copies; `source/` is a copy of them.
+2. Update the models for the cable, Little tulip first, as described under "Cable chosen". Recheck tapping and swiping, then remake the 3MFs, test fits, pictures and Build it steps. The online models are the working copies; `source/` is a copy of them.
 3. Print the test fits, and fix anything that doesn't fit.
 4. Print the real cases with the settings below.
 
@@ -60,7 +60,7 @@ Updated 2026-12-28. These have the insides too: weight, feet, board holder, cabl
 | Little tulip | 78 x 67 x 62 | 33 g | 203 g | [open](https://claude.ai/artifact/E6GJDZUK1yjPWAdXUsygPe) |
 | Slim Ripple | 78 x 71 x 46 | 33 g | 202 g | [open](https://claude.ai/artifact/PSw845ggFoM7sZdf5Hfc75) |
 
-Each folder has the case (`.3mf`), its test fit (`-test-fit.3mf`), pictures and `source/`. The steps are in the Build it tab online. The 3MFs hold one colour, so set the others in the slicer.
+Each folder has the case (`.3mf`), its test fit (`-test-fit.3mf`), pictures and `source/`. `little-tulip/characters/` shows each buddy at its real size in the 78 wide version. The steps are in the Build it tab online. The 3MFs hold one colour, so set the others in the slicer.
 
 Parts for one case:
 
