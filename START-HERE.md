@@ -2,7 +2,7 @@
 
 Where the project stands on 2027-01-01, and what to do next.
 
-**Next step: print a whole Little tulip draft in a test colour at 0.16 layers, then the real one in its colours at 0.08.**
+**Next step: the 0.16 draft of Little tulip showed the flat strip couldn't reach its slit. The plug now passes through a hole in the back, closed by a small cap. Print the head again (with the cap) in the test colour to check it, then the real one in its colours at 0.08.**
 
 ## Where things stand
 
@@ -13,7 +13,7 @@ Where the project stands on 2027-01-01, and what to do next.
 | Choosing page | [Live](https://beschofield.github.io/desk-buddy/), and tried with the real buddy: choosing, renaming, and still there after unplugging |
 | Power | Decided: USB only, no battery |
 | Measurements | Board, cable and rubber feet measured 2026-12-31 and 2027-01-01: see [case/MEASUREMENTS.md](case/MEASUREMENTS.md). Only the washers are left, when they arrive |
-| Case | Little tulip refitted for the flat cable on 2027-01-01: 70 wide, small plug pocket, slit for the strip, cord clip. Its new test fit isn't printed yet. The first test fit proved the board pocket, screw holes and pinholes. Slim Ripple still has the old cable path |
+| Case | Little tulip refitted for the flat cable on 2027-01-01: 70 wide, small plug pocket, a plug hole in the back with a small cap (since 2027-01-01, replacing the slit), cord clip. The test fit is printed and works; a whole 0.16 draft is printed. The first test fit proved the board pocket, screw holes and pinholes. Slim Ripple still has the old cable path |
 
 ## Next, in order
 
@@ -21,8 +21,10 @@ Where the project stands on 2027-01-01, and what to do next.
 2. **Measuring: done 2027-01-01**, except the washers (width, hole, thickness), which haven't arrived. Fill them in [case/MEASUREMENTS.md](case/MEASUREMENTS.md#to-measure) when they do; the model assumes 60, 22 and 4.
 3. **Change Little tulip** for the real sizes and the flat cable. **Done 2027-01-01**: 70 wide, a small pocket for the plug, a slit in the back for the flat strip (open at the bottom, so nothing is threaded), a cord clip on the saucer, 2.4 of plastic under the board's screw heads, and 6 x 2 feet. Details in [case/models-3d/README.md](case/models-3d/README.md), under "Cable chosen". The joiner's place and how the strip curves down were worked out on paper, not modeled.
 4. **Done 2027-01-01:** the Little tulip test fit works with the board and cable: board pocket, screws, pinholes, plug pocket and slit. The second print needed a longer plug pocket, because the plug reaches 5.5 past the board.
-5. **Print the real Little tulip**, after going through the print settings in [case/models-3d/README.md](case/models-3d/README.md).
-6. **Do the same for Slim Ripple**, then pick a favorite. There is one board, so it has to move easily between them.
+5. **Done 2027-01-01:** a whole Little tulip draft at 0.16. The supports under the head were very hard to remove (slicer settings for the final are in [case/models-3d/README.md](case/models-3d/README.md)), and the flat strip couldn't get into its slit, so the slit became a plug hole in the back with a small cap.
+6. **Reprint the head and cap** in the test colour, to check the plug goes through the back and the cap fits.
+7. **Print the real Little tulip**, after going through the print settings in [case/models-3d/README.md](case/models-3d/README.md).
+8. **Do the same for Slim Ripple**, then pick a favorite. There is one board, so it has to move easily between them.
 
 ## Not checked on the real board
 

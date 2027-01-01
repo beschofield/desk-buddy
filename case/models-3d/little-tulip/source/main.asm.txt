@@ -2,6 +2,7 @@ partdown 3
 assembly "Little tulip desk case" {
   use body = part("body.part")
   use bowl = part("bowl.part")
+  use cap = part("cap.part")
   use board = part("board.part")
   use washer = part("washer.part")
   use lower_washer = part("washer.part")
@@ -11,6 +12,7 @@ assembly "Little tulip desk case" {
   use bowl_screw_1 = part("screw.part")
   use bowl_screw_2 = part("screw.part")
   joint bowl_joint = fixed(body.bowl_at, bowl.seat, same_way: true)
+  joint cap_joint = fixed(body.cap_at, cap.seat, same_way: true)
   joint board_joint = fixed(bowl.screen, board.seat, same_way: true)
   joint washer_joint = fixed(body.washer_at, washer.top, same_way: true)
   joint lower_joint = fixed(washer.bottom, lower_washer.top)

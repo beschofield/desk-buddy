@@ -1,0 +1,41 @@
+partdown 3
+part "Back cap" {
+  use body = part("body.part")
+  material "PLA"
+  color "#e9c7ae"
+  made by print(walls: 3, infill: 15)
+
+  param gap = 0.1 mm in 0.05..0.3 mm "Gap all round"
+  // why: about 3 mm of it sits in the hole, behind the plug's silver block
+  param inner = 14 mm in 13.6..16 mm "Inner face, behind the front of the head"
+
+  // The head's own outside, as in the body, so the cap's outer face follows the head's curve
+  let c = cos(body.lean)
+  let s = sin(body.lean)
+  let front = 4.8 mm
+  let along = formula(d, is: [0, -d * c, body.centre_z + d * s])
+  let grow = formula(t, is: sqrt(sqrt(1 - t * t * t * t * t * t)))
+  frame p0 = place(origin: along(front), z: [0, -c, s], x: [1, 0, 0])
+  frame p1 = place(origin: along(front - body.head_t * 0.35), z: [0, -c, s], x: [1, 0, 0])
+  frame p2 = place(origin: along(front - body.head_t * 0.6), z: [0, -c, s], x: [1, 0, 0])
+  frame p3 = place(origin: along(front - body.head_t * 0.8), z: [0, -c, s], x: [1, 0, 0])
+  frame p4 = place(origin: along(front - body.head_t * 0.93), z: [0, -c, s], x: [1, 0, 0])
+  sketch s0 on p0 { outline = ellipse(body.head_w, body.head_h) }
+  sketch s1 on p1 { outline = ellipse(body.head_w * grow(0.35), body.head_h * grow(0.35)) }
+  sketch s2 on p2 { outline = ellipse(body.head_w * grow(0.6), body.head_h * grow(0.6)) }
+  sketch s3 on p3 { outline = ellipse(body.head_w * grow(0.8), body.head_h * grow(0.8)) }
+  sketch s4 on p4 { outline = ellipse(body.head_w * grow(0.93), body.head_h * grow(0.93)) }
+
+  // A plug of the hole's shape, a little smaller all round
+  frame far_back = place(origin: along(front - 30 mm), z: [0, -c, s], x: [1, 0, 0])
+  sketch cap_plan on far_back { outline = rect(3.8 mm - 2 * gap, body.plug_across + 0.8 mm - 2 * gap, center: [-27.3 mm, 0]) + rect(6.9 mm, 8.7 mm - 2 * gap, center: [-22.35 mm, 0]) }
+  cap = extrude(cap_plan, 30 mm - inner)
+  // Trimmed to the head's outside, so it sits flush
+  flush = cut(loft: [s0, s1, s2, s3, s4], to: along(front - body.head_t), arrive: [0, c, -s], outside: true)
+  // why: the strip drops into this slot from below, edge first, then the cap presses into the hole
+  sketch slot_plan on far_back { slot = rect(body.strip_t + 0.6 mm, 20 mm, center: [-(body.board_l / 2 - 0.2 mm + body.strip_at), body.strip_w / 2 + 0.35 mm - 10 mm]) }
+  strip_slot = cut(slot_plan)
+
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(origin: [-24 mm, -(front - inner) * c, body.centre_z + (front - inner) * s], z: [0, -c, s], x: [1, 0, 0])
+}

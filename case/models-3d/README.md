@@ -22,6 +22,8 @@ Starting points, not tested. For a 0.4 nozzle, with as few visible layer lines a
 - 3 walls, Arachne, outer wall about 60 mm/s or slower; 15% gyroid infill
 - Seam aligned and painted onto the back
 - Tree supports, kept off the front faces; ironing off
+- Little tulip: paint a support blocker inside the plug hole in the back of the head, whose roof prints without help. Print the cap flat side down, no supports.
+- Little tulip: the supports under the head's lower curve, above the saucer, were very hard to remove in the 0.16 draft. A wider neck would remove them but would block the lower reset pinhole, so the shape stays, and these settings make the supports easier to remove instead: support top Z distance 0.2 (the 0.08 preset sets it much closer), independent support layer height on, 2 top interface layers with 0.5 spacing, support-to-part XY gap 0.5. Twist supports off with pliers while holding the saucer, not the head
 - Each piece on its own plate. Print a small front piece first to judge the finish.
 - Slim Ripple inner rings: change filament at 4.1 high. Recheck this after the model changes.
 - Tighten the screws gently
@@ -77,16 +79,18 @@ Parts for one case:
 
 - The head is 70 wide, not 78, and the bowl opening 64, keeping the same rim. The owner chose 70.
 - The big plug pocket beside the board became a small one for the silver block: 5.5 past the board's left end, 12.02 across, down to 11.78 behind the glass, with 0.4 of room all round. The first refit allowed only 4.25; the printed test fit showed the plug doesn't push in flush and reaches 5.5 (board and plug together 49.96).
-- The flat strip leaves through a thin slit in the back of the head, 2.2 wide, centred 4.0 past the board's end (measured about 3.8 to 4.2; `strip_at` tunes it). It is open at the back and at the bottom, so the strip slides in from underneath, with no threading. The owner chose a groove over a hole. A flat strip can only bend across its width, so it can't lie flat in a groove running down the back: it comes straight out of the slit, then curves and twists down to the saucer on its own.
+- The whole angled plug passes through a hole in the back of the head, on the plug side, shaped like the plug end-on: a 3.8 x 12.8 part for the silver block and a 7 x 8.7 part reaching in for its metal tip. Push the plug forward through it from behind, plug it into the board in front of the head, then push the board into its pocket: the strip slides back out through the hole. A small press-in cap (`cap.part`, about 0.3 g, the head's colour) fills the hole round the strip, with a slot open at the bottom for it, and its outer face follows the head's curve. Nothing shows from the front.
+- Changed 2027-01-01 after the 0.16 draft: before that the strip went through a 2.2 slit that started behind the plug pocket. A flat strip can only bend across its width, not up or down, so it couldn't reach that slit while the plug block was still in front of the head. A slit right through to the front would have worked but left a notch in the front rim, so the owner chose the hole and cap. The test fit still has the old slit, which was fine in its thin floor.
+- The cap's press fit (0.1 gap all round, `gap` in `cap.part`) is a guess. The side of its slot nearest the edge is a thin leg, about 1.9 wide, so press it in gently. A dab of glue holds it if it is loose.
 - A small clip on the back of the saucer's rim holds the round cord, pressed in from behind. It hangs on the saucer's solid outer wall, not on the thin roof over the washers. It starts on the print bed, and a notch under it lets the cord turn back along the desk, because the saucer stands only 1.6 above the desk on its feet. The cord squeezes about 0.3 through the clip's 2.9 mouth: the clip doesn't flex, so it is a firm press, not a click. If it is too tight once printed, widen the mouth (`cable_d - 0.4 mm` in the slot) a little
-- The strip isn't modeled. Worked out on paper: from the slit it needs about 32 of its 52 to reach the saucer, so about 20 spare makes a gentle loop behind the head. The joiner should then lie on the saucer behind the head, left of the stem, with the round cord leaving it near the clip
+- The strip isn't modeled. Worked out on paper: from the back of the head it needs about 32 of its 52 to reach the saucer, so about 20 spare makes a gentle loop behind the head. The joiner should then lie on the saucer behind the head, left of the stem, with the round cord leaving it near the clip
 - The pocket is 0.1 deeper for the 10.7 posts, and the plastic under the board's screw heads is now 2.4 thick (it was 1.8), so a 5 mm screw stops before the posts' 3.1 of thread runs out.
 - Feet are 6 x 2, as bought.
-- The test fit has the new plug pocket and slit, and a 4 thick floor with the screw heads sunk flush, leaving the same 2.4 under them as the case.
+- The test fit has the new plug pocket and the old slit, and a 4 thick floor with the screw heads sunk flush, leaving the same 2.4 under them as the case.
 
 Simulated, no cable, friction guessed at 0.6. Estimates, not tested for real:
 
-- Little tulip, 70 wide (2027-01-01): a 100 g tap in the middle doesn't move it, and neither does a 50 g sideways swipe. A 300 g tap or swipe knocks it over. An upward swipe holds up to 70 g while pressing at 70 g; at 100 g and 100 g it tips over, as before. Pressing hard into the screen is what tips it: 100 g upward while pressing at 50 g only rocks it 2 degrees. Thinnest wall 1.06 (the roof over the washers), the test fit's 1.2.
+- Little tulip, 70 wide (2027-01-01, before the plug hole and cap, which change its weight by well under a gram): a 100 g tap in the middle doesn't move it, and neither does a 50 g sideways swipe. A 300 g tap or swipe knocks it over. An upward swipe holds up to 70 g while pressing at 70 g; at 100 g and 100 g it tips over, as before. Pressing hard into the screen is what tips it: 100 g upward while pressing at 50 g only rocks it 2 degrees. Thinnest wall 1.06 (the roof over the washers), the test fit's 1.2.
 - Before the refit (2026-12-28): a 100 g tap in the middle: both stay put. A 100 g sideways swipe, pressing at 50 g: Little tulip slides 8 mm, Slim Ripple 69 mm. A 100 g upward swipe, pressing at 100 g: both tip over. Both hold at 50 g
 
 ## Orbit and Sprout: outsides only

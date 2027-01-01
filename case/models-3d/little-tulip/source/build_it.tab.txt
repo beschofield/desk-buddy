@@ -16,7 +16,8 @@
   {
    "name": "{material} filament, peach",
    "parts": [
-    "body.part"
+    "body.part",
+    "cap.part"
    ],
    "note": "About {parts.mass as mass}, plus supports",
    "inputs": [
@@ -63,12 +64,12 @@
    "steps": [
     {
      "title": "Print the head and saucer standing up",
-     "note": "PLA, 3 walls, 15% infill, 0.2 mm layers.\nTurn on tree supports, from the bed and from the part.\nThey hold up the underside of the head, the board space and the roof of the washer space.",
+     "note": "PLA, 3 walls, 15% infill, 0.2 mm layers.\nTurn on tree supports, from the bed and from the part.\nThey hold up the underside of the head, the board space and the roof of the washer space.\nPaint a support blocker inside the plug hole in the back of the head. Its roof prints without help.",
      "do": "printer_3d"
     },
     {
      "title": "Pull off the supports",
-     "note": "Clear the washer space, the pinholes, the plug pocket and the slit for the flat strip.\nExpect faint marks under the head."
+     "note": "Clear the washer space, the pinholes, the plug pocket and the plug hole in the back.\nExpect faint marks under the head."
     }
    ]
   },
@@ -83,6 +84,21 @@
     {
      "title": "Print the bowl face up",
      "note": "PLA, 3 walls, 15% infill, 0.12 to 0.16 mm layers for a smoother dish.\nNo supports.",
+     "do": "printer_3d"
+    }
+   ]
+  },
+  {
+   "parts": [
+    "cap.part"
+   ],
+   "inputs": [
+    "method = print"
+   ],
+   "steps": [
+    {
+     "title": "Print the little cap flat side down",
+     "note": "Same peach as the head, on the same plate if you like.\nIts flat inner face goes on the bed, with the curved face up.\nNo supports.",
      "do": "printer_3d"
     }
    ]
@@ -129,8 +145,8 @@
    ]
   },
   {
-   "title": "Plug the cable into the board",
-   "note": "Stand the case up.\nPlug the angled end into the board, with the flat strip pointing away from the glass.\nNothing needs threading.",
+   "title": "Push the plug through from behind",
+   "note": "Stand the case up.\nFrom behind, push the cable's angled end forward through the stepped hole on the plug side of the head, until it comes out at the front.\nThe silver block goes through the tall part of the hole, with its metal tip pointing toward the middle of the head.",
    "moves": [
     {
      "on": "body",
@@ -139,8 +155,8 @@
    ]
   },
   {
-   "title": "Plug in and drop in the board",
-   "note": "Hold the board in front of the head, socket on the left.\nSlide the flat strip up into the slit in the back of the head, from underneath.\nThen lower the board and plug in together. The silver block drops into the small pocket beside the board.",
+   "title": "Plug in and push in the board",
+   "note": "In front of the head, plug the angled end into the board, with the flat strip pointing away from the glass.\nThen push the board into its pocket, socket on the left. The silver block goes into the small pocket beside it, and the strip slides back out through the hole.\nThe joiner and the round cord stay behind the head.",
    "moves": [
     {
      "add": "board",
@@ -174,8 +190,23 @@
    ]
   },
   {
+   "title": "Press in the little cap",
+   "note": "Hold the cap just above the flat strip, behind the head, and lower it so the strip goes up into its slot.\nThen press the cap into the hole until it sits flush. Be gentle with the thin side of the slot.\nIf it's loose, a tiny dab of glue holds it.",
+   "moves": [
+    {
+     "add": "cap",
+     "on": "body",
+     "from": [
+      0,
+      0.978,
+      -0.208
+     ]
+    }
+   ]
+  },
+  {
    "title": "Set the bowl over the screen",
-   "note": "The glass comes up through its window.\nCheck that the flat strip is still in its slit.",
+   "note": "The glass comes up through its window.",
    "moves": [
     {
      "add": "bowl",
