@@ -13,7 +13,7 @@
 
 namespace {
 constexpr uint32_t THIRSTY_AFTER = 4 * 60 * 60 * 1000;  // since the last rain, or since this buddy came on screen
-constexpr float SLEEPY_AFTER = 45;                      // seconds without a touch
+constexpr float SLEEPY_AFTER = 10 * 60;                 // seconds without a touch: 10 minutes
 constexpr float HAPPY_FOR = 1.8f, DIZZY_FOR = 3, HELLO_FOR = 2.4f, SOAKED_IN = 2.4f;
 constexpr float TIME_WRAP = 3141.5927f;  // a whole number of every sway, so nothing jumps when time starts over
 
