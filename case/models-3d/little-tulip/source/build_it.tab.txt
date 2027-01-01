@@ -6,7 +6,7 @@
  "before": [
   {
    "title": "Print the test fit first",
-   "note": "It is a small tray, and prints fast.\nThe board should drop in with its socket on the left.\nThe two M2 screws should reach its posts, and the pinholes should line up with BOOT and RESET.\nPlug in the cable's angled end, and pass its straight end through the slot.\nIf something doesn't fit, change the board pocket before you print the case.",
+   "note": "It is a small tray, and prints fast.\nThe board should drop in face up, with its socket beside the small side pocket.\nThe two M2 screws should pull it down snug, with their heads flush underneath, and the pinholes should line up with BOOT and RESET.\nPlug in the cable's angled end: the silver block drops into the side pocket, and the flat strip slides into the slit from the side.\nIf something doesn't fit, change the pockets before you print the case.",
    "do": {
     "tool": "none"
    }
@@ -34,8 +34,8 @@
    ]
   },
   {
-   "name": "USB-C cable with one right-angle end",
-   "note": "Its cord leaves toward a narrow side of the plug, not the flat face. Angled plug up to 12 × 12 × 6.5 mm, straight USB-C end up to 12 × 6.8 mm, cord up to {body.cable_d as length}",
+   "name": "Flat USB-C to USB-C cable with one 90 degree end",
+   "note": "DbillionDa flat 90 degree USB-C to USB-C, 6 ft, or one the same size: the silver block at the angled end 12 × 6.5 × 3.4 mm, with its flat strip (5.7 × 1.3 mm) leaving from the block's back edge. Round cord up to {body.cable_d as length}",
    "count": 1
   },
   {
@@ -50,7 +50,7 @@
   "Paper clip, for BOOT and RESET"
  ],
  "inputs": [
-  "head_w = 78 mm"
+  "head_w = 70 mm"
  ],
  "making": [
   {
@@ -68,7 +68,7 @@
     },
     {
      "title": "Pull off the supports",
-     "note": "Clear the washer space, the pinholes and the cable opening.\nExpect faint marks under the head."
+     "note": "Clear the washer space, the pinholes, the plug pocket and the slit for the flat strip.\nExpect faint marks under the head."
     }
    ]
   },
@@ -129,8 +129,8 @@
    ]
   },
   {
-   "title": "Thread the cable through the back",
-   "note": "Stand the case up.\nPush the straight USB-C end in from the front, through the opening under the board space, and out at the back.\nPull until the angled plug is near the front.",
+   "title": "Plug the cable into the board",
+   "note": "Stand the case up.\nPlug the angled end into the board, with the flat strip pointing away from the glass.\nNothing needs threading.",
    "moves": [
     {
      "on": "body",
@@ -140,7 +140,7 @@
   },
   {
    "title": "Plug in and drop in the board",
-   "note": "Plug the angled end into the board, with its cord pointing down.\nLower both in together, socket on the left.\nLay the cord along the channel under the board. Don't trap it behind the posts.",
+   "note": "Hold the board in front of the head, socket on the left.\nSlide the flat strip up into the slit in the back of the head, from underneath.\nThen lower the board and plug in together. The silver block drops into the small pocket beside the board.",
    "moves": [
     {
      "add": "board",
@@ -175,7 +175,7 @@
   },
   {
    "title": "Set the bowl over the screen",
-   "note": "The glass comes up through its window.\nCheck that the cord isn't pinched.",
+   "note": "The glass comes up through its window.\nCheck that the flat strip is still in its slit.",
    "moves": [
     {
      "add": "bowl",
@@ -209,8 +209,8 @@
    ]
   },
   {
-   "title": "Plug it in and try it",
-   "note": "Use a straightened paper clip for the button on top.\nFor the one below, bend about 5 mm of the tip square, and reach in from behind.",
+   "title": "Clip the cord and try it",
+   "note": "Let the flat strip curve down behind the head, with its joiner resting on the saucer.\nPress the round cord into the clip at the back of the saucer, from behind, so a tug pulls on the clip, not the plug.\nUse a straightened paper clip for the button on top.\nFor the one below, bend about 5 mm of the tip square, and reach in from behind.",
    "show": [
     "body"
    ]

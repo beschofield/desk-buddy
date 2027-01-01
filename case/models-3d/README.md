@@ -8,7 +8,7 @@ Status on 2026-12-31: Little tulip and Slim Ripple are the two chosen cases, **L
    - Cable: metal plate, strip and black block (length, width, thickness of each), the straight plug's grip (width, thickness), cord thickness, and a side photo of it plugged into the board.
    - Board: length, width, glass to post thickness, how far the USB socket sticks out, and how far BOOT and RESET are from the USB end.
    - Also check the washers and rubber feet against the parts list. The feet ordered may be 6 x 2, and the models assume 8 x 2.2.
-2. Update the models for the cable, Little tulip first, as described under "Cable chosen". Recheck tapping and swiping, then remake the 3MFs, test fits, pictures and Build it steps. The online models are the working copies; `source/` is a copy of them.
+2. Update the models for the cable, as described under "Cable chosen". **Little tulip is done (2027-01-01); Slim Ripple is not.** Recheck tapping and swiping, then remake the 3MFs, test fits, pictures and Build it steps. The online models are the working copies; `source/` is a copy of them.
 3. Print the test fits, and fix anything that doesn't fit.
 4. Print the real cases with the settings below.
 
@@ -57,7 +57,7 @@ Updated 2026-12-28. These have the insides too: weight, feet, board holder, cabl
 
 | | Size, mm (wide, deep, tall) | Plastic, before supports | Total | Online, private |
 |---|---|---|---|---|
-| Little tulip | 78 x 67 x 62 | 33 g | 203 g | [open](https://claude.ai/artifact/E6GJDZUK1yjPWAdXUsygPe) |
+| Little tulip | 70 x 68 x 60 | 32 g | 201 g | [open](https://claude.ai/artifact/E6GJDZUK1yjPWAdXUsygPe) |
 | Slim Ripple | 78 x 71 x 46 | 33 g | 202 g | [open](https://claude.ai/artifact/PSw845ggFoM7sZdf5Hfc75) |
 
 Each folder has the case (`.3mf`), its test fit (`-test-fit.3mf`), pictures and `source/`. `little-tulip/characters/` shows each buddy at its real size in the 78 wide version. The steps are in the Build it tab online. The 3MFs hold one colour, so set the others in the slicer.
@@ -70,13 +70,22 @@ Parts for one case:
 - DbillionDa flat 90 degree USB-C to USB-C cable, 6 ft (see below)
 - Epoxy or thin double-sided tape
 
-**Cable chosen 2026-12-28: DbillionDa flat 90 degree USB-C to USB-C, 6 ft. The models do not fit it yet, so don't print them or the test fits.** Its thin strip leaves from the plug's wide side, so it must go straight out of the back instead of down beside the board. Planned changes, sketched in `../ideas-2d/7-cables.png`: a slot behind the socket, a hook on the base for the cord, and narrower fronts (Little tulip about 70, Slim Ripple about 68). Wait for measurements of the real cable: plate, strip, black block and straight plug. Then recheck tapping and swiping.
+**Cable chosen 2026-12-28: DbillionDa flat 90 degree USB-C to USB-C, 6 ft.** Its thin strip leaves from the plug's wide side, so it must go straight out of the back instead of down beside the board. Measured 2026-12-31 (see [MEASUREMENTS.md](../MEASUREMENTS.md)).
 
-Simulated, no cable, friction guessed at 0.6:
+**Little tulip now fits it (2027-01-01). Slim Ripple doesn't yet, so don't print Slim Ripple or its test fit.** What changed in Little tulip:
 
-- 100 g tap in the middle: both stay put
-- 100 g sideways swipe, pressing at 50 g: Little tulip slides 8 mm, Slim Ripple 69 mm
-- 100 g upward swipe, pressing at 100 g: both tip over. Both hold at 50 g
+- The head is 70 wide, not 78, and the bowl opening 64, keeping the same rim. The owner chose 70.
+- The big plug pocket beside the board became a small one for the silver block: 4.25 past the board's left end, 12.02 across, down to 11.78 behind the glass, with 0.4 of room all round.
+- The flat strip leaves through a thin slit in the back of the head, 1.8 wide. It is open at the back and at the bottom, so the strip slides in from underneath, with no threading. The owner chose a groove over a hole. A flat strip can only bend across its width, so it can't lie flat in a groove running down the back: it comes straight out of the slit, then curves and twists down to the saucer on its own.
+- A small clip on the back of the saucer's rim holds the round cord, pressed in from behind. It hangs on the saucer's solid outer wall, not on the thin roof over the washers.
+- The pocket is 0.1 deeper for the 10.7 posts, and the plastic under the board's screw heads is now 2.4 thick (it was 1.8), so a 5 mm screw stops before the posts' 3.1 of thread runs out.
+- Feet are 6 x 2, as bought.
+- The test fit has the new plug pocket and slit, and a 4 thick floor with the screw heads sunk flush, leaving the same 2.4 under them as the case.
+
+Simulated, no cable, friction guessed at 0.6. Estimates, not tested for real:
+
+- Little tulip, 70 wide (2027-01-01): a 100 g tap in the middle doesn't move it, and neither does a 50 g sideways swipe. A 300 g tap or swipe knocks it over. The upward swipe wasn't simulated again.
+- Before the refit (2026-12-28): a 100 g tap in the middle: both stay put. A 100 g sideways swipe, pressing at 50 g: Little tulip slides 8 mm, Slim Ripple 69 mm. A 100 g upward swipe, pressing at 100 g: both tip over. Both hold at 50 g
 
 ## Orbit and Sprout: outsides only
 

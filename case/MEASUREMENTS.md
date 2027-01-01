@@ -35,7 +35,7 @@ Use a caliper, in mm, with the board unplugged. "Expected" is from the table fur
 
 - The board drops into the pocket level, with an even gap all round
 - The pinhole lines up near the USB end
-- The M2 × 5 screws reach the posts, but stop about 0.5 short of the tray floor: the posts' threads are only about 3.1 deep. The test fit's floor is 1.4 thick. The real case has 2.6 under the screw heads, which leaves 2.4 of screw for the thread, so it will tighten fully
+- The M2 × 5 screws reach the posts, but stop about 0.5 short of the tray floor: the posts' threads are only about 3.1 deep. The test fit's floor is 1.4 thick. The refitted case (2027-01-01) has 2.4 under the screw heads, which leaves about 2.6 of screw for the thread, so it should tighten fully. The first design had only 1.8, which would have left the same gap
 - A pin through the pinholes clicks the buttons
 
 ## From the drawing

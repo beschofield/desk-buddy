@@ -22,14 +22,7 @@ Where the project stands on 2026-12-31, and what to do next.
    - With the cable plugged in: the back of the circuit board to the back edge of the silver block, where the strip comes out. This places the slot
    - Rubber feet: width, thickness, round or square
    - Washers: width, hole, thickness, if they have arrived
-3. **Change Little tulip** for the real sizes and the flat cable. The planned changes are in [case/models-3d/README.md](case/models-3d/README.md), under "Cable chosen". What the measurements changed:
-   - The angled plug is much smaller than allowed for. Its silver block's big face, 12.02 × 6.44, sits flat against the end of the board: 12.02 across the socket, 6.44 from the screen towards the back. It sticks out only about 4.25 past the board's end (0.85 socket + 3.4 block)
-   - The flat strip (5.65 × 1.32) leaves the block's back edge and goes straight back, perpendicular to the screen
-   - The joiner, where the strip becomes the round cord, is 19.69 × 9.55 × 7.08 and sits 52.38 along the strip: behind or below the case, not inside it
-   - The straight plug's grip is 12.15 × 6.57, just over the 12 the model allows for the slot and cord hook. Widen them
-   - The posts are 0.1 taller than the drawing (10.7 glass to post tips)
-   - Keep the board pocket (44.9 × 24.95), screw spacing and pinholes as they are: the test fit proved them
-   Simulate tapping and swiping again, then remake the 3MF, test fit, pictures and steps.
+3. **Change Little tulip** for the real sizes and the flat cable. **Done 2027-01-01**: 70 wide, a small pocket for the plug, a slit in the back for the flat strip (open at the bottom, so nothing is threaded), a cord clip on the saucer, 2.4 of plastic under the board's screw heads, and 6 x 2 feet. Details in [case/models-3d/README.md](case/models-3d/README.md), under "Cable chosen". The joiner's place and how the strip curves down were worked out on paper, not modeled.
 4. **Print the new Little tulip test fit**, try it with the board and cable, and fix what doesn't fit.
 5. **Print the real Little tulip**, after going through the print settings in [case/models-3d/README.md](case/models-3d/README.md).
 6. **Do the same for Slim Ripple**, then pick a favorite. There is one board, so it has to move easily between them.

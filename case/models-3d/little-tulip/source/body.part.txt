@@ -5,7 +5,8 @@ part "Head and saucer" {
   or made by print, material "PETG"
   color "#e9c7ae"
 
-  param head_w = 78 mm in 76..88 mm "Head width"
+  // why: narrowed from 78 to 70, the owner's choice, now that the real plug is small
+  param head_w = 70 mm in 66..88 mm "Head width"
   param head_h = 45 mm in 42..56 mm "Head height"
   param head_t = 18 mm in 16..26 mm "Head thickness"
   param centre_z = 37.5 mm in 36..46 mm "Middle of the head above the desk"
@@ -14,13 +15,25 @@ part "Head and saucer" {
   param foot_t = 9.6 mm in 9.5..12 mm "Saucer thickness"
   param foot_back = 6 mm in 0..10 mm "Saucer sits back by"
   param stem_d = 16 mm in 14..24 mm "Stem at its narrowest"
-  param dish_w = 72 mm in 66..80 mm "Bowl opening width"
+  param dish_w = 64 mm in 60..80 mm "Bowl opening width"
   param dish_h = 39.5 mm in 36..50 mm "Bowl opening height"
 
   param board_l = 44.9 mm in 44.5..46 mm "Board pocket length"
   param board_h = 24.95 mm in 24.5..26 mm "Board pocket height"
-  param cable_d = 3.5 mm in 3..3.6 mm "Thickest cable"
+  param cable_d = 3.3 mm in 3..3.6 mm "Round cord"
+  // The flat 90 degree cable, as measured: its silver block sits against the board's left end
+  param plug_across = 12.02 mm in 11..14 mm "Plug block, across the socket"
+  param plug_out = 4.25 mm in 3..6 mm "Plug reaches past the board"
+  param plug_back = 11.78 mm in 10..14 mm "Glass to the back of the plug block"
+  param strip_w = 5.65 mm in 5..7 mm "Flat strip width"
+  param strip_t = 1.32 mm in 1..2 mm "Flat strip thickness"
 
+  // why: the bowl holds the glass 1.2 behind the head's face
+  let glass_in = 1.2 mm
+  // why: the real board is 44.48 long, a little shorter than its pocket
+  let board_end = board_l / 2 - 0.2 mm
+  // why: 2.4 of plastic under the screw heads, so a 5 mm screw stops before the posts' 3.1 of thread runs out
+  let head_seat = 14.3 mm
   let c = cos(lean)
   let s = sin(lean)
   // Puts the bottom of the head over the stem
@@ -60,27 +73,20 @@ part "Head and saucer" {
   // The board drops in from the front, and its four posts stand on the pocket's floor
   frame face_plane = place(origin: along(front - 1.8 mm), z: [0, -c, s], x: [1, 0, 0])
   sketch board_plan on face_plane { pocket = rect(board_l, board_h, corner: 5.95 mm) }
-  board_pocket = cut(board_plan, depth: 10 mm)
-  // why: a right-angle USB-C plug goes in with the board, already plugged in. It can be 12 long, 12 wide and 6.5 thick
-  // rough: the plug's size is a guess until a cable is picked
-  sketch plug_plan on face_plane { plug = rect(13 mm, 12.5 mm, center: [-28.2 mm, 0], corner: 3 mm) }
-  plug_room = cut(plug_plan, depth: 11.1 mm)
-  // The cable bends down beside the board, then runs along under it
-  sketch bend_plan on face_plane { bend = path([-31 mm, -5 mm], line([-29.5 mm, -10.2 mm]), line([-24.5 mm, -13.8 mm]), line([-20 mm, -16 mm]), line([-20 mm, -5 mm])) }
-  cable_bend = cut(bend_plan, depth: 9.6 mm)
-  // why: this stays in front of the lower button's hole, so a pin never meets the cable
-  sketch run_plan on face_plane { run = path([-21 mm, -11 mm], line([-21 mm, -12.5 mm - cable_d]), line([4 mm, -12.5 mm - cable_d]), line([4 mm, -11 mm])) }
-  cable_run = cut(run_plan, depth: 2.2 mm + cable_d)
-  // The cable leaves low at the back. The straight USB-C end passes through here from the front
-  sketch tunnel_plan on p0 { tunnel = rect(12.8 mm, 7.2 mm, center: [0, -15.9 mm], corner: 3 mm) }
-  cable_tunnel = cut(tunnel_plan, depth: 24 mm)
-
-  sketch mouth_plan on face_plane { mouth = rect(12.8 mm, 6 mm, center: [0, -14 mm]) }
-  tunnel_mouth = cut(mouth_plan, depth: 10 mm)
+  // why: 10.1 deep, for posts measured 10.7 from the glass
+  board_pocket = cut(board_plan, depth: 10.1 mm)
+  // The angled plug's silver block goes in with the board, already plugged in
+  let plug_x = board_end + plug_out + 0.4 mm
+  sketch plug_plan on face_plane { plug = rect(plug_x - board_l / 2 + 1 mm, plug_across + 0.8 mm, center: [-(plug_x + board_l / 2 - 1 mm) / 2, 0], corner: 1 mm) }
+  plug_room = cut(plug_plan, depth: glass_in + plug_back + 0.4 mm - 1.8 mm)
+  // why: the flat strip leaves the block straight back. This slit is open at the back and at the bottom, so the strip slides in from below, with no threading (the owner chose a groove over a hole)
+  let strip_x = board_end + 0.85 mm + 1.7 mm
+  sketch slit_plan on face_plane { slit = rect(strip_t + 0.5 mm, strip_w / 2 + 0.35 mm + 19 mm, center: [-strip_x, (strip_w / 2 + 0.35 mm - 19 mm) / 2]) }
+  strip_slit = cut(slit_plan, from: glass_in + plug_back - 1 mm - 1.8 mm, depth: 20 mm)
 
   // Two M2 screws from the back hold the board by its own posts
-  frame board_floor = place(origin: along(front - 11 mm), z: [0, -c, s], x: [1, 0, 0])
-  frame board_heads = place(origin: along(front - 13.6 mm), z: [0, -c, s], x: [1, 0, 0])
+  frame board_floor = place(origin: along(front - 11.5 mm), z: [0, -c, s], x: [1, 0, 0])
+  frame board_heads = place(origin: along(front - head_seat), z: [0, -c, s], x: [1, 0, 0])
   sketch board_hole_plan on board_floor { holes = repeat(circle(d: 2.4 mm), at: [[-19.5 mm, -8.5 mm], [19.5 mm, 8.5 mm]]) }
   board_holes = cut(board_hole_plan, depth: 4 mm)
   sketch board_head_plan on board_heads { heads = repeat(circle(d: 4.6 mm), at: [[-19.5 mm, -8.5 mm], [19.5 mm, 8.5 mm]]) }
@@ -110,13 +116,22 @@ part "Head and saucer" {
   sketch vent_plan on board_floor { slots = repeat(rect(1.8 mm, 9 mm, corner: 0.85 mm), at: grid(center: [0, 1.5 mm], count: [5, 1], step: [4.5 mm, 1 mm])) }
   vents = cut(vent_plan, depth: 14 mm)
 
+  // A small clip on the back of the saucer holds the round cord, so a tug pulls on the clip, not the plug
+  // why: it hangs on the saucer's solid outer wall, not on the thin roof over the washers
+  sketch clip_plan on xy(1 mm) { clip = rect(8 mm, 6.5 mm, center: [-14 mm, 37.25 mm], corner: 1.5 mm) }
+  clip = extrude(clip_plan, foot_t - 1 mm)
+  // why: its top meets the saucer's rounded rim, so it keeps the plan's round corners and no edge fillet
+  // why: the cord drops down through it, pressed in past a narrower mouth from behind
+  sketch clip_slot_plan on xy { slot = circle(d: cable_d + 0.2 mm, center: [-14 mm, 38.2 mm]) + rect(cable_d - 0.4 mm, 4 mm, center: [-14 mm, 40.2 mm]) }
+  clip_slot = cut(clip_slot_plan)
+
   // Two stacked M20 large washers sit in the underside, round a low hub
   sketch washer_plan on xy(8.4 mm) { ring = circle(d: 60.8 mm, center: [0, foot_back]) - circle(d: 21 mm, center: [0, foot_back]) }
   washer_seat = cut(washer_plan, depth: 9 mm)
   frame washer_at = place(origin: [0, foot_back, 8.4 mm], z: [0, 0, 1])
   let at_face = formula(x, v, d, is: [x, -(front - d) * c + v * s, centre_z + (front - d) * s + v * c])
-  frame screw_a = place(origin: at_face(-19.5 mm, -8.5 mm, 13.6 mm), z: [0, -c, s], x: [1, 0, 0])
-  frame screw_b = place(origin: at_face(19.5 mm, 8.5 mm, 13.6 mm), z: [0, -c, s], x: [1, 0, 0])
+  frame screw_a = place(origin: at_face(-19.5 mm, -8.5 mm, head_seat), z: [0, -c, s], x: [1, 0, 0])
+  frame screw_b = place(origin: at_face(19.5 mm, 8.5 mm, head_seat), z: [0, -c, s], x: [1, 0, 0])
   frame screw_c = place(origin: at_face(-4 mm, 17.7 mm, 6.9 mm), z: [0, -c, s], x: [1, 0, 0])
   frame screw_d = place(origin: at_face(11 mm, -16.8 mm, 6.9 mm), z: [0, -c, s], x: [1, 0, 0])
   frame print_bed = place(saucer.start, at: [0, foot_back])
