@@ -16,6 +16,7 @@ Status on 2026-12-31: Little tulip and Slim Ripple are the two chosen cases, **L
 
 Starting points, not tested. For a 0.4 nozzle, with as few visible layer lines as possible and a matte finish. Go through these before the real cases are printed.
 
+- Decided 2027-01-01: a whole-case draft first, in a test colour at 0.16 layers, to see it all together. Then the real case in its colours at 0.08. No separate finish test piece
 - Bambu PLA Matte with its own preset, kept dry; textured PEI plate
 - 0.08 layers (0.12 if too slow), first layer 0.2. Test fits can use 0.20.
 - 3 walls, Arachne, outer wall about 60 mm/s or slower; 15% gyroid infill
@@ -75,8 +76,8 @@ Parts for one case:
 **Little tulip now fits it (2027-01-01). Slim Ripple doesn't yet, so don't print Slim Ripple or its test fit.** What changed in Little tulip:
 
 - The head is 70 wide, not 78, and the bowl opening 64, keeping the same rim. The owner chose 70.
-- The big plug pocket beside the board became a small one for the silver block: 4.25 past the board's left end, 12.02 across, down to 11.78 behind the glass, with 0.4 of room all round.
-- The flat strip leaves through a thin slit in the back of the head, 1.8 wide. It is open at the back and at the bottom, so the strip slides in from underneath, with no threading. The owner chose a groove over a hole. A flat strip can only bend across its width, so it can't lie flat in a groove running down the back: it comes straight out of the slit, then curves and twists down to the saucer on its own.
+- The big plug pocket beside the board became a small one for the silver block: 5.5 past the board's left end, 12.02 across, down to 11.78 behind the glass, with 0.4 of room all round. The first refit allowed only 4.25; the printed test fit showed the plug doesn't push in flush and reaches 5.5 (board and plug together 49.96).
+- The flat strip leaves through a thin slit in the back of the head, 2.2 wide, centred 4.0 past the board's end (measured about 3.8 to 4.2; `strip_at` tunes it). It is open at the back and at the bottom, so the strip slides in from underneath, with no threading. The owner chose a groove over a hole. A flat strip can only bend across its width, so it can't lie flat in a groove running down the back: it comes straight out of the slit, then curves and twists down to the saucer on its own.
 - A small clip on the back of the saucer's rim holds the round cord, pressed in from behind. It hangs on the saucer's solid outer wall, not on the thin roof over the washers. It starts on the print bed, and a notch under it lets the cord turn back along the desk, because the saucer stands only 1.6 above the desk on its feet. The cord squeezes about 0.3 through the clip's 2.9 mouth: the clip doesn't flex, so it is a firm press, not a click. If it is too tight once printed, widen the mouth (`cable_d - 0.4 mm` in the slot) a little
 - The strip isn't modeled. Worked out on paper: from the slit it needs about 32 of its 52 to reach the saucer, so about 20 spare makes a gentle loop behind the head. The joiner should then lie on the saucer behind the head, left of the stem, with the round cord leaving it near the clip
 - The pocket is 0.1 deeper for the 10.7 posts, and the plastic under the board's screw heads is now 2.4 thick (it was 1.8), so a 5 mm screw stops before the posts' 3.1 of thread runs out.

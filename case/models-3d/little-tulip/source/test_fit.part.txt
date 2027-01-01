@@ -15,7 +15,7 @@ part "Test fit" {
   let plug_w = plug_x - l / 2 + 1 mm
   let plug_c = -(plug_x + l / 2 - 1 mm) / 2
   let plug_h = body.plug_across + 0.8 mm
-  let strip_x = -(body.board_l / 2 - 0.2 mm + 0.85 mm + 1.7 mm)
+  let strip_x = -(body.board_l / 2 - 0.2 mm + body.strip_at)
   sketch floor_plan on xy {
     tray = rect(l + 2.4 mm, h + 2.4 mm, corner: 7.15 mm)
     side = rect(plug_w + 3 mm, plug_h + 2.4 mm, center: [plug_c - 1 mm, 0], corner: 2 mm)
@@ -29,7 +29,7 @@ part "Test fit" {
   sketch plug_plan on floor.end { plug = rect(plug_w, plug_h, center: [plug_c, 0], corner: 1 mm) }
   plug_dip = cut(plug_plan, depth: 1.5 mm)
   // why: as in the case, the strip slides in from the side, with no threading
-  sketch slit_plan on xy { slit = rect(body.strip_t + 0.5 mm, body.strip_w / 2 + 0.35 mm + h, center: [strip_x, (body.strip_w / 2 + 0.35 mm - h) / 2]) }
+  sketch slit_plan on xy { slit = rect(body.strip_t + 0.9 mm, body.strip_w / 2 + 0.35 mm + h, center: [strip_x, (body.strip_w / 2 + 0.35 mm - h) / 2]) }
   slit = cut(slit_plan)
   sketch hole_plan on xy { holes = repeat(circle(d: 2.4 mm), at: [[-19.5 mm, -8.5 mm], [19.5 mm, 8.5 mm], [-19.5 mm, 8.5 mm], [19.5 mm, -8.5 mm]]) }
   holes = cut(hole_plan)

@@ -24,6 +24,8 @@ Use a caliper, in mm, with the board unplugged. "Expected" is from the table fur
 | Flat strip length, black block to joiner | 52.38 |
 | Cord thickness | 3.24 |
 | Front of the glass to the back edge of the silver block, plugged in | 11.78: about 5.2 behind the back of the circuit board, and 1.1 past the tips of the screw posts. The block's front edge is then about 5.3 from the glass |
+| Board plus plug, end to end, plugged in | 49.96 with the board at 44.46: the plug reaches 5.5 past the board's end. It doesn't push in flush, so the silver block sits about 2.1 from the board's end, not 0.85 |
+| Board's end to the middle of the flat strip, plugged in | About 4.18 (hard to measure). The block's middle would be 3.8 |
 | Which way the strip leaves, plugged into the board | At 90 degrees, from the block's back edge, straight out of the back of the board. Strip's 5.65 width runs across the socket |
 
 | Other parts | Expected | Measured |

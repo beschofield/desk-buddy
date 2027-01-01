@@ -23,10 +23,11 @@ part "Head and saucer" {
   param cable_d = 3.3 mm in 3..3.6 mm "Round cord"
   // The flat 90 degree cable, as measured: its silver block sits against the board's left end
   param plug_across = 12.02 mm in 11..14 mm "Plug block, across the socket"
-  param plug_out = 4.25 mm in 3..6 mm "Plug reaches past the board"
+  param plug_out = 5.5 mm in 3..7 mm "Plug reaches past the board"
   param plug_back = 11.78 mm in 10..14 mm "Glass to the back of the plug block"
   param strip_w = 5.65 mm in 5..7 mm "Flat strip width"
   param strip_t = 1.32 mm in 1..2 mm "Flat strip thickness"
+  param strip_at = 4 mm in 2..5.5 mm "Middle of the flat strip, past the board"
 
   // why: the bowl holds the glass 1.2 behind the head's face
   let glass_in = 1.2 mm
@@ -80,8 +81,9 @@ part "Head and saucer" {
   sketch plug_plan on face_plane { plug = rect(plug_x - board_l / 2 + 1 mm, plug_across + 0.8 mm, center: [-(plug_x + board_l / 2 - 1 mm) / 2, 0], corner: 1 mm) }
   plug_room = cut(plug_plan, depth: glass_in + plug_back + 0.4 mm - 1.8 mm)
   // why: the flat strip leaves the block straight back. This slit is open at the back and at the bottom, so the strip slides in from below, with no threading (the owner chose a groove over a hole)
-  let strip_x = board_end + 0.85 mm + 1.7 mm
-  sketch slit_plan on face_plane { slit = rect(strip_t + 0.5 mm, strip_w / 2 + 0.35 mm + 19 mm, center: [-strip_x, (strip_w / 2 + 0.35 mm - 19 mm) / 2]) }
+  // why: the plug doesn't push in flush, so the strip sits about 3.8 to 4.2 past the board (measured on the printed test fit)
+  let strip_x = board_end + strip_at
+  sketch slit_plan on face_plane { slit = rect(strip_t + 0.9 mm, strip_w / 2 + 0.35 mm + 19 mm, center: [-strip_x, (strip_w / 2 + 0.35 mm - 19 mm) / 2]) }
   strip_slit = cut(slit_plan, from: glass_in + plug_back - 1 mm - 1.8 mm, depth: 20 mm)
 
   // Two M2 screws from the back hold the board by its own posts

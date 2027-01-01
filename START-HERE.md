@@ -2,7 +2,7 @@
 
 Where the project stands on 2027-01-01, and what to do next.
 
-**Next step: print the new Little tulip test fit and try it with the board and cable.** Don't print the real case yet.
+**Next step: print a whole Little tulip draft in a test colour at 0.16 layers, then the real one in its colours at 0.08.**
 
 ## Where things stand
 
@@ -20,7 +20,7 @@ Where the project stands on 2027-01-01, and what to do next.
 1. **Done 2027-01-01:** the turned-over picture is flashed and upright with the socket on the left. A tap lands on the buddy under the finger.
 2. **Measuring: done 2027-01-01**, except the washers (width, hole, thickness), which haven't arrived. Fill them in [case/MEASUREMENTS.md](case/MEASUREMENTS.md#to-measure) when they do; the model assumes 60, 22 and 4.
 3. **Change Little tulip** for the real sizes and the flat cable. **Done 2027-01-01**: 70 wide, a small pocket for the plug, a slit in the back for the flat strip (open at the bottom, so nothing is threaded), a cord clip on the saucer, 2.4 of plastic under the board's screw heads, and 6 x 2 feet. Details in [case/models-3d/README.md](case/models-3d/README.md), under "Cable chosen". The joiner's place and how the strip curves down were worked out on paper, not modeled.
-4. **Print the new Little tulip test fit**, try it with the board and cable, and fix what doesn't fit.
+4. **Done 2027-01-01:** the Little tulip test fit works with the board and cable: board pocket, screws, pinholes, plug pocket and slit. The second print needed a longer plug pocket, because the plug reaches 5.5 past the board.
 5. **Print the real Little tulip**, after going through the print settings in [case/models-3d/README.md](case/models-3d/README.md).
 6. **Do the same for Slim Ripple**, then pick a favorite. There is one board, so it has to move easily between them.
 
