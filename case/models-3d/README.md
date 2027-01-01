@@ -77,14 +77,15 @@ Parts for one case:
 - The head is 70 wide, not 78, and the bowl opening 64, keeping the same rim. The owner chose 70.
 - The big plug pocket beside the board became a small one for the silver block: 4.25 past the board's left end, 12.02 across, down to 11.78 behind the glass, with 0.4 of room all round.
 - The flat strip leaves through a thin slit in the back of the head, 1.8 wide. It is open at the back and at the bottom, so the strip slides in from underneath, with no threading. The owner chose a groove over a hole. A flat strip can only bend across its width, so it can't lie flat in a groove running down the back: it comes straight out of the slit, then curves and twists down to the saucer on its own.
-- A small clip on the back of the saucer's rim holds the round cord, pressed in from behind. It hangs on the saucer's solid outer wall, not on the thin roof over the washers.
+- A small clip on the back of the saucer's rim holds the round cord, pressed in from behind. It hangs on the saucer's solid outer wall, not on the thin roof over the washers. It starts on the print bed, and a notch under it lets the cord turn back along the desk, because the saucer stands only 1.6 above the desk on its feet. The cord squeezes about 0.3 through the clip's 2.9 mouth: the clip doesn't flex, so it is a firm press, not a click. If it is too tight once printed, widen the mouth (`cable_d - 0.4 mm` in the slot) a little
+- The strip isn't modeled. Worked out on paper: from the slit it needs about 32 of its 52 to reach the saucer, so about 20 spare makes a gentle loop behind the head. The joiner should then lie on the saucer behind the head, left of the stem, with the round cord leaving it near the clip
 - The pocket is 0.1 deeper for the 10.7 posts, and the plastic under the board's screw heads is now 2.4 thick (it was 1.8), so a 5 mm screw stops before the posts' 3.1 of thread runs out.
 - Feet are 6 x 2, as bought.
 - The test fit has the new plug pocket and slit, and a 4 thick floor with the screw heads sunk flush, leaving the same 2.4 under them as the case.
 
 Simulated, no cable, friction guessed at 0.6. Estimates, not tested for real:
 
-- Little tulip, 70 wide (2027-01-01): a 100 g tap in the middle doesn't move it, and neither does a 50 g sideways swipe. A 300 g tap or swipe knocks it over. The upward swipe wasn't simulated again.
+- Little tulip, 70 wide (2027-01-01): a 100 g tap in the middle doesn't move it, and neither does a 50 g sideways swipe. A 300 g tap or swipe knocks it over. An upward swipe holds up to 70 g while pressing at 70 g; at 100 g and 100 g it tips over, as before. Pressing hard into the screen is what tips it: 100 g upward while pressing at 50 g only rocks it 2 degrees. Thinnest wall 1.06 (the roof over the washers), the test fit's 1.2.
 - Before the refit (2026-12-28): a 100 g tap in the middle: both stay put. A 100 g sideways swipe, pressing at 50 g: Little tulip slides 8 mm, Slim Ripple 69 mm. A 100 g upward swipe, pressing at 100 g: both tip over. Both hold at 50 g
 
 ## Orbit and Sprout: outsides only

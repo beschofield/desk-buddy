@@ -105,6 +105,59 @@
      "button": "Swipe"
     }
    ]
+  },
+  {
+   "title": "Upward swipe",
+   "duration": "4 s",
+   "expect": [
+    "design stays upright",
+    "travel of design under 3 mm"
+   ],
+   "inputs": [
+    "all.zsize < 110 mm"
+   ],
+   "sliders": [
+    {
+     "name": "Swipe strength",
+     "id": "f",
+     "range": [
+      "20 g",
+      "300 g"
+     ],
+     "value": "50 g",
+     "step": "10 g",
+     "shownAs": "mass (g)"
+    },
+    {
+     "name": "Finger pressing",
+     "id": "p",
+     "range": [
+      "20 g",
+      "200 g"
+     ],
+     "value": "50 g",
+     "step": "10 g",
+     "shownAs": "mass (g)"
+    }
+   ],
+   "steps": [
+    {
+     "t": "1 s",
+     "for": "0.3 s",
+     "push": [
+      "board",
+      0,
+      0,
+      0
+     ],
+     "force": [
+      0,
+      "p * gravity",
+      "f * gravity"
+     ],
+     "button": "Swipe up"
+    }
+   ]
   }
  ]
 }
