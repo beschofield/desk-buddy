@@ -37,7 +37,7 @@ For when the board can't plug into the computer that builds, such as a virtual m
 | 0x10000 | `desk_buddy.bin` |
 
 5. Press **Program**. Don't press **Erase Flash**, and don't merge the files into one: both wipe what the buddy saved, which sits at 0x9000.
-6. Unplug the board and plug it back in.
+6. Press **Disconnect** or close the page, then unplug the board and plug it back in. The board often stays in flashing mode until it loses power, even when the page says it reset it, so a screen that doesn't respond after flashing usually just needs this.
 
 If Connect can't find the board, hold BOOT while you plug it in. Close the choosing page first, because only one program can use the cable.
 
