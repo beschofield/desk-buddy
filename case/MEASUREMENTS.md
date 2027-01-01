@@ -8,25 +8,34 @@ Use a caliper, in mm, with the board unplugged. "Expected" is from the table fur
 
 | Board | Expected | Measured |
 |---|---|---|
-| Length | 44.50 | |
-| Width | 24.55 | |
-| Front of the glass to the tips of the screw posts | 10.60 | |
-| How far the USB socket sticks out past the edge | about 1 | |
-| USB end to the middle of BOOT and RESET | 7.75 | |
+| Length | 44.50 | 44.48 |
+| Width | 24.55 | 24.5 |
+| Front of the glass to the tips of the screw posts | 10.60 | 10.7 |
+| How far the USB socket sticks out past the edge | about 1 | 0.85 |
+| USB end to the middle of BOOT and RESET | 7.75 | 7.75 |
 
 | Flat cable | Measured |
 |---|---|
-| Metal plate: length, width, thickness | |
-| Flat strip: width, thickness | |
-| Black block: length, width, thickness | |
-| Straight plug's grip: width, thickness | |
-| Cord thickness | |
-| Side photo, plugged into the board | |
+| Metal plate: length, width, thickness | 4.84 (short, sits flush against the socket), 8.3, 2.4 |
+| Flat strip: width, thickness | 5.65, 1.32 |
+| Black block (silver metal on this cable): length, width, thickness | 12.02 across the socket, 6.44 front to back, 3.4 along the plug. Its big face sits flat against the board's end |
+| Straight plug's grip: width, thickness | 12.15, 6.57 |
+| Joiner, where the flat strip turns into the round cord: length, width, thickness | 19.69, 9.55, 7.08 |
+| Flat strip length, black block to joiner | 52.38 |
+| Cord thickness | 3.24 |
+| Which way the strip leaves, plugged into the board | At 90 degrees, from the block's back edge, straight out of the back of the board. Strip's 5.65 width runs across the socket |
 
 | Other parts | Expected | Measured |
 |---|---|---|
 | Washers: width, hole, thickness | 60, 22, 4 | |
 | Rubber feet: width, thickness | 8, 2.2, but may be 6, 2 | |
+
+## Little tulip test fit, printed 2026-12-31
+
+- The board drops into the pocket level, with an even gap all round
+- The pinhole lines up near the USB end
+- The M2 × 5 screws reach the posts, but stop about 0.5 short of the tray floor: the posts' threads are only about 3.1 deep. The test fit's floor is 1.4 thick. The real case has 2.6 under the screw heads, which leaves 2.4 of screw for the thread, so it will tighten fully
+- A pin through the pinholes clicks the buttons
 
 ## From the drawing
 

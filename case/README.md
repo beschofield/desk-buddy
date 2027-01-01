@@ -55,7 +55,7 @@ The exact colour codes for both are in the `.html` files.
 
 - Hold the board sideways, facing someone sitting at the desk, not the ceiling
 - Keep the whole 42 × 22.05 glass clear, with a low rim, because swipes start at the screen's edges
-- Let the cable leave towards the **left**, seen from the front. The board can go either way up: `UPSIDE_DOWN` in `board/main/board_esp.cpp` flips the picture. Which setting puts the socket on the left is not checked yet
+- Let the cable leave towards the **left**, seen from the front. The board can go either way up: `UPSIDE_DOWN` in `board/main/board_esp.cpp` flips the picture. With it off, the socket was on the right, so it is now on. Not yet checked on the board
 - Hide the cable. A straight plug would stick out 2 to 3 cm, so plan for an angled USB-C cable. The mockups allow about 12 beside the board at each end, which is an estimate until a cable is chosen
 - Leave a way to press BOOT and RESET with a pin. They are on the long edges, 7.75 from the USB end
 - Stay put when tapped and swiped, with grippy feet or weight, and cope with being picked up and shaken

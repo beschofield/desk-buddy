@@ -25,7 +25,7 @@
 
 namespace {
 // Turns the picture and the touches around together, if the USB socket ends up on the wrong side.
-constexpr bool UPSIDE_DOWN = false;
+constexpr bool UPSIDE_DOWN = true;
 
 constexpr gpio_num_t LCD_CLOCK = GPIO_NUM_1, LCD_DATA = GPIO_NUM_2, LCD_CS = GPIO_NUM_14, LCD_DC = GPIO_NUM_15,
                      LCD_RESET = GPIO_NUM_22, LCD_LIGHT = GPIO_NUM_23;

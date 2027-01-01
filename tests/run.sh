@@ -11,9 +11,12 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 P=tests/pretend-chip
 C=(clang++ -std=c++20 -O1 -g -Wall -Wextra -Wno-missing-field-initializers -fsanitize=address,undefined -I$P/headers -Isimulator/out)
 B=(-Dboard_draw=real_board_draw -Dread=fake_read -Dfputs=fake_puts -include $P/fakeio.h)
-sed -e 's/UPSIDE_DOWN = false/UPSIDE_DOWN = true/' -e "s|\.\./\.\./firmware/|$PWD/firmware/|" board/main/board_esp.cpp > "$T/flipped.cpp"
-grep -q 'UPSIDE_DOWN = true' "$T/flipped.cpp"
-"${C[@]}" "${B[@]}" -c board/main/board_esp.cpp -o "$T/normal.o"
+# Both settings are checked, whichever one the board uses
+for v in normal:false flipped:true; do
+  sed -E -e "s/UPSIDE_DOWN = (true|false)/UPSIDE_DOWN = ${v#*:}/" -e "s|\.\./\.\./firmware/|$PWD/firmware/|" board/main/board_esp.cpp > "$T/${v%:*}.cpp"
+  grep -q "UPSIDE_DOWN = ${v#*:};" "$T/${v%:*}.cpp"
+done
+"${C[@]}" "${B[@]}" -c "$T/normal.cpp" -o "$T/normal.o"
 "${C[@]}" "${B[@]}" -c "$T/flipped.cpp" -o "$T/flipped.o"
 "${C[@]}" -c $P/fakeboard.cpp -o "$T/fakeboard.o"
 for f in firmware/*.cpp; do "${C[@]}" -c "$f" -o "$T/fw_$(basename "$f" .cpp).o"; done
