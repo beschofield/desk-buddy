@@ -4,6 +4,7 @@
 # 2. pretend-chip: runs board/main/board_esp.cpp against pretend chips, both ways up, and with no motion sensor
 set -e
 cd "$(dirname "$0")/.."
+command -v em++ > /dev/null || . "${EMSDK:-$HOME/emsdk}/emsdk_env.sh" > /dev/null 2>&1
 python3 simulator/build.py
 node tests/messages.mjs simulator/out/firmware.wasm
 

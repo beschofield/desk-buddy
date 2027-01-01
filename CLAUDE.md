@@ -23,6 +23,6 @@ Read [START-HERE.md](START-HERE.md) first. It says where things stand and what i
 ## Checks
 
 - `tests/run.sh` after any firmware change. See [tests/README.md](tests/README.md).
-- `board/install.sh` builds and installs on the board. Opening the board's USB port restarts it, and only one program can use the port.
+- `board/install.sh` builds and installs on the board. Opening the board's USB port restarts it, and only one program can use the port. Where the board can't be plugged in, `board/install.sh files` builds for flashing from a browser: see [board/README.md](board/README.md).
 - The chip has no hardware for decimals. Keep `firmware/gfx.cpp` in whole numbers.
 - After changing `site/page.html` or a character: `python3 site/publish.py`. The web page doesn't update by itself.

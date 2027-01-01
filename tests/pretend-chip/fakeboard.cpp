@@ -1,5 +1,6 @@
 // Pretend chips. Physical glass is portrait: col 0-171, row 0-319, sitting at column 34 of a 240x320 memory.
 #include "fake.h"
+#include <algorithm>
 #include <condition_variable>
 #include <cstring>
 #include <map>
