@@ -1,27 +1,24 @@
 # Start here
 
-Where the project stands on 2026-12-31, and what to do next.
+Where the project stands on 2027-01-01, and what to do next.
 
-**Next step: flash the upside-down picture and check it, finish the last three measurements, then change the Little tulip case to fit the flat cable.** Don't print the real case yet.
+**Next step: print the new Little tulip test fit and try it with the board and cable.** Don't print the real case yet.
 
 ## Where things stand
 
 | Part | Status |
 | --- | --- |
 | Characters | Done. 35, all named. 21 are awake to begin with |
-| Firmware | Runs on the real board at about 43 pictures a second. The picture is turned over (`UPSIDE_DOWN = true`) so the USB socket is on the left. Flashed and checked 2027-01-01: upright with the socket on the left, a sideways swipe brings in the next buddy, and a tap lands under the finger |
+| Firmware | Runs on the real board at about 43 pictures a second. The picture is turned over (`UPSIDE_DOWN = true`) so the USB socket is on the left. Flashed and checked 2027-01-01: upright with the socket on the left, a sideways swipe brings in the next buddy, and a tap lands under the finger. Falls asleep after 10 minutes without a touch (`SLEEPY_AFTER` in `firmware/app.cpp`) |
 | Choosing page | [Live](https://beschofield.github.io/desk-buddy/), and tried with the real buddy: choosing, renaming, and still there after unplugging |
 | Power | Decided: USB only, no battery |
-| Measurements | Board and cable measured 2026-12-31: see [case/MEASUREMENTS.md](case/MEASUREMENTS.md). Three left, listed below |
-| Case | Little tulip test fit printed and tried: the board pocket, screw holes and pinholes all fit. Its cable parts were for the old plug. The real cases still have the old cable path |
+| Measurements | Board, cable and rubber feet measured 2026-12-31 and 2027-01-01: see [case/MEASUREMENTS.md](case/MEASUREMENTS.md). Only the washers are left, when they arrive |
+| Case | Little tulip refitted for the flat cable on 2027-01-01: 70 wide, small plug pocket, slit for the strip, cord clip. Its new test fit isn't printed yet. The first test fit proved the board pocket, screw holes and pinholes. Slim Ripple still has the old cable path |
 
 ## Next, in order
 
 1. **Done 2027-01-01:** the turned-over picture is flashed and upright with the socket on the left. A tap lands on the buddy under the finger.
-2. **Finish measuring**, in [case/MEASUREMENTS.md](case/MEASUREMENTS.md#to-measure):
-   - With the cable plugged in: the back of the circuit board to the back edge of the silver block, where the strip comes out. This places the slot
-   - Rubber feet: width, thickness, round or square
-   - Washers: width, hole, thickness, if they have arrived
+2. **Measuring: done 2027-01-01**, except the washers (width, hole, thickness), which haven't arrived. Fill them in [case/MEASUREMENTS.md](case/MEASUREMENTS.md#to-measure) when they do; the model assumes 60, 22 and 4.
 3. **Change Little tulip** for the real sizes and the flat cable. **Done 2027-01-01**: 70 wide, a small pocket for the plug, a slit in the back for the flat strip (open at the bottom, so nothing is threaded), a cord clip on the saucer, 2.4 of plastic under the board's screw heads, and 6 x 2 feet. Details in [case/models-3d/README.md](case/models-3d/README.md), under "Cable chosen". The joiner's place and how the strip curves down were worked out on paper, not modeled.
 4. **Print the new Little tulip test fit**, try it with the board and cable, and fix what doesn't fit.
 5. **Print the real Little tulip**, after going through the print settings in [case/models-3d/README.md](case/models-3d/README.md).
