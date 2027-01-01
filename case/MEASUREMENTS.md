@@ -23,13 +23,13 @@ Use a caliper, in mm, with the board unplugged. "Expected" is from the table fur
 | Joiner, where the flat strip turns into the round cord: length, width, thickness | 19.69, 9.55, 7.08 |
 | Flat strip length, black block to joiner | 52.38 |
 | Cord thickness | 3.24 |
-| Back of the circuit board to the back edge of the silver block, plugged in | |
+| Front of the glass to the back edge of the silver block, plugged in | 11.78: about 5.2 behind the back of the circuit board, and 1.1 past the tips of the screw posts. The block's front edge is then about 5.3 from the glass |
 | Which way the strip leaves, plugged into the board | At 90 degrees, from the block's back edge, straight out of the back of the board. Strip's 5.65 width runs across the socket |
 
 | Other parts | Expected | Measured |
 |---|---|---|
 | Washers: width, hole, thickness | 60, 22, 4 | |
-| Rubber feet: width, thickness | 8, 2.2, but may be 6, 2 | |
+| Rubber feet: width, thickness | 8, 2.2, but may be 6, 2 | 6, 2, round |
 
 ## Little tulip test fit, printed 2026-12-31
 
