@@ -5,7 +5,8 @@ part "Back cap" {
   color "#e9c7ae"
   made by print(walls: 3, infill: 15)
 
-  param gap = 0.1 mm in 0.05..0.3 mm "Gap all round"
+  // why: the printed hole came out about 0.2 smaller than drawn (12.62 and 8.48 tall), and a cap with 0.1 of gap was too big. This leaves about 0.15 each side of the printed hole
+  param gap = 0.25 mm in 0.05..0.4 mm "Gap all round"
   // why: about 3 mm of it sits in the hole, behind the plug's silver block
   param inner = 14 mm in 13.6..16 mm "Inner face, behind the front of the head"
 

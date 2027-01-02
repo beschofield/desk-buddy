@@ -2,7 +2,7 @@
 
 Where the project stands on 2027-01-01, and what to do next.
 
-**Next step: the 0.16 draft of Little tulip showed the flat strip couldn't reach its slit. The plug now passes through a hole in the back, closed by a small cap. Print the head again (with the cap) in the test colour to check it, then the real one in its colours at 0.08.**
+**Next step: print the real Little tulip in its colours at 0.08, with the support settings in [case/models-3d/README.md](case/models-3d/README.md). The test reprint proved the plug goes through the back and the board and plug seat; the cap was shrunk afterwards and isn't reprinted.**
 
 ## Where things stand
 
@@ -22,7 +22,7 @@ Where the project stands on 2027-01-01, and what to do next.
 3. **Change Little tulip** for the real sizes and the flat cable. **Done 2027-01-01**: 70 wide, a small pocket for the plug, a slit in the back for the flat strip (open at the bottom, so nothing is threaded), a cord clip on the saucer, 2.4 of plastic under the board's screw heads, and 6 x 2 feet. Details in [case/models-3d/README.md](case/models-3d/README.md), under "Cable chosen". The joiner's place and how the strip curves down were worked out on paper, not modeled.
 4. **Done 2027-01-01:** the Little tulip test fit works with the board and cable: board pocket, screws, pinholes, plug pocket and slit. The second print needed a longer plug pocket, because the plug reaches 5.5 past the board.
 5. **Done 2027-01-01:** a whole Little tulip draft at 0.16. The supports under the head were very hard to remove (slicer settings for the final are in [case/models-3d/README.md](case/models-3d/README.md)), and the flat strip couldn't get into its slit, so the slit became a plug hole in the back with a small cap.
-6. **Reprint the head and cap** in the test colour, to check the plug goes through the back and the cap fits.
+6. **Done 2027-01-01:** reprinted the head and cap in the test colour. The new support settings came off much more easily, nothing grew in the plug hole, the plug goes through the back, and the board and plug push in and sit. The cap was too big, so it is now 0.3 smaller each way; it is quick to reprint if it still doesn't fit.
 7. **Print the real Little tulip**, after going through the print settings in [case/models-3d/README.md](case/models-3d/README.md).
 8. **Do the same for Slim Ripple**, then pick a favorite. There is one board, so it has to move easily between them.
 
