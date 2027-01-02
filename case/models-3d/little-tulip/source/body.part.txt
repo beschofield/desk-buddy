@@ -64,7 +64,8 @@ part "Head and saucer" {
   saucer_soft = fillet(edges(saucer.end, saucer.sides), min(foot_t * 0.6, 4 mm))
   // A very short stem flares out of the saucer. Its top is a dome hidden in the head
   sketch stem_plan on xz {
-    half = path([0, 0], line([foot_d * 0.36, 0]), line([foot_d * 0.36, foot_t - 0.1 mm]), spline([[foot_d * 0.25, foot_t + 1.4 mm], [stem_d / 2 + 1.5 mm, foot_t + 5 mm], [stem_d / 2, foot_t + 9 mm]], smooth: end), line([stem_d / 2, foot_t + 10 mm]), arc([0, foot_t + 10 mm + stem_d / 2], radius: stem_d / 2, way: ccw))
+    // why: one smooth curve, a quarter of an oval, that leaves the saucer flat and meets the stem straight up. The old one met the saucer at an angle and bent at two points, which showed as steps in the print
+    half = path([0, 0], line([foot_d * 0.36 + 0.5 mm, 0]), line([foot_d * 0.36 + 0.5 mm, foot_t - 0.3 mm]), line([foot_d * 0.36, foot_t - 0.3 mm]), spline([[foot_d * 0.36 - (foot_d * 0.36 - stem_d / 2) * 0.423, foot_t - 0.3 mm + 9.3 mm * 0.094], [foot_d * 0.36 - (foot_d * 0.36 - stem_d / 2) * 0.707, foot_t - 0.3 mm + 9.3 mm * 0.293], [foot_d * 0.36 - (foot_d * 0.36 - stem_d / 2) * 0.906, foot_t - 0.3 mm + 9.3 mm * 0.577], [foot_d * 0.36 - (foot_d * 0.36 - stem_d / 2) * 0.985, foot_t - 0.3 mm + 9.3 mm * 0.826], [stem_d / 2, foot_t + 9 mm]], smooth: both), line([stem_d / 2, foot_t + 10 mm]), arc([0, foot_t + 10 mm + stem_d / 2], radius: stem_d / 2, way: ccw))
   }
   stem = revolve(stem_plan, axis: y)
 

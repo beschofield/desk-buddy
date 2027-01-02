@@ -86,6 +86,7 @@ Parts for one case:
 - The strip isn't modeled. Worked out on paper: from the back of the head it needs about 32 of its 52 to reach the saucer, so about 20 spare makes a gentle loop behind the head. The joiner should then lie on the saucer behind the head, left of the stem, with the round cord leaving it near the clip
 - The pocket is 0.1 deeper for the 10.7 posts, and the plastic under the board's screw heads is now 2.4 thick (it was 1.8), so a 5 mm screw stops before the posts' 3.1 of thread runs out.
 - Feet are 6 x 2, as bought.
+- The stem's flare onto the saucer is one smooth curve (2027-01-01, after the test reprint): it leaves the saucer flat and meets the stem straight up. It used to meet the saucer at an angle and bend at two points, which printed as a flat band and then a step. Same size and shape otherwise.
 - The test fit has the new plug pocket and the old slit, and a 4 thick floor with the screw heads sunk flush, leaving the same 2.4 under them as the case.
 
 Simulated, no cable, friction guessed at 0.6. Estimates, not tested for real:
