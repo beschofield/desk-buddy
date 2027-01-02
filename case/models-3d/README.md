@@ -27,6 +27,8 @@ Starting points, not tested. For a 0.4 nozzle, with as few visible layer lines a
 - Each piece on its own plate. Print a small front piece first to judge the finish.
 - Slim Ripple inner rings: change filament at 4.1 high. Recheck this after the model changes.
 - Tighten the screws gently
+- Printed 2027-01-01 at 0.08: head, saucer and cap in Bambu PLA Basic (peach), bowl in Bambu PLA Matte (orange). Layer lines still show on the gentle curves (the stem's flare, the top of the head).
+- Finishing, if wanted (not tried yet; practise on a draft first): wet-sand 220 or 320, then 400, 600, 800, up to 1500, with light pressure on a soft block so the curves stay round, and keep it cool (PLA softens around 60 C). Sand the whole visible surface evenly: sanded PLA Basic turns dull and slightly lighter next to its shine. Then a clear spray coat (gloss or satin), or plastic polish after 1500, brings back an even sheen. For the smoothest finish: sandable filler primer, sand, then paint. Don't sand the front rim, the bowl's recess, the board pocket, the plug hole and cap, the screw holes or the cord clip, or their fit changes.
 
 ## Tulip and Gentle Ripple: on hold
 
